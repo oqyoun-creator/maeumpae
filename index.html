@@ -22,10 +22,17 @@ header nav{display:flex;gap:8px}
 .hero h1 em{font-style:normal;color:var(--gold)}
 .hero p{color:#cfc8b6;font-size:17px;max-width:30em;margin:20px 0 28px}
 .hero .cta{display:flex;gap:10px;flex-wrap:wrap}
-.hero .note{font-size:13px;color:var(--mute);margin-top:16px}
+.hero .note{font-size:13px;color:var(--mute);margin-top:14px}
+.quick{display:flex;gap:8px;max-width:480px;padding:6px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid var(--line2)}
+.quick input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font-size:16px;padding:0 14px}
+.quick input::placeholder{color:#9d9785}
+.quick input:focus{outline:none}
+.quick:focus-within{border-color:var(--gold)}
+.more{display:inline-block;margin-top:14px;font-size:14px;color:var(--mute);text-underline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #heroStage{position:relative;height:min(78svh,720px);border-radius:24px;overflow:hidden;background:transparent!important}
 .tag{position:absolute;left:16px;bottom:14px;font-size:12px;color:var(--mute);background:rgba(0,0,0,.35);padding:4px 10px;border-radius:99px}
-@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);padding-top:80px;gap:0;text-align:center}.hero p{margin-inline:auto}.hero .cta{justify-content:center}#heroStage{height:52svh;order:-1}}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);min-height:auto;padding-top:64px;gap:0;text-align:center}.hero h1{font-size:clamp(30px,8vw,40px)}.hero p{margin:12px auto 18px;font-size:15px}.quick{margin-inline:auto}#heroStage{height:40svh;order:-1}}
 </style>
 </head>
 <body>
@@ -35,39 +42,14 @@ header nav{display:flex;gap:8px}
   <div>
     <h1>실물보다 오래 남는<br><em>3D 감사패</em></h1>
     <p>이름과 고마운 마음만 적으세요. 문구와 디자인은 AI가 다듬고, 함께한 사람들의 한마디는 상패 뒷면에 새겨 링크 하나로 전합니다.</p>
-    <div class="cta"><a class="btn gold" href="#make">감사패 만들기</a><a class="btn" href="#how">어떻게 전해지나요</a></div>
+    <form class="quick" id="quick" autocomplete="off"><label class="sr" for="qName">받는 분 이름</label><input id="qName" maxlength="30" placeholder="받는 분 이름 · 예: 김영수 팀장님" enterkeyhint="go"><button class="btn gold" type="submit">만들기</button></form>
+    <a class="more" href="#how">어떻게 전해지나요</a>
     <div class="note">만드는 데 3분 · 받는 분은 앱 설치 없이 카톡 링크로 바로 열어요</div>
   </div>
   <div id="heroStage"><span class="tag">손가락으로 돌려보세요</span></div>
 </section>
 
-<style>
-.how{padding:clamp(48px,7vw,96px) max(5vw,18px);background:var(--bg)}
-.how h2{font-size:clamp(28px,3.6vw,40px);max-width:16em}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px);margin-top:36px;max-width:1240px}
-.steps div{border-top:1px solid var(--line2);padding-top:18px}
-.steps b{display:block;font:800 22px "Nanum Myeongjo",serif;color:var(--gold);margin-bottom:6px}
-.steps h3{font-size:21px;margin-bottom:8px}
-.steps p{margin:0;color:#c9c2b0;font-size:15px}
-.both{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:48px;max-width:1240px}
-.both div{background:var(--bg2);border-radius:18px;padding:24px}
-.both h3{font-size:20px;margin-bottom:10px}
-.both ul{margin:0;padding-left:1.1em;color:#c9c2b0;font-size:15px}
-.both li{margin:6px 0}
-@media(max-width:760px){.steps,.both{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="how" id="how">
-  <h2>주는 사람은 쉽게, 받는 사람은 오래 기억하게</h2>
-  <div class="steps">
-    <div><b>하나</b><h3>마음을 적어요</h3><p>받는 분과 고마운 일 몇 가지만 적으면 AI가 격식·따뜻함·유쾌함 중 원하는 결로 문구를 써 드려요.</p></div>
-    <div><b>둘</b><h3>한마디를 모아요</h3><p>감사패 링크 하나를 단톡방에 올리면 함께한 사람들이 언제든 「마음 전하기」로 한마디를 남기고, 상패 뒷면에 새겨져요.</p></div>
-    <div><b>셋</b><h3>링크로 전해요</h3><p>받는 분도 같은 링크로 벨벳 덮개를 걷고 상패를 열어요. 돌려보고, 뒷면을 읽고, 늦게 온 마음까지 계속 쌓여요.</p></div>
-  </div>
-  <div class="both">
-    <div><h3>주는 사람</h3><ul><li>말로 설명하면 재질·명판·장식까지 맞춰 디자인</li><li>만든 뒤에도 문구·디자인 수정 가능</li><li>메시지 관리와 열람 여부 확인</li></ul></div>
-    <div><h3>받는 사람</h3><ul><li>개봉 연출과 함께 여는 나만의 상패</li><li>뒷면에 새겨진 모두의 한마디</li><li>링크는 계속 유지되어 언제든 다시 보기</li></ul></div>
-  </div>
-</section>
+
 
 <style>
 .make{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);min-height:100svh;background:var(--paper2)}
@@ -148,6 +130,34 @@ details.fine summary{cursor:pointer;font-size:14px;font-weight:500;color:#4a4436
 </section>
 
 <style>
+.how{padding:clamp(48px,7vw,96px) max(5vw,18px);background:var(--bg)}
+.how h2{font-size:clamp(28px,3.6vw,40px);max-width:16em}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px);margin-top:36px;max-width:1240px}
+.steps div{border-top:1px solid var(--line2);padding-top:18px}
+.steps b{display:block;font:800 22px "Nanum Myeongjo",serif;color:var(--gold);margin-bottom:6px}
+.steps h3{font-size:21px;margin-bottom:8px}
+.steps p{margin:0;color:#c9c2b0;font-size:15px}
+.both{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:48px;max-width:1240px}
+.both div{background:var(--bg2);border-radius:18px;padding:24px}
+.both h3{font-size:20px;margin-bottom:10px}
+.both ul{margin:0;padding-left:1.1em;color:#c9c2b0;font-size:15px}
+.both li{margin:6px 0}
+@media(max-width:760px){.steps,.both{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="how" id="how">
+  <h2>주는 사람은 쉽게, 받는 사람은 오래 기억하게</h2>
+  <div class="steps">
+    <div><b>하나</b><h3>마음을 적어요</h3><p>받는 분과 고마운 일 몇 가지만 적으면 AI가 격식·따뜻함·유쾌함 중 원하는 결로 문구를 써 드려요.</p></div>
+    <div><b>둘</b><h3>한마디를 모아요</h3><p>감사패 링크 하나를 단톡방에 올리면 함께한 사람들이 언제든 「마음 전하기」로 한마디를 남기고, 상패 뒷면에 새겨져요.</p></div>
+    <div><b>셋</b><h3>링크로 전해요</h3><p>받는 분도 같은 링크로 벨벳 덮개를 걷고 상패를 열어요. 돌려보고, 뒷면을 읽고, 늦게 온 마음까지 계속 쌓여요.</p></div>
+  </div>
+  <div class="both">
+    <div><h3>주는 사람</h3><ul><li>말로 설명하면 재질·명판·장식까지 맞춰 디자인</li><li>만든 뒤에도 문구·디자인 수정 가능</li><li>메시지 관리와 열람 여부 확인</li></ul></div>
+    <div><h3>받는 사람</h3><ul><li>개봉 연출과 함께 여는 나만의 상패</li><li>뒷면에 새겨진 모두의 한마디</li><li>링크는 계속 유지되어 언제든 다시 보기</li></ul></div>
+  </div>
+</section>
+
+<style>
 .mine{padding:56px max(5vw,18px) 80px;background:var(--bg)}
 .mine h2{font-size:28px;margin-bottom:16px}
 .mine ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-width:720px}
@@ -157,6 +167,12 @@ footer{padding:28px max(5vw,18px) calc(28px + env(safe-area-inset-bottom));color
 </style>
 <section class="mine" id="mine" hidden><h2>이 기기에서 만든 감사패</h2><ul id="mineList"></ul></section>
 <footer>마음패 · 3D 감사패 서비스 (베타)</footer>
+<style>
+.fab{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translate(-50%,calc(100% + 48px));transition:transform .35s;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.fab.on{transform:translate(-50%,0)}
+@media(min-width:861px){.fab{display:none}}
+</style>
+<a class="btn gold fab" id="fab" href="#make">감사패 만들기</a>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="js/vendor/three.min.js"></script>
@@ -266,6 +282,16 @@ $('bCreate').onclick=async()=>{
     location.href=`p.html?id=${r.id}&a=${encodeURIComponent(r.admin)}&new=1`;
   }catch(e){s.textContent='감사패를 만들지 못했어요. 네트워크를 확인하고 다시 눌러 주세요.';b.disabled=false;b.textContent='감사패 완성하기';}
 };
+
+// quick start from hero
+$('qName').value=D.name||'';
+$('quick').addEventListener('submit',e=>{e.preventDefault();const v=$('qName').value.trim();
+  if(v){D.name=v;$('iName').value=v;mk.setContent(content());persist();}
+  go(1);setTimeout(()=>{(v?$('iRole'):$('iName')).focus({preventScroll:true});},450);});
+// floating CTA on phones: show when neither hero form nor maker is on screen
+{const seen=new Set();const io=new IntersectionObserver(es=>{for(const x of es)x.isIntersecting?seen.add(x.target):seen.delete(x.target);$('fab').classList.toggle('on',!seen.size);},{threshold:0});
+ io.observe($('quick'));io.observe(document.querySelector('.make .form'));}
+$('fab').addEventListener('click',e=>{e.preventDefault();go(step);});
 
 // my plaques
 const mine=M.store.mine();
