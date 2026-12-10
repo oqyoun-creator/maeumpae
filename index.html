@@ -40,6 +40,7 @@ header nav{display:flex;gap:8px}
 
 <section class="hero">
   <div>
+    <div class="refnote" id="refNote" hidden>받으신 마음패처럼, 이제 고마운 분께 직접 전해 보세요</div>
     <h1>실물보다 오래 남는<br><em>3D 감사패</em></h1>
     <p>이름과 고마운 마음만 적으세요. 문구와 디자인은 AI가 다듬고, 함께한 사람들의 한마디는 상패 뒷면에 새겨 링크 하나로 전합니다.</p>
     <form class="quick" id="quick" autocomplete="off"><label class="sr" for="qName">받는 분 이름</label><input id="qName" maxlength="30" placeholder="받는 분 이름 · 예: 김영수 팀장님" enterkeyhint="go"><button class="btn gold" type="submit">만들기</button></form>
@@ -52,6 +53,8 @@ header nav{display:flex;gap:8px}
 
 
 <style>
+.refnote[hidden]{display:none}
+.refnote{display:inline-block;margin:0 0 14px;padding:7px 14px;border-radius:99px;font-size:13px;color:var(--gold);border:1px solid rgba(216,182,101,.4);background:rgba(216,182,101,.08)}
 .make{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);min-height:100svh;background:var(--paper2)}
 .make .pv{position:sticky;top:0;height:100svh}
 #mkStage{position:absolute;inset:0}
@@ -327,13 +330,23 @@ if(SR)for(const m of document.querySelectorAll('[data-mic]')){m.hidden=false;let
     rec.onend=()=>{rec=null;m.classList.remove('on');};rec.onerror=()=>{toast('음성 입력을 쓸 수 없어요. 직접 적어 주세요.');};
     try{rec.start();m.classList.add('on');}catch(e){rec=null;}};}
 
+// referral (나도 만들기)
+let REF=null;
+try{const q=new URLSearchParams(location.search),ref=(q.get('ref')||'').toLowerCase();
+  if(/^[a-z0-9]{8}$/.test(ref)){REF={ref,src:(q.get('src')||'').slice(0,16)};sessionStorage.setItem('maeum.ref',JSON.stringify(REF));history.replaceState(null,'',location.pathname+location.hash);}
+  else REF=JSON.parse(sessionStorage.getItem('maeum.ref')||'null');}catch(e){}
+if(REF&&location.hash!=='#golf'){$('refNote').hidden=false;}
+
 // create
 $('bCreate').onclick=async()=>{
   const s=$('s4'),b=$('bCreate');s.textContent='';
   if(!D.name.trim()){go(1);return;}
   b.disabled=true;b.innerHTML='<span class="spin"></span> 새기는 중';
   try{const c=content();c.name=D.name.trim();c.body=D.body;c.from=D.from;
-    const r=await M.rpc('maeum_create',{p_content:c,p_design:D.design,p_kind:D.kind});
+    const args={p_content:c,p_design:D.design,p_kind:D.kind};let r;
+    if(REF){try{r=await M.rpc('maeum_create',{...args,p_ref:REF.ref,p_src:REF.src});}catch(e){r=null;}}
+    if(!r)r=await M.rpc('maeum_create',args);
+    try{sessionStorage.removeItem('maeum.ref');}catch(e){}
     M.store.addMine({id:r.id,admin:r.admin,write:r.write,name:c.name,at:Date.now()});
     M.store.setDraft(null);
     location.href=`p.html?id=${r.id}&a=${encodeURIComponent(r.admin)}&new=1`;

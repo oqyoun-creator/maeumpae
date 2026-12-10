@@ -27,13 +27,24 @@ body{transition:background .6s}
 .bar{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:6px;opacity:0;pointer-events:none;transition:opacity .8s;z-index:3;max-width:calc(100vw - 16px)}
 .bar.on{opacity:1;pointer-events:auto}
 .bar .btn{min-height:46px;padding:0 15px;font-size:14px}
+.top .mk{pointer-events:auto;display:none;align-items:center;gap:4px;min-height:34px;padding:0 13px;border-radius:99px;font-size:13px;font-weight:500;color:var(--gold);text-decoration:none;background:rgba(10,14,12,.45);border:1px solid rgba(216,182,101,.45);backdrop-filter:blur(6px)}
+.top .mk.on{display:inline-flex}
+.nudge{position:fixed;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 62px);transform:translate(-50%,16px);width:min(380px,calc(100vw - 24px));background:rgba(16,20,18,.92);border:1px solid rgba(216,182,101,.35);border-radius:18px;padding:16px 16px 14px;color:var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.5);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .45s,transform .45s;z-index:5}
+.nudge.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.nudge b{display:block;font:700 17px/1.35 "Nanum Myeongjo",serif;color:var(--gold)}
+.nudge p{margin:6px 0 12px;font-size:14px;line-height:1.55;color:#d9d3c4}
+.nudge .row2{display:flex;gap:8px}
+.nudge .btn{min-height:42px;font-size:14px;padding:0 16px}
+.nudge .btn.gold{flex:1}
+.nudge .nx{position:absolute;top:6px;right:8px;width:32px;height:32px;border:0;background:none;color:var(--mute);font-size:18px}
 .load{position:fixed;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px;z-index:9;background:var(--bg)}
 .load.off{display:none}
 </style>
 </head>
 <body>
 <div id="stage"></div>
-<div class="top"><a class="brand" href="./"><i></i>마음패</a></div>
+<div class="top"><a class="brand" href="./"><i></i>마음패</a><a class="mk" id="mk" href="./">+ 나도 만들기</a></div>
+<div class="nudge" id="nudge" role="dialog" aria-live="polite"><button class="nx" id="nX" type="button" aria-label="닫기">×</button><b id="nT"></b><p id="nP"></p><div class="row2"><a class="btn gold" id="nGo" href="./"></a><button class="btn ghost" id="nLater" type="button">다음에</button></div></div>
 <div class="cap" id="cap"><h1 id="capT"></h1><p id="capS"></p></div>
 <div class="hint" id="hint">드래그해서 돌려보고, 두 손가락으로 확대해 보세요</div>
 <div class="bar" id="bar"></div>
@@ -161,7 +172,7 @@ const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTi
 const PRE=[['클래식 원목',{body:'walnut',plate:'gold',font:'myeongjo',orn:'classic',shape:'rect',bg:'forest'}],['크리스탈',{body:'crystal',plate:'etch',font:'myeongjo',orn:'none',shape:'rect',bg:'night'}],['블랙 에디션',{body:'black',plate:'blackgold',font:'myeongjo',orn:'laurel',shape:'shield',bg:'night'}],['화이트 마블',{body:'marble',plate:'gold',font:'myeongjo',orn:'classic',shape:'arch',bg:'dawn'}],['네이비 아너',{body:'navy',plate:'silver',font:'gothic',orn:'laurel',shape:'shield',bg:'night'}],['로즈 메이플',{body:'maple',plate:'rose',font:'hand',orn:'star',shape:'arch',bg:'wine'}]];
 let P=null,role='viewer',back=false,eng=null;
 
-const open=id=>{for(const s of document.querySelectorAll('.sheet'))s.classList.toggle('open',s.id===id);};
+const open=id=>{if(id)hideNudge();for(const s of document.querySelectorAll('.sheet'))s.classList.toggle('open',s.id===id);};
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))open('');});
 const isGolf=()=>P&&P.kind==='golf';
 const GNAME={single:'싱글 기념패',holeinone:'홀인원 기념패',eagle:'이글 기념패',best:'라이프 베스트 기념패'};
@@ -211,7 +222,7 @@ $('wSave').onclick=async()=>{const sig=$('wSig').value.trim(),body=$('wBody').va
   if(!sig||!body){s.textContent='서명과 전하고 싶은 말을 모두 적어 주세요.';s.classList.add('err');return;}
   const b=$('wSave');b.disabled=true;b.innerHTML='<span class="spin"></span> 새기는 중';const mine=M.store.msg(ID);
   try{const r=await M.rpc('maeum_put_message',{p_id:ID,p_write:WC,p_sig:sig,p_body:body,p_msg:mine?mine.id:null,p_edit:mine?mine.edit:null,p_witness:isGolf()&&$('wWit').checked});
-    M.store.setMsg(ID,{id:r.id,edit:r.edit});await reload();open('');back=true;eng.flip(true);$('bFlip').textContent='앞면 보기';toast('마음이 상패 뒷면에 새겨졌어요.');}
+    M.store.setMsg(ID,{id:r.id,edit:r.edit});await reload();open('');back=true;eng.flip(true);$('bFlip').textContent='앞면 보기';toast('마음이 상패 뒷면에 새겨졌어요.');nudged=false;clearTimeout(nudgeT);nudgeT=setTimeout(()=>nudge('after_write'),2600);}
   catch(e){s.textContent=/full/.test(e.message)?'이 감사패는 메시지가 가득 찼어요.':/slow/.test(e.message)?'지금 마음이 많이 몰리고 있어요. 잠시 후 다시 눌러 주세요.':'남기지 못했어요. 잠시 후 다시 시도해 주세요.';s.classList.add('err');}
   b.disabled=false;b.textContent='뒷면에 새기기';};
 $('wDel').onclick=async()=>{const mine=M.store.msg(ID);if(!mine)return;
@@ -286,6 +297,28 @@ async function makeOg(){
   box.remove();ogBusy=false;
 }
 
+
+// ---- 나도 만들기 (referral)
+function mkHref(src){return isGolf()?`./?ref=${ID}&src=${src}#golf`:`./?ref=${ID}&src=${src}`;}
+let nudged=false,nudgeT=0;
+function hideNudge(){$('nudge').classList.remove('on');}
+function nudge(kind){
+  if(role==='admin'||nudged)return;
+  if(document.querySelector('.sheet.open')){clearTimeout(nudgeT);nudgeT=setTimeout(()=>nudge(kind),4000);return;}
+  nudged=true;const g=isGolf();
+  if(kind==='after_write'){$('nT').textContent='마음이 새겨졌어요';
+    $('nP').textContent=g?'함께 친 동반자의 싱글·홀인원도 이렇게 기념패로 남겨 보세요. 3분이면 무료로 만들어요.':'고마운 분이 떠오르셨나요? 이런 감사패, 3분이면 무료로 만들어 전할 수 있어요.';}
+  else{$('nT').textContent=g?'이 기념패는 마음패로 만들었어요':'이 감사패는 마음패로 만들었어요';
+    $('nP').textContent=g?'누구나 3분이면 무료로 만들 수 있어요. 다음 라운드의 기록도 이렇게 남겨 보세요.':'누구나 3분이면 무료로 만들 수 있어요. 고마운 분께 이렇게 마음을 전해 보세요.';}
+  $('nGo').textContent=g?'나도 기념패 만들기':'나도 감사패 만들기';$('nGo').href=mkHref(kind);
+  $('hint').style.opacity=0;$('nudge').classList.add('on');
+  try{localStorage.setItem('maeum.nudge.'+ID,'1');}catch(e){}
+}
+$('nX').onclick=$('nLater').onclick=hideNudge;
+function showMk(){if(role==='admin')return;const a=$('mk');a.textContent=isGolf()?'+ 나도 기념패 만들기':'+ 나도 만들기';a.href=mkHref('top');a.classList.add('on');
+  let seen=false;try{seen=!!localStorage.getItem('maeum.nudge.'+ID);}catch(e){}
+  if(!seen){clearTimeout(nudgeT);nudgeT=setTimeout(()=>nudge('nudge'),14000);}}
+
 // ---- gate & reveal
 function chime(){try{const ac=new(window.AudioContext||window.webkitAudioContext)(),t0=ac.currentTime+.05;
   [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=t0+i*.24;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.14,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+2.4);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+2.5);});}catch(e){}}
@@ -295,7 +328,7 @@ function startGate(as){
   $('gName').textContent=`${c.name}께`;
   $('gTop').textContent=isGolf()?'잊지 못할 라운드가 새겨졌습니다':'감사의 마음이 도착했습니다';$('gFrom').textContent=c.from?`${c.from} 드림`:'';$('bOpen').textContent='열어보기';if(isGolf())$('gName').textContent=headline();
   eng.close();$('gate').classList.remove('off');
-  $('bOpen').onclick=()=>{$('gate').classList.add('off');chime();eng.reveal(()=>{showUI();});};
+  $('bOpen').onclick=()=>{$('gate').classList.add('off');chime();eng.reveal(()=>{showUI();showMk();});};
 }
 
 // ---- boot
