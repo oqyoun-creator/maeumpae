@@ -427,13 +427,18 @@
       showNow() { phase = 'idle'; cloth.visible = false; spot.intensity = 1.6; spotB.intensity = 1.1; ctl.enabled = true; },
       repaint() { paintFront(); paintBack(); },
       async snapshot(lines = [], o = {}) {
+        // 제목은 사진 위쪽 별도 띠에 넣고, 상패 장면은 그 아래에 둔다 (겹침 방지)
         R.render(scene, cam);
-        const w = R.domElement.width, h = R.domElement.height, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
-        const cs = BG[st.design.bg] || BG.forest, g = x.createRadialGradient(w / 2, h * .2, 0, w / 2, h * .2, Math.max(w, h));
-        g.addColorStop(0, cs[0]); g.addColorStop(.45, cs[1]); g.addColorStop(1, cs[2]); if (!o.transparent) { x.fillStyle = g; x.fillRect(0, 0, w, h); }
-        x.drawImage(R.domElement, 0, 0); x.textAlign = 'center';
-        if (lines[0]) { x.fillStyle = '#efe8d6'; x.font = `700 ${Math.round(Math.min(w, h * .75) * .05)}px "Nanum Myeongjo", serif`; x.fillText(lines[0], w / 2, h * .08); }
-        if (lines[1]) { x.fillStyle = '#b3ae9e'; x.font = `400 ${Math.round(Math.min(w, h * .75) * .03)}px "Noto Sans KR", sans-serif`; x.fillText(lines[1], w / 2, h * .08 + Math.min(w, h * .75) * .055); }
+        const w = R.domElement.width, h = R.domElement.height, base = Math.min(w, h);
+        const band = lines.length ? Math.round(base * (lines[1] ? .2 : .14)) : 0;
+        const c = document.createElement('canvas'); c.width = w; c.height = h + band; const x = c.getContext('2d');
+        const cs = BG[st.design.bg] || BG.forest, g = x.createRadialGradient(w / 2, (h + band) * .25, 0, w / 2, (h + band) * .25, Math.max(w, h + band));
+        g.addColorStop(0, cs[0]); g.addColorStop(.45, cs[1]); g.addColorStop(1, cs[2]); if (!o.transparent) { x.fillStyle = g; x.fillRect(0, 0, w, h + band); }
+        x.drawImage(R.domElement, 0, band); x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+        const fit = (txt, weight, size, fam) => { let fs = size; do { x.font = `${weight} ${Math.round(fs)}px ${fam}`; fs *= .94; } while (x.measureText(txt).width > w * .9 && fs > 10); };
+        if (lines[0]) { x.fillStyle = '#efe8d6'; fit(lines[0], 700, base * .065, '"Nanum Myeongjo", serif'); x.fillText(lines[0], w / 2, band * (lines[1] ? .52 : .66)); }
+        if (lines[1]) { x.fillStyle = '#c9c3b2'; fit(lines[1], 400, base * .036, '"Noto Sans KR", sans-serif'); x.fillText(lines[1], w / 2, band * .84); }
+        if (lines.length) { x.fillStyle = 'rgba(243,237,224,.55)'; x.font = `500 ${Math.round(base * .026)}px "Noto Sans KR", sans-serif`; x.textAlign = 'right'; x.fillText('마음패 · maeumpae.pages.dev', w - base * .04, h + band - base * .035); }
         return c;
       }
     };

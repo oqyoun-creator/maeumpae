@@ -243,7 +243,7 @@ const IN_KAKAO=/KAKAOTALK/i.test(navigator.userAgent);
 async function shot(){
   const b=$('bShot');if(b){b.disabled=true;}
   try{
-    const c=await eng.snapshot([headline(),`${P.content.date||''} · ${P.content.from||''}`]);
+    const c=await eng.snapshot([headline(),[P.content.date,P.content.from].filter(Boolean).join(' · ')]);
     const url=c.toDataURL('image/jpeg',.92);
     $('shotImg').src=url;$('shotDl').href=url;
     $('shotP').textContent=IN_KAKAO?'사진을 길게 눌러 저장하세요':'사진을 길게 누르거나 아래 버튼으로 저장하세요';
