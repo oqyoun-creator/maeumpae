@@ -416,11 +416,11 @@
 
     // --- motion
     const ctl = new THREE.OrbitControls(cam, R.domElement);
-    ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.enablePan = false; ctl.minDistance = 4.2; ctl.maxDistance = 16; ctl.target.set(0, -.2, 0); ctl.maxPolarAngle = Math.PI * .58;
+    ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.enablePan = false; ctl.minDistance = 3.6; ctl.maxDistance = 14; ctl.zoomSpeed = .8; ctl.rotateSpeed = .85; ctl.target.set(0, -.2, 0); ctl.maxPolarAngle = Math.PI * .58;
     let sway = true, baseY = 0, curY = 0, phase = 'idle', tr = 0, confT = -1, onRevealed = null;
     ctl.addEventListener('start', () => { sway = false; opts.onInteract && opts.onInteract(); });
     const fit = () => { const a = el.clientWidth / Math.max(1, el.clientHeight); return a < .8 ? Math.min(15, 9.8 / a * .72) : 9.6; };
-    const front = () => { const gk = st.kind === 'golf'; cam.position.set(0, gk ? .55 : .4, fit() * (opts.zoom || 1) * (gk ? 1.12 : 1)); ctl.target.set(0, gk ? 0 : -.2, 0); ctl.update(); };
+    const front = () => { const gk = st.kind === 'golf', d = fit() * (opts.zoom || 1) * (gk ? 1.12 : 1); ctl.minDistance = d * .42; ctl.maxDistance = d * 1.3; cam.position.set(0, gk ? .55 : .4, d); ctl.target.set(0, gk ? 0 : -.2, 0); ctl.update(); };
     const resize = () => { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
     new ResizeObserver(() => { resize(); }).observe(el); resize(); front();
     const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
