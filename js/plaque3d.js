@@ -80,7 +80,7 @@
     // 기기 성능에 따라 품질 단계 선택 (저사양 폰은 가벼운 효과로)
     const low = opts.low != null ? opts.low : ((navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4));
     const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
-    R.setPixelRatio(Math.min(devicePixelRatio, low ? 1.5 : 2)); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.NeutralToneMapping; R.toneMappingExposure = 1.3;
+    R.setPixelRatio(Math.min(devicePixelRatio, low ? 1.5 : 2)); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.NeutralToneMapping; R.toneMappingExposure = 1.18;
     R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;
     R.domElement.style.cssText = 'display:block;width:100%;height:100%;touch-action:none';
     el.appendChild(R.domElement);
@@ -91,7 +91,7 @@
       const es = new THREE.Scene();
       es.add(new THREE.Mesh(new THREE.BoxGeometry(20, 20, 20), new THREE.MeshBasicMaterial({ color: 0x141b18, side: THREE.BackSide })));
       const add = (w, h, x, y, z, i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(i, i, i), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); es.add(m); };
-      add(8, 3, 0, 9, 3, 3.2); add(3, 8, -9, 2, 4, 1.7); add(3, 8, 9, 1, 5, 1.3); add(10, 1.6, 0, -2, 9, .7); add(7, 3.5, 0, 4.5, 9, 1.9); add(8, 3, 0, 6, -8, 1.5); add(2, 6, 6, 3, -6, .9);
+      add(8, 3, 0, 9, 3, 3.2); add(3, 8, -9, 2, 4, 1.7); add(3, 8, 9, 1, 5, 1.3); add(10, 1.6, 0, -2, 9, .7); add(14, 7, 0, 1.5, 9, 1.15); add(8, 3, 0, 6, -8, 1.5); add(2, 6, 6, 3, -6, .9);
       scene.environment = new THREE.PMREMGenerator(R).fromScene(es, .035).texture;
     }
     const PI = Math.PI, SPOT = 1.75 * PI, SPOTB = 1.15 * PI;
@@ -105,6 +105,7 @@
     const fCv = mk(), bCv = mk();
     const tex = cv => { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = R.capabilities.getMaxAnisotropy(); return t; };
     const texF = tex(fCv), texB = tex(bCv);
+    const doneF = () => { texF.needsUpdate = true; }, doneB = () => { texB.needsUpdate = true; };
     const parts = [];
 
     // --- materials
@@ -138,9 +139,8 @@
       if (kind === 'walnut') return new THREE.MeshStandardMaterial({ map: woodTex('#5a3520', '#3b2112'), roughness: .5, envMapIntensity: .6 });
       if (kind === 'maple') return new THREE.MeshStandardMaterial({ map: woodTex('#c9a477', '#a7814f'), roughness: .5, envMapIntensity: .6 });
       if (kind === 'marble') return new THREE.MeshPhysicalMaterial({ map: marbleTex(), roughness: .18, clearcoat: .8, clearcoatRoughness: .1, envMapIntensity: .9 });
-      if (kind === 'crystal') return low
-        ? new THREE.MeshPhysicalMaterial({ color: 0xcfe9f2, roughness: .04, transparent: true, opacity: .32, clearcoat: 1, clearcoatRoughness: .03, envMapIntensity: 2.2, depthWrite: false })
-        : new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: .02, transmission: 1, thickness: .35, ior: 1.52, attenuationColor: new THREE.Color(0xcfeef6), attenuationDistance: 1.6, clearcoat: 1, clearcoatRoughness: .02, specularIntensity: 1, envMapIntensity: 1.6, dispersion: .4 });
+      // 크리스탈: 배경이 그대로 비치는 맑은 유리 + 강한 표면 반사
+      if (kind === 'crystal') return new THREE.MeshPhysicalMaterial({ color: 0xf4fbff, metalness: 0, roughness: .015, transparent: true, opacity: .09, clearcoat: 1, clearcoatRoughness: .01, specularIntensity: 1, ior: 1.5, envMapIntensity: 4.2, depthWrite: false, side: THREE.DoubleSide, flatShading: true });
       if (kind === 'navy') return new THREE.MeshPhysicalMaterial({ color: 0x14213f, roughness: .2, metalness: .15, clearcoat: 1, clearcoatRoughness: .05 });
       return new THREE.MeshPhysicalMaterial({ color: 0x0b0b0d, roughness: .18, metalness: .25, clearcoat: 1, clearcoatRoughness: .05 });
     }
@@ -198,7 +198,7 @@
       t(C.from || '', TH - 185, F('b', 44));
       const badge = [st.serial, st.witness ? `동반자 확인 ${st.witness}명` : ''].filter(Boolean).join('   ·   ');
       if (badge) t(badge, TH - 105, '500 24px "Noto Sans KR", sans-serif');
-      texF.needsUpdate = true;
+      doneF();
     }
     function paintFront() {
       if (st.kind === 'golf') return paintGolfFront();
@@ -213,7 +213,7 @@
       lines.forEach((l, i) => t(l, top + i * lh, F('r', fs)));
       t(C.date || '', TH - 290, F('r', 38)); t(C.from || '', TH - 205, F('b', 50));
       if (st.serial) t(st.serial, TH - 105, '500 24px "Noto Sans KR", sans-serif');
-      texF.needsUpdate = true;
+      doneF();
     }
     function paintBack() {
       const s = PS[st.design.plate] || PS.gold, c = bCv.getContext('2d'), t = writer(c, s), off = st.design.shape === 'arch' ? 70 : 0;
@@ -235,7 +235,7 @@
         t('함께한 마음', 615 + off, F('b', 40)); top = 650 + off;
       } else { t('함께한 마음들', 200 + off, F('b', 78)); underTitle(c, s, 250 + off); }
       const list = st.messages, bottom = TH - 130, avail = bottom - top;
-      if (!list.length) { const e = st.emptyBack || '아직 남겨진 한마디가 없습니다'; t(e, top + avail / 2, F('r', card ? 32 : 38)); texB.needsUpdate = true; return; }
+      if (!list.length) { const e = st.emptyBack || '아직 남겨진 한마디가 없습니다'; t(e, top + avail / 2, F('r', card ? 32 : 38)); doneB(); return; }
       let fs = 40, shown = list.length, blocks = [];
       const layout = (f, n) => { c.font = F('r', f); let h = 0; const b = list.slice(0, n).map(m => { const ls = wrap(c, m.body || '', 780); const bh = ls.length * f * 1.5 + f * 2.1; h += bh; return { ls, bh, sig: m.sig || '', w: !!m.witness }; }); return { b, h: h + (n < list.length ? f * 1.6 : 0) }; };
       for (;;) { const L = layout(fs, shown); if (L.h <= avail) { blocks = L.b; break; } if (fs > 24) { fs -= 2; continue; } shown--; if (shown < 1) { blocks = []; break; } }
@@ -243,7 +243,7 @@
       let y = top + (avail - tot) / 2 + fs;
       for (const b of blocks) { b.ls.forEach(l => { t(l, y, F('r', fs)); y += fs * 1.5; }); t('— ' + b.sig + (b.w ? '  (동반자 확인)' : ''), y + fs * .1, F('b', fs * .8), TW - 150, 'right'); y += fs * 2.1; }
       if (more) t(`외 ${more}명의 마음이 더 있습니다`, y + fs * .4, F('r', fs * .8));
-      texB.needsUpdate = true;
+      doneB();
     }
 
     // --- golf props: putting-green base, dimpled ball on tee, waving flag pin, golfer medallion
@@ -349,9 +349,13 @@
       parts.splice(0).forEach(m => m.parent.remove(m));
       const d = st.design, s = PS[d.plate] || PS.gold, crystal = d.body === 'crystal';
       const bodyShape = shapePath(new THREE.Shape(), d.shape, W - .08, H - .08);
-      const bg = new THREE.ExtrudeGeometry(bodyShape, { depth: D - .08, bevelEnabled: true, bevelThickness: .04, bevelSize: .04, bevelSegments: 4, curveSegments: 16 }); bg.translate(0, 0, -(D - .08) / 2);
+      // 크리스탈은 두껍게, 모서리를 비스듬히 깎은 커팅면(한 면 베벨)으로 빛을 받게 한다
+      const bg = crystal
+        ? new THREE.ExtrudeGeometry(shapePath(new THREE.Shape(), d.shape, W - .3, H - .3), { depth: .22, bevelEnabled: true, bevelThickness: .09, bevelSize: .14, bevelSegments: 1, curveSegments: 24 })
+        : new THREE.ExtrudeGeometry(bodyShape, { depth: D - .08, bevelEnabled: true, bevelThickness: .04, bevelSize: .04, bevelSegments: 4, curveSegments: 16 });
+      bg.translate(0, 0, crystal ? -.11 : -(D - .08) / 2); if (crystal) bg.computeVertexNormals();
       const body = new THREE.Mesh(bg, mat(d.body)); body.castShadow = !crystal; body.receiveShadow = true; plaque.add(body); parts.push(body);
-      if (crystal) { const e = new THREE.LineSegments(new THREE.EdgesGeometry(bg, 30), new THREE.LineBasicMaterial({ color: 0xe6f6ff, transparent: true, opacity: .35 })); plaque.add(e); parts.push(e); }
+      if (crystal) { const e = new THREE.LineSegments(new THREE.EdgesGeometry(bg, 30), new THREE.LineBasicMaterial({ color: 0xe4f6ff, transparent: true, opacity: .32 })); plaque.add(e); parts.push(e); }
       const fz = D / 2;
       for (const side of [1, -1]) {
         const g = new THREE.Group(), tx = side > 0 ? texF : texB;
@@ -360,7 +364,7 @@
         } else {
           const fg = new THREE.ExtrudeGeometry(shapePath(new THREE.Shape(), d.shape, PW + .08, PH + .08), { depth: .03, bevelEnabled: false, curveSegments: 16 });
           const fr = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ color: s.frame, metalness: 1, roughness: .25 })); fr.position.z = fz; fr.castShadow = true; g.add(fr);
-          const face = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), new THREE.MeshStandardMaterial({ map: tx, transparent: true, alphaTest: .5, metalness: s.metal ? .75 : .2, roughness: s.metal ? .32 : .3, envMapIntensity: s.metal ? 1.1 : .8 }));
+          const face = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), new THREE.MeshStandardMaterial({ map: tx, transparent: true, alphaTest: .5, metalness: s.metal ? .88 : .3, roughness: s.metal ? .3 : .32, envMapIntensity: s.metal ? 1.7 : .9 }));
           face.position.z = fz + .031; g.add(face);
         }
         if (side < 0) g.rotation.y = Math.PI;
