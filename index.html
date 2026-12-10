@@ -43,7 +43,7 @@ header nav{display:flex;gap:8px}
     <h1>실물보다 오래 남는<br><em>3D 감사패</em></h1>
     <p>이름과 고마운 마음만 적으세요. 문구와 디자인은 AI가 다듬고, 함께한 사람들의 한마디는 상패 뒷면에 새겨 링크 하나로 전합니다.</p>
     <form class="quick" id="quick" autocomplete="off"><label class="sr" for="qName">받는 분 이름</label><input id="qName" maxlength="30" placeholder="받는 분 이름 · 예: 김영수 팀장님" enterkeyhint="go"><button class="btn gold" type="submit">만들기</button></form>
-    <a class="more" href="#how">어떻게 전해지나요</a>
+    <div><a class="more" href="#how">어떻게 전해지나요</a><span class="more" style="margin:0 10px">·</span><a class="more" href="#golf" id="goGolf">골프 싱글패·홀인원패 만들기</a></div>
     <div class="note">만드는 데 3분 · 받는 분은 앱 설치 없이 카톡 링크로 바로 열어요</div>
   </div>
   <div id="heroStage"><span class="tag">손가락으로 돌려보세요</span></div>
@@ -75,6 +75,13 @@ header nav{display:flex;gap:8px}
 details.fine{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
 details.fine summary{cursor:pointer;font-size:14px;font-weight:500;color:#4a4436;min-height:36px;display:flex;align-items:center}
 .nav{display:flex;gap:10px;margin-top:28px}
+.kinds .chip{min-height:44px;padding:0 18px;font-weight:500}
+.make:not(.golf) .golf-only,.make.golf .plaque-only{display:none}
+.g-hole{display:none}.make.hole .g-hole{display:block}.make.hole .g-score{display:none}
+.card18{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin-top:10px}
+.card18 label{font-size:11px;color:#7d7564;text-align:center}
+.card18 input{width:100%;text-align:center;font-size:16px;padding:8px 0;border:1px solid var(--line);border-radius:8px;background:#fff}
+.card18 .tot{grid-column:1/-1;text-align:right;font-size:14px;color:#4a4436;margin-top:4px}
 .nav .btn{flex:1}
 .nav .btn.back{flex:0 0 auto;background:#fff;color:var(--dk);border-color:var(--line)}
 @media(max-width:860px){.make{grid-template-columns:minmax(0,1fr)}.make .pv{position:sticky;top:0;height:42svh;z-index:3}.form{padding-top:22px}}
@@ -85,11 +92,23 @@ details.fine summary{cursor:pointer;font-size:14px;font-weight:500;color:#4a4436
     <div class="prog" id="prog"><i class="on"></i><i></i><i></i><i></i></div>
 
     <div class="step" data-s="1">
-      <h2>누구에게 드리나요</h2><p class="sub">받는 분의 이름과 상황을 알려 주세요.</p>
-      <div class="field"><label for="iName">받는 분 이름 · 호칭</label><input class="in" id="iName" maxlength="30" placeholder="예: 김영수 팀장님" autocomplete="off"></div>
+      <div class="chips kinds" id="kinds"><button type="button" class="chip" data-kind="plaque">감사패</button><button type="button" class="chip" data-kind="golf">골프 기념패</button></div>
+      <h2 id="h1t" style="margin-top:16px">누구에게 드리나요</h2><p class="sub" id="h1s">받는 분의 이름과 상황을 알려 주세요.</p>
+      <div class="field golf-only"><span class="lbl">어떤 기록인가요</span><div class="chips" id="gType"><button type="button" class="chip" data-v="single">싱글</button><button type="button" class="chip" data-v="holeinone">홀인원</button><button type="button" class="chip" data-v="eagle">이글</button><button type="button" class="chip" data-v="best">라이프 베스트</button></div></div>
+      <div class="field"><label for="iName" id="lName">받는 분 이름 · 호칭</label><input class="in" id="iName" maxlength="30" placeholder="예: 김영수 팀장님" autocomplete="off"></div>
+      <div class="golf-only">
+        <div class="field"><label for="gClub">골프장</label><input class="in" id="gClub" maxlength="40" placeholder="예: 레이크사이드CC"></div>
+        <div class="field"><label for="gCourse">코스 (선택)</label><input class="in" id="gCourse" maxlength="30" placeholder="예: 서코스"></div>
+        <div class="field g-score"><label for="gScore">스코어 (타수)</label><input class="in" id="gScore" maxlength="4" inputmode="numeric" placeholder="예: 78"></div>
+        <div class="g-hole"><div class="field"><label for="gHole">홀 번호</label><input class="in" id="gHole" maxlength="3" inputmode="numeric" placeholder="예: 7"></div>
+          <div class="field"><label for="gDist">거리 (선택)</label><input class="in" id="gDist" maxlength="10" placeholder="예: 165m"></div>
+          <div class="field"><label for="gIron">사용 클럽 (선택)</label><input class="in" id="gIron" maxlength="20" placeholder="예: 7번 아이언"></div></div>
+      </div>
+      <div class="plaque-only">
       <div class="field"><label for="iRole">직함·소속 (선택)</label><input class="in" id="iRole" maxlength="40" placeholder="예: 마케팅본부 팀장"></div>
       <div class="field"><span class="lbl">어떤 사이인가요</span><div class="chips" data-k="relation"></div></div>
       <div class="field"><span class="lbl">어떤 계기인가요</span><div class="chips" data-k="occasion"></div></div>
+      </div>
       <div class="status err" id="s1"></div>
       <div class="nav"><button class="btn dark" data-next="2" type="button">다음</button></div>
     </div>
@@ -98,6 +117,10 @@ details.fine summary{cursor:pointer;font-size:14px;font-weight:500;color:#4a4436
       <h2>어떤 마음을 전할까요</h2><p class="sub">고마웠던 일을 편하게 적거나 말해 주세요. 문장은 AI가 다듬어요.</p>
       <div class="field"><label for="iPoints">고마웠던 일·기억나는 순간</label>
         <div class="inrow"><textarea class="in" id="iPoints" maxlength="400" placeholder="예: 15년 근속, 신규 사업 출범을 이끔, 힘들 때 먼저 밥 사주던 분"></textarea><button class="mic" type="button" data-mic="iPoints" aria-label="말로 입력" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div></div>
+      <div class="golf-only">
+        <div class="field"><label for="gMates">동반자 (선택)</label><input class="in" id="gMates" maxlength="80" placeholder="예: 박민수 · 이준호 · 최수아"><div class="hint">동반자는 링크에서 '함께했어요'를 눌러 기록을 확인해 줄 수 있어요.</div></div>
+        <details class="fine" style="margin-top:12px"><summary>스코어카드 입력 (선택) — 뒷면에 새겨져요</summary><div class="card18" id="card18"></div></details>
+      </div>
       <div class="field"><span class="lbl">문구의 결</span><div class="chips" data-k="tone"></div></div>
       <button class="btn gold" id="bWrite" type="button" style="margin-top:18px;width:100%">AI로 문구 쓰기</button>
       <div class="status" id="s2"></div>
@@ -192,14 +215,25 @@ const PRESETS=[
  {n:'로즈 메이플',d:{body:'maple',plate:'rose',font:'hand',orn:'star',shape:'arch',bg:'wine'},sw:'#c9a477',pl:'linear-gradient(135deg,#f6dccd,#c98c76)'}];
 const FINE={body:[['walnut','호두나무'],['maple','메이플'],['black','피아노 블랙'],['navy','네이비'],['marble','대리석'],['crystal','크리스탈']],
  plate:[['gold','골드'],['silver','실버'],['rose','로즈골드'],['blackgold','블랙+금글씨']],
- font:[['myeongjo','명조'],['gothic','고딕'],['hand','손글씨']],orn:[['classic','클래식'],['laurel','월계수'],['star','별'],['none','없음']],
- shape:[['rect','사각'],['arch','아치'],['shield','방패']],bg:[['forest','숲빛'],['night','밤'],['wine','와인'],['dawn','새벽']]};
+ font:[['myeongjo','명조'],['gothic','고딕'],['hand','손글씨']],orn:[['classic','클래식'],['laurel','월계수'],['star','별'],['golf','골프'],['none','없음']],
+ shape:[['rect','사각'],['arch','아치'],['shield','방패']],bg:[['forest','숲빛'],['night','밤'],['wine','와인'],['dawn','새벽'],['green','그린']]};
 const FL={body:'재질',plate:'명판',font:'글꼴',orn:'장식',shape:'모양',bg:'배경'};
 const CH={relation:['직장 동료','상사','후배·팀원','친구','가족','스승','모임'],occasion:['퇴직·퇴임','이임·전보','승진·영전','한 해 수고','생일·기념일','감사 인사'],tone:[['formal','격식 있게'],['warm','따뜻하게'],['fun','유쾌하게'],['short','짧고 굵게']]};
 let D=M.store.draft()||{};
-D={name:'',role:'',relation:'',occasion:'',points:'',tone:'warm',title:'감 사 패',body:'',from:'',date:M.today(),design:PRESETS[0].d,...D};
+const GTITLE={single:'싱 글 패',holeinone:'홀 인 원',eagle:'이 글 패',best:'베 스 트 패'};
+const PRESETS_G=[
+ {n:'그린 클래식',d:{body:'walnut',plate:'gold',font:'myeongjo',orn:'golf',shape:'rect',bg:'green'},sw:'#5a3520',pl:'linear-gradient(135deg,#f1d98f,#b88d3a)'},
+ {n:'블랙 챔피언',d:{body:'black',plate:'blackgold',font:'myeongjo',orn:'golf',shape:'shield',bg:'night'},sw:'#0d0d0f',pl:'linear-gradient(135deg,#222,#0a0a0a)'},
+ {n:'크리스탈 홀인원',d:{body:'crystal',plate:'etch',font:'gothic',orn:'golf',shape:'arch',bg:'green'},sw:'linear-gradient(135deg,#e8f3f8,#9fc3d3)',pl:'rgba(255,255,255,.5)'},
+ {n:'마블 마스터즈',d:{body:'marble',plate:'gold',font:'myeongjo',orn:'laurel',shape:'shield',bg:'green'},sw:'#ece9e2',pl:'linear-gradient(135deg,#f1d98f,#b88d3a)'},
+ {n:'메이플 필드',d:{body:'maple',plate:'silver',font:'gothic',orn:'golf',shape:'rect',bg:'green'},sw:'#c9a477',pl:'linear-gradient(135deg,#f4f5f7,#a9aeb6)'},
+ {n:'네이비 클럽',d:{body:'navy',plate:'silver',font:'gothic',orn:'golf',shape:'shield',bg:'night'},sw:'#14213f',pl:'linear-gradient(135deg,#f4f5f7,#a9aeb6)'}];
+D={kind:'plaque',golf:{type:'single',club:'',course:'',score:'',hole:'',dist:'',iron:'',mates:'',card:[]},name:'',role:'',relation:'',occasion:'',points:'',tone:'warm',title:'감 사 패',body:'',from:'',date:M.today(),design:PRESETS[0].d,...D};
+D.golf={type:'single',card:[],...(D.golf||{})};
 const persist=()=>M.store.setDraft(D);
-const content=()=>({title:D.title||'감 사 패',role:D.role,name:D.name||'받는 분 성함',body:D.body||'고마웠던 일을 적고 AI로 문구 쓰기를 누르면 이곳에 본문이 새겨집니다.',date:D.date,from:D.from||'드리는 이'});
+const golf=()=>D.kind==='golf';
+const content=()=>{const c={title:D.title||(golf()?GTITLE[D.golf.type]:'감 사 패'),role:golf()?'':D.role,name:D.name||(golf()?'주인공 이름':'받는 분 성함'),body:D.body||(golf()?'기록을 적고 AI로 문구 쓰기를 누르면 축하 문구가 새겨집니다.':'고마웠던 일을 적고 AI로 문구 쓰기를 누르면 이곳에 본문이 새겨집니다.'),date:D.date,from:D.from||'드리는 이'};if(golf())c.golf={...D.golf,card:(D.golf.card||[]).map(v=>v===''||v==null?null:+v)};return c;};
+const presets=()=>golf()?PRESETS_G:PRESETS;
 
 // hero sample
 const hero=Plaque3D.create($('heroStage'),{zoom:1.02});
@@ -209,7 +243,7 @@ $('heroStage').style.background='transparent';
 
 // maker preview
 const mk=Plaque3D.create($('mkStage'),{zoom:1.1});
-mk.set({content:content(),design:D.design,messages:[],emptyBack:'완성 후 모인 한마디가 이곳에 새겨져요'});
+mk.set({kind:D.kind,content:content(),design:D.design,messages:[],emptyBack:'완성 후 모인 한마디가 이곳에 새겨져요'});
 let back=false;$('mkFlip').onclick=()=>{back=!back;mk.flip(back);$('mkFlip').textContent=back?'앞면 보기':'뒷면 보기';};
 
 // fields
@@ -219,11 +253,34 @@ for(const box of document.querySelectorAll('.chips[data-k]')){const k=box.datase
   box.innerHTML=CH[k].map(v=>{const [val,lab]=Array.isArray(v)?v:[v,v];return `<button type="button" class="chip" data-v="${val}" aria-pressed="${D[k]===val}">${lab}</button>`;}).join('');
   box.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;D[k]=D[k]===b.dataset.v&&k!=='tone'?'':b.dataset.v;for(const x of box.children)x.setAttribute('aria-pressed',x.dataset.v===D[k]);persist();});}
 
+// kind & golf fields
+const makeEl=document.getElementById('make');
+function applyKind(){makeEl.classList.toggle('golf',golf());makeEl.classList.toggle('hole',golf()&&/holeinone|eagle/.test(D.golf.type));
+  for(const b of $('kinds').children)b.setAttribute('aria-pressed',b.dataset.kind===D.kind);
+  for(const b of $('gType').children)b.setAttribute('aria-pressed',b.dataset.v===D.golf.type);
+  $('h1t').textContent=golf()?'누구의 기록인가요':'누구에게 드리나요';$('h1s').textContent=golf()?'주인공과 기록을 알려 주세요. 앞면에 크게 새겨져요.':'받는 분의 이름과 상황을 알려 주세요.';
+  $('lName').textContent=golf()?'주인공 이름':'받는 분 이름 · 호칭';$('iName').placeholder=golf()?'예: 김장집 회장님':'예: 김영수 팀장님';
+  renderPresets();}
+function setKind(k){if(D.kind===k)return;D.kind=k;const oldT=D.title;
+  if(k==='golf'){if(!oldT||oldT==='감 사 패')D.title=GTITLE[D.golf.type];if(!PRESETS_G.some(p=>JSON.stringify(p.d)===JSON.stringify(D.design)))D.design=PRESETS_G[0].d;}
+  else{if(Object.values(GTITLE).includes(oldT))D.title='감 사 패';if(!PRESETS.some(p=>JSON.stringify(p.d)===JSON.stringify(D.design)))D.design=PRESETS[0].d;}
+  $('iTitle').value=D.title;applyKind();renderFine();mk.set({kind:D.kind,content:content(),design:D.design});persist();}
+$('kinds').addEventListener('click',e=>{const b=e.target.closest('[data-kind]');if(b)setKind(b.dataset.kind);});
+$('gType').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const was=GTITLE[D.golf.type];D.golf.type=b.dataset.v;if(!D.title||D.title===was){D.title=GTITLE[D.golf.type];$('iTitle').value=D.title;}applyKind();mk.setContent(content());persist();});
+for(const [id,k] of [['gClub','club'],['gCourse','course'],['gScore','score'],['gHole','hole'],['gDist','dist'],['gIron','iron'],['gMates','mates']]){const e=$(id);e.value=D.golf[k]||'';e.addEventListener('input',()=>{D.golf[k]=e.value;mk.setContent(content());persist();});}
+{const box=$('card18');let h='';for(let i=0;i<18;i++)h+=`<div><label for="c${i}">${i+1}</label><input id="c${i}" inputmode="numeric" maxlength="2" value="${D.golf.card&&D.golf.card[i]!=null?D.golf.card[i]:''}"></div>`;box.innerHTML=h+'<div class="tot" id="cTot"></div>';
+ const tot=()=>{const v=(D.golf.card||[]).map(Number).filter(n=>n>0);$('cTot').textContent=v.length?`합계 ${v.reduce((a,b)=>a+b,0)}타 (${v.length}홀 입력)`:'';};
+ box.addEventListener('input',e=>{const i=+e.target.id.slice(1);D.golf.card=D.golf.card||[];D.golf.card[i]=e.target.value.replace(/\D/g,'');e.target.value=D.golf.card[i];
+   const v=D.golf.card.slice(0,18);if(v.filter(x=>x!==''&&x!=null).length===18&&!D.golf.score){D.golf.score=String(v.reduce((a,b)=>a+(+b||0),0));$('gScore').value=D.golf.score;}
+   tot();mk.setContent(content());persist();});tot();}
+applyKind();
+
 // steps
 let step=1;
 function go(n){
   if(n>step){
-    if(step===1&&!D.name.trim()){$('s1').textContent='받는 분 이름을 적어 주세요.';$('iName').focus();return;}
+    if(step===1&&!D.name.trim()){$('s1').textContent=golf()?'주인공 이름을 적어 주세요.':'받는 분 이름을 적어 주세요.';$('iName').focus();return;}
+    if(step===1&&golf()&&!(/holeinone|eagle/.test(D.golf.type)?D.golf.hole:D.golf.score)){$('s1').textContent=/holeinone|eagle/.test(D.golf.type)?'홀 번호를 적어 주세요.':'스코어를 적어 주세요.';return;}
     if(step===2&&!D.body.trim()){$('s2').textContent='AI로 문구를 쓰거나 본문을 직접 적어 주세요.';$('s2').classList.add('err');return;}
   }
   $('s1').textContent='';step=n;
@@ -238,10 +295,11 @@ $('bWrite').onclick=async()=>{
   const b=$('bWrite'),s=$('s2');s.classList.remove('err');
   if(!D.name.trim()){s.textContent='1단계에서 받는 분 이름을 먼저 적어 주세요.';s.classList.add('err');return;}
   b.disabled=true;b.innerHTML='<span class="spin"></span> 문구를 쓰는 중';s.textContent='';
-  try{const r=await M.ai({mode:'write',name:D.name,role:D.role,relation:D.relation,occasion:D.occasion,points:D.points,tone:D.tone,from:D.from});
+  const G=D.golf,gOcc=golf()?({single:`골프 싱글 달성 기념 (${G.score||''}타)`,holeinone:`홀인원 기념 (${G.hole||''}번 홀${G.dist?' '+G.dist:''}${G.iron?' '+G.iron:''})`,eagle:`이글 기념 (${G.hole||''}번 홀)`,best:`골프 라이프 베스트 기념 (${G.score||''}타)`}[G.type]+(G.club?` · ${G.club}`:''))+(G.mates?` · 동반자 ${G.mates}`:''):'';
+  try{const r=await M.ai({mode:'write',name:D.name,role:golf()?'':D.role,relation:golf()?'골프 동반자':D.relation,occasion:golf()?gOcc:D.occasion,points:D.points,tone:D.tone,from:D.from});
     $('opts').innerHTML='';(r.options||[]).forEach((t,i)=>{const o=document.createElement('button');o.type='button';o.className='opt';o.textContent=t;o.setAttribute('aria-pressed',i===0);o.onclick=()=>{for(const x of $('opts').children)x.setAttribute('aria-pressed',x===o);D.body=t;$('iBody').value=t;mk.setContent(content());persist();};$('opts').append(o);});
     if(r.options&&r.options[0]){D.body=r.options[0];$('iBody').value=D.body;}
-    if(r.title){D.title=r.title;$('iTitle').value=r.title;}
+    if(r.title&&!golf()){D.title=r.title;$('iTitle').value=r.title;}
     mk.setContent(content());persist();
     s.textContent=r.options&&r.options.length>1?'마음에 드는 문구를 고르고, 아래에서 자유롭게 고쳐 보세요.':'초안을 넣었어요. 아래에서 자유롭게 고쳐 보세요.';
   }catch(e){s.textContent='문구를 만들지 못했어요. 잠시 후 다시 눌러 주세요.';s.classList.add('err');}
@@ -249,10 +307,10 @@ $('bWrite').onclick=async()=>{
 };
 
 // design
-function renderPresets(){$('presets').innerHTML=PRESETS.map((p,i)=>`<button type="button" class="pre" data-i="${i}" aria-pressed="${JSON.stringify(p.d)===JSON.stringify(D.design)}"><span style="background:${p.sw};--pl:${p.pl}"></span>${p.n}</button>`).join('');}
+function renderPresets(){$('presets').innerHTML=presets().map((p,i)=>`<button type="button" class="pre" data-i="${i}" aria-pressed="${JSON.stringify(p.d)===JSON.stringify(D.design)}"><span style="background:${p.sw};--pl:${p.pl}"></span>${p.n}</button>`).join('');}
 function renderFine(){$('fine').innerHTML=Object.keys(FINE).map(k=>`<div class="field"><span class="lbl">${FL[k]}</span><div class="chips" data-f="${k}">${FINE[k].map(([v,l])=>`<button type="button" class="chip" data-v="${v}" aria-pressed="${D.design[k]===v}">${l}</button>`).join('')}</div></div>`).join('');}
 function setDesign(d){D.design={...D.design,...d};if(D.design.body==='crystal')D.design.plate='etch';else if(D.design.plate==='etch')D.design.plate='gold';mk.setDesign(D.design);renderPresets();renderFine();persist();}
-$('presets').addEventListener('click',e=>{const b=e.target.closest('.pre');if(b)setDesign(PRESETS[+b.dataset.i].d);});
+$('presets').addEventListener('click',e=>{const b=e.target.closest('.pre');if(b)setDesign(presets()[+b.dataset.i].d);});
 $('fine').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.closest('[data-f]').dataset.f;setDesign({[k]:b.dataset.v});});
 renderPresets();renderFine();
 $('bDesign').onclick=async()=>{const s=$('s3'),b=$('bDesign'),p=$('iDesign').value.trim();s.classList.remove('err');
@@ -276,13 +334,16 @@ $('bCreate').onclick=async()=>{
   if(!D.name.trim()){go(1);return;}
   b.disabled=true;b.innerHTML='<span class="spin"></span> 새기는 중';
   try{const c=content();c.name=D.name.trim();c.body=D.body;c.from=D.from;
-    const r=await M.rpc('maeum_create',{p_content:c,p_design:D.design});
+    const r=await M.rpc('maeum_create',{p_content:c,p_design:D.design,p_kind:D.kind});
     M.store.addMine({id:r.id,admin:r.admin,write:r.write,name:c.name,at:Date.now()});
     M.store.setDraft(null);
     location.href=`p.html?id=${r.id}&a=${encodeURIComponent(r.admin)}&new=1`;
   }catch(e){s.textContent='감사패를 만들지 못했어요. 네트워크를 확인하고 다시 눌러 주세요.';b.disabled=false;b.textContent='감사패 완성하기';}
 };
 
+// golf entry
+function startGolf(e){if(e)e.preventDefault();setKind('golf');go(1);setTimeout(()=>$('iName').focus({preventScroll:true}),450);}
+$('goGolf').addEventListener('click',startGolf);if(location.hash==='#golf')setTimeout(startGolf,300);
 // quick start from hero
 $('qName').value=D.name||'';
 $('quick').addEventListener('submit',e=>{e.preventDefault();const v=$('qName').value.trim();

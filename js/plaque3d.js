@@ -17,7 +17,7 @@
   };
   const BG = {
     forest: ['#25382f', '#14201b', '#0b110e'], night: ['#222b45', '#10141f', '#07090f'],
-    wine: ['#4a1f2a', '#24101a', '#12080c'], dawn: ['#5a4e44', '#2e2823', '#161311']
+    wine: ['#4a1f2a', '#24101a', '#12080c'], dawn: ['#5a4e44', '#2e2823', '#161311'], green: ['#2f5a3a', '#183424', '#0b1a11']
   };
   const bgCss = k => { const c = BG[k] || BG.forest; return `radial-gradient(120% 80% at 50% 20%,${c[0]} 0%,${c[1]} 45%,${c[2]} 100%)`; };
 
@@ -54,6 +54,13 @@
     return out;
   }
   function star(c, x, y, R) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? R * .45 : R; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.closePath(); c.fill(); }
+  function golfMark(c, col, x, y, k = 1) {
+    c.save(); c.translate(x, y); c.scale(k, k); c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(-6, 26); c.lineTo(-6, -34); c.stroke();
+    c.beginPath(); c.moveTo(-6, -34); c.lineTo(30, -24); c.lineTo(-6, -14); c.closePath(); c.fill();
+    c.beginPath(); c.ellipse(-6, 28, 26, 6, 0, 0, Math.PI * 2); c.stroke();
+    c.beginPath(); c.arc(18, 20, 7, 0, Math.PI * 2); c.fill(); c.restore();
+  }
   function laurel(c, col, cy) {
     c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 3;
     for (const s of [-1, 1]) {
@@ -68,7 +75,7 @@
   }
 
   function create(el, opts = {}) {
-    const st = { content: {}, design: { body: 'walnut', plate: 'gold', font: 'myeongjo', orn: 'classic', shape: 'rect', bg: 'forest' }, messages: [], serial: '', emptyBack: '' };
+    const st = { kind: 'plaque', witness: 0, content: {}, design: { body: 'walnut', plate: 'gold', font: 'myeongjo', orn: 'classic', shape: 'rect', bg: 'forest' }, messages: [], serial: '', emptyBack: '' };
     el.style.background = bgCss(st.design.bg);
     const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
     R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.outputEncoding = THREE.sRGBEncoding; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
@@ -148,6 +155,7 @@
       else { c.lineWidth = 3; cvPath(c, kind, 48); c.stroke(); }
       c.fillStyle = s.acc;
       if (orn === 'classic' && kind === 'rect') for (const [x, y] of [[44, 44], [TW - 44, 44], [44, TH - 44], [TW - 44, TH - 44]]) { c.save(); c.translate(x, y); c.rotate(Math.PI / 4); c.fillRect(-11, -11, 22, 22); c.restore(); }
+      if (orn === 'golf') for (const [x, y] of [[100, TH - 100], [TW - 100, TH - 100]]) { c.beginPath(); c.arc(x, y, 9, 0, Math.PI * 2); c.fill(); }
       if (orn === 'star') for (const [x, y] of [[110, TH - 110], [TW - 110, TH - 110]].concat(kind === 'arch' ? [] : [[110, 110], [TW - 110, 110]])) star(c, x, y, 16);
       c.textBaseline = 'alphabetic';
     }
@@ -157,11 +165,35 @@
     function underTitle(c, s, y) {
       const orn = st.design.orn; c.strokeStyle = s.acc; c.fillStyle = s.acc;
       if (orn === 'laurel') return laurel(c, s.acc, y - 10);
+      if (orn === 'golf') { c.lineWidth = 2; c.beginPath(); c.moveTo(TW / 2 - 200, y); c.lineTo(TW / 2 - 40, y); c.moveTo(TW / 2 + 40, y); c.lineTo(TW / 2 + 200, y); c.stroke(); return golfMark(c, s.acc, TW / 2 + 4, y - 4, .75); }
       if (orn === 'none') return;
       c.lineWidth = 2; c.beginPath(); c.moveTo(TW / 2 - 200, y); c.lineTo(TW / 2 - 26, y); c.moveTo(TW / 2 + 26, y); c.lineTo(TW / 2 + 200, y); c.stroke();
       if (orn === 'star') star(c, TW / 2, y, 14); else { c.save(); c.translate(TW / 2, y); c.rotate(Math.PI / 4); c.fillRect(-8, -8, 16, 16); c.restore(); }
     }
+    function paintGolfFront() {
+      const s = PS[st.design.plate] || PS.gold, c = fCv.getContext('2d'), t = writer(c, s), C = st.content, G = C.golf || {}, off = st.design.shape === 'arch' ? 50 : 0;
+      ground(c, s);
+      t(C.title || '싱 글 패', 220 + off, F('b', 110)); underTitle(c, s, 268 + off);
+      t(C.name || '', 352 + off, F('b', 60));
+      const big = (txt, small) => { c.font = F('b', 190); const w = c.measureText(txt).width; c.font = F('r', 54); const w2 = small ? c.measureText(small).width + 10 : 0; const x0 = TW / 2 - (w + w2) / 2; t(txt, 555 + off, F('b', 190), x0, 'left'); if (small) t(small, 555 + off, F('r', 54), x0 + w + 10, 'left'); };
+      if (G.type === 'holeinone' || G.type === 'eagle') {
+        big(G.hole || '—', '번 홀');
+        const d = [G.dist && (G.dist + (/[a-z가-힣]/i.test(G.dist) ? '' : 'm')), G.iron].filter(Boolean).join(' · ');
+        t(G.type === 'eagle' ? ('EAGLE' + (d ? ' · ' + d : '')) : (d || 'HOLE IN ONE'), 625 + off, F('r', 38));
+      } else { big(G.score || '—', '타'); t(G.type === 'best' ? 'LIFE BEST' : 'SINGLE', 625 + off, '600 30px "Noto Sans KR", sans-serif'); }
+      t([G.club, G.course].filter(Boolean).join(' · '), 700 + off, F('r', 40));
+      t(C.date || '', 752 + off, F('r', 32));
+      let fs = 36, lines; const top0 = 790 + off, box = 230 - off;
+      for (; fs >= 24; fs -= 2) { c.font = F('r', fs); lines = wrap(c, C.body, 720); if (lines.length * fs * 1.6 <= box) break; }
+      const lh = fs * 1.6, top = top0 + (box - lines.length * lh) / 2 + fs; lines.forEach((l, i) => t(l, top + i * lh, F('r', fs)));
+      if (G.mates) t('동반자  ' + G.mates, TH - 250, F('r', 32));
+      t(C.from || '', TH - 185, F('b', 44));
+      const badge = [st.serial, st.witness ? `동반자 확인 ${st.witness}명` : ''].filter(Boolean).join('   ·   ');
+      if (badge) t(badge, TH - 105, '500 24px "Noto Sans KR", sans-serif');
+      texF.needsUpdate = true;
+    }
     function paintFront() {
+      if (st.kind === 'golf') return paintGolfFront();
       const s = PS[st.design.plate] || PS.gold, c = fCv.getContext('2d'), t = writer(c, s), C = st.content, off = st.design.shape === 'arch' ? 60 : 0;
       ground(c, s);
       t(C.title || '감 사 패', 250 + off, F('b', 120)); underTitle(c, s, 300 + off);
@@ -178,17 +210,104 @@
     function paintBack() {
       const s = PS[st.design.plate] || PS.gold, c = bCv.getContext('2d'), t = writer(c, s), off = st.design.shape === 'arch' ? 70 : 0;
       ground(c, s);
-      t('함께한 마음들', 200 + off, F('b', 78)); underTitle(c, s, 250 + off);
-      const list = st.messages, top = 320 + off, bottom = TH - 130, avail = bottom - top;
-      if (!list.length) { const e = st.emptyBack || '아직 남겨진 한마디가 없습니다'; t(e, TH / 2, F('r', 38)); texB.needsUpdate = true; return; }
+      const card = st.kind === 'golf' && ((st.content.golf || {}).card || []).some(v => typeof v === 'number');
+      let top = 320 + off;
+      if (card) {
+        const sc = st.content.golf.card, x0 = 95, cw = (TW - 190) / 10, sum = a => a.reduce((p, v) => p + (typeof v === 'number' ? v : 0), 0);
+        t('스코어카드', 160 + off, F('b', 64)); underTitle(c, s, 200 + off);
+        c.strokeStyle = s.acc; c.lineWidth = 1.5;
+        [[0, 'OUT'], [9, 'IN']].forEach(([st0, lab], b) => {
+          const y = 240 + off + b * 125, row = sc.slice(st0, st0 + 9);
+          for (let i = 0; i <= 10; i++) { c.beginPath(); c.moveTo(x0 + i * cw, y); c.lineTo(x0 + i * cw, y + 110); c.stroke(); }
+          for (const yy of [y, y + 44, y + 110]) { c.beginPath(); c.moveTo(x0, yy); c.lineTo(x0 + 10 * cw, yy); c.stroke(); }
+          for (let i = 0; i < 9; i++) { t(String(st0 + i + 1), y + 32, '500 24px "Noto Sans KR", sans-serif', x0 + i * cw + cw / 2); const v = row[i]; t(typeof v === 'number' ? String(v) : '', y + 92, F('b', 40), x0 + i * cw + cw / 2); }
+          t(lab, y + 32, '700 22px "Noto Sans KR", sans-serif', x0 + 9.5 * cw); t(String(sum(row) || ''), y + 92, F('b', 40), x0 + 9.5 * cw);
+        });
+        t(`합계 ${sum(sc)}`, 540 + off, F('b', 44));
+        t('함께한 마음', 615 + off, F('b', 40)); top = 650 + off;
+      } else { t('함께한 마음들', 200 + off, F('b', 78)); underTitle(c, s, 250 + off); }
+      const list = st.messages, bottom = TH - 130, avail = bottom - top;
+      if (!list.length) { const e = st.emptyBack || '아직 남겨진 한마디가 없습니다'; t(e, top + avail / 2, F('r', card ? 32 : 38)); texB.needsUpdate = true; return; }
       let fs = 40, shown = list.length, blocks = [];
-      const layout = (f, n) => { c.font = F('r', f); let h = 0; const b = list.slice(0, n).map(m => { const ls = wrap(c, m.body || '', 780); const bh = ls.length * f * 1.5 + f * 2.1; h += bh; return { ls, bh, sig: m.sig || '' }; }); return { b, h: h + (n < list.length ? f * 1.6 : 0) }; };
+      const layout = (f, n) => { c.font = F('r', f); let h = 0; const b = list.slice(0, n).map(m => { const ls = wrap(c, m.body || '', 780); const bh = ls.length * f * 1.5 + f * 2.1; h += bh; return { ls, bh, sig: m.sig || '', w: !!m.witness }; }); return { b, h: h + (n < list.length ? f * 1.6 : 0) }; };
       for (;;) { const L = layout(fs, shown); if (L.h <= avail) { blocks = L.b; break; } if (fs > 24) { fs -= 2; continue; } shown--; if (shown < 1) { blocks = []; break; } }
       const more = list.length - shown, tot = blocks.reduce((a, b) => a + b.bh, 0) + (more ? fs * 1.6 : 0);
       let y = top + (avail - tot) / 2 + fs;
-      for (const b of blocks) { b.ls.forEach(l => { t(l, y, F('r', fs)); y += fs * 1.5; }); t('— ' + b.sig, y + fs * .1, F('b', fs * .8), TW - 150, 'right'); y += fs * 2.1; }
+      for (const b of blocks) { b.ls.forEach(l => { t(l, y, F('r', fs)); y += fs * 1.5; }); t('— ' + b.sig + (b.w ? '  (동반자 확인)' : ''), y + fs * .1, F('b', fs * .8), TW - 150, 'right'); y += fs * 2.1; }
       if (more) t(`외 ${more}명의 마음이 더 있습니다`, y + fs * .4, F('r', fs * .8));
       texB.needsUpdate = true;
+    }
+
+    // --- golf props: putting-green base, dimpled ball on tee, waving flag pin, golfer medallion
+    let flag = null, flagBase = null;
+    function golferIcon(c, col, cx, cy, k) {
+      c.save(); c.translate(cx, cy); c.scale(k, k); c.translate(-100, -100); c.strokeStyle = col; c.fillStyle = col; c.lineCap = 'round'; c.lineJoin = 'round';
+      c.beginPath(); c.arc(112, 34, 15, 0, Math.PI * 2); c.fill();
+      const L = (w, pts) => { c.lineWidth = w; c.beginPath(); c.moveTo(...pts[0]); for (const q of pts.slice(1)) c.lineTo(...q); c.stroke(); };
+      L(20, [[108, 54], [100, 104]]);
+      L(15, [[100, 104], [120, 142], [122, 182]]); L(15, [[100, 104], [86, 144], [72, 178]]);
+      L(9, [[66, 180], [82, 184]]); L(9, [[118, 184], [134, 184]]);
+      L(11, [[106, 62], [126, 60], [140, 36]]); L(11, [[104, 66], [122, 50], [138, 38]]);
+      L(5, [[140, 34], [58, 58]]); L(9, [[54, 58], [44, 62]]);
+      c.restore();
+    }
+    function medallionTex(s) {
+      const cv = document.createElement('canvas'); cv.width = cv.height = 512; const c = cv.getContext('2d');
+      const g = c.createRadialGradient(200, 180, 20, 256, 256, 280); g.addColorStop(0, '#f6e3a4'); g.addColorStop(.6, '#d2ab55'); g.addColorStop(1, '#9c7429');
+      c.fillStyle = g; c.fillRect(0, 0, 512, 512);
+      c.strokeStyle = 'rgba(70,48,12,.85)'; c.lineWidth = 10; c.beginPath(); c.arc(256, 256, 226, 0, Math.PI * 2); c.stroke();
+      c.lineWidth = 3; c.beginPath(); c.arc(256, 256, 204, 0, Math.PI * 2); c.stroke();
+      for (let i = 0; i < 36; i++) { const a = i / 36 * Math.PI * 2; c.fillStyle = 'rgba(70,48,12,.6)'; c.beginPath(); c.arc(256 + Math.cos(a) * 215, 256 + Math.sin(a) * 215, 3, 0, Math.PI * 2); c.fill(); }
+      c.fillStyle = 'rgba(255,248,220,.35)'; golferIcon(c, 'rgba(255,248,220,.35)', 259, 263, 1.55);
+      golferIcon(c, '#3d2a0a', 256, 260, 1.55);
+      const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; return t;
+    }
+    function dimpleTex() {
+      const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512; const c = cv.getContext('2d');
+      c.fillStyle = '#fff'; c.fillRect(0, 0, 1024, 512);
+      for (let row = 0; row < 22; row++) { const y = 12 + row * 22.6, lat = (y / 512 - .5) * Math.PI, n = Math.max(6, Math.round(44 * Math.cos(lat)));
+        for (let i = 0; i < n; i++) { const x = (i + (row % 2) * .5) / n * 1024, rx = 9 / Math.max(.25, Math.cos(lat)) * .9;
+          const g = c.createRadialGradient(x, y, 0, x, y, 9); g.addColorStop(0, '#9a9a9a'); g.addColorStop(1, '#ffffff'); c.fillStyle = g; c.beginPath(); c.ellipse(x, y, Math.min(rx, 40), 9, 0, 0, Math.PI * 2); c.fill(); } }
+      return new THREE.CanvasTexture(cv);
+    }
+    function greenTex() {
+      const cv = document.createElement('canvas'); cv.width = cv.height = 256; const c = cv.getContext('2d');
+      c.fillStyle = '#3f7a3c'; c.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 2600; i++) { c.fillStyle = i % 3 ? 'rgba(20,60,20,.25)' : 'rgba(150,200,110,.22)'; c.fillRect((i * 73) % 256, (i * 151) % 256, 1, 2 + (i % 3)); }
+      for (let y = 0; y < 256; y += 32) { c.fillStyle = (y / 32) % 2 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.05)'; c.fillRect(0, y, 256, 32); }
+      const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 1.1); t.encoding = THREE.sRGBEncoding; return t;
+    }
+    function golfProps() {
+      const g = new THREE.Group(), top = -H / 2 - .02;
+      const turf = new THREE.Mesh(new THREE.BoxGeometry(3.62, .03, 1.22), new THREE.MeshStandardMaterial({ map: greenTex(), roughness: .95 }));
+      turf.position.y = top + .015; turf.receiveShadow = true; g.add(turf);
+      // ball on tee
+      const tee = new THREE.Group();
+      const wood = new THREE.MeshStandardMaterial({ color: 0xd9b27a, roughness: .6 });
+      const peg = new THREE.Mesh(new THREE.CylinderGeometry(.018, .006, .2, 16), wood); peg.position.y = .02; tee.add(peg);
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(.05, .02, .035, 24, 1, true), wood); cup.position.y = .13; tee.add(cup);
+      const dt = dimpleTex();
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(.13, 64, 48), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .35, clearcoat: 1, clearcoatRoughness: .2, bumpMap: dt, bumpScale: .012 }));
+      ball.position.y = .27; ball.castShadow = true; tee.add(ball);
+      tee.position.set(-1.38, top + .03, .36); g.add(tee);
+      // flag pin with cup
+      const hole = new THREE.Mesh(new THREE.CircleGeometry(.09, 32), new THREE.MeshBasicMaterial({ color: 0x0a0f0a })); hole.rotation.x = -Math.PI / 2; hole.position.set(1.36, top + .032, .32); g.add(hole);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(.09, .008, 8, 40), new THREE.MeshStandardMaterial({ color: 0xe8e8e8, metalness: .6, roughness: .3 })); rim.rotation.x = Math.PI / 2; rim.position.copy(hole.position); g.add(rim);
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(.014, .014, 1.25, 16), new THREE.MeshStandardMaterial({ color: 0xf2f2f2, metalness: .9, roughness: .18 }));
+      pole.position.set(1.36, top + .65, .32); pole.castShadow = true; g.add(pole);
+      const fg = new THREE.PlaneGeometry(.42, .26, 16, 6); fg.translate(.21, 0, 0);
+      const fcv = document.createElement('canvas'); fcv.width = 256; fcv.height = 160; { const c = fcv.getContext('2d'); c.fillStyle = '#b3242d'; c.fillRect(0, 0, 256, 160); c.fillStyle = '#f6e3a4'; c.font = '800 64px "Nanum Myeongjo", serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; const G = st.content.golf || {}; c.fillText(G.type === 'holeinone' || G.type === 'eagle' ? (G.hole || '') : (G.score || ''), 128, 84); }
+      const ft = new THREE.CanvasTexture(fcv); ft.encoding = THREE.sRGBEncoding;
+      flag = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ map: ft, side: THREE.DoubleSide, roughness: .7 })); flag.position.set(1.375, top + 1.13, .32); flag.castShadow = true; g.add(flag);
+      flagBase = Float32Array.from(fg.attributes.position.array);
+      // golfer medallion crest on top of plaque
+      const med = new THREE.Group();
+      const mt = medallionTex(); mt.center.set(.5, .5); mt.rotation = Math.PI / 2;
+      const disc = new THREE.Mesh(new THREE.CylinderGeometry(.46, .46, .07, 72), [new THREE.MeshStandardMaterial({ color: 0xc9a24f, metalness: 1, roughness: .25 }), new THREE.MeshStandardMaterial({ map: mt, metalness: .8, roughness: .3 }), new THREE.MeshStandardMaterial({ color: 0xc9a24f, metalness: 1, roughness: .3 })]);
+      disc.rotation.x = Math.PI / 2; disc.castShadow = true; med.add(disc);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(.47, .03, 16, 72), new THREE.MeshStandardMaterial({ color: 0xb8913a, metalness: 1, roughness: .2 })); med.add(ring);
+      med.position.set(0, H / 2 + .2, D / 2 - .02); plaque.add(med); parts.push(med);
+      return g;
     }
 
     // --- geometry
@@ -216,6 +335,7 @@
       const baseMat = (d.body === 'walnut' || d.body === 'maple' || d.body === 'marble') ? mat(d.body) : mat('black');
       const base = new THREE.Mesh(new THREE.BoxGeometry(3.7, .34, 1.3), baseMat); base.position.y = -H / 2 - .19; base.castShadow = base.receiveShadow = true; root.add(base); parts.push(base);
       const slot = new THREE.Mesh(new THREE.BoxGeometry(3.2, .02, .34), new THREE.MeshStandardMaterial({ color: 0, roughness: 1 })); slot.position.y = -H / 2 - .019; root.add(slot); parts.push(slot);
+      flag = null; if (st.kind === 'golf') { const gp = golfProps(); root.add(gp); parts.push(gp); slot.position.y = -H / 2 + .002; }
       el.style.background = bgCss(d.bg);
       paintFront(); paintBack();
     }
@@ -238,7 +358,7 @@
     let sway = true, baseY = 0, curY = 0, phase = 'idle', tr = 0, confT = -1, onRevealed = null;
     ctl.addEventListener('start', () => { sway = false; opts.onInteract && opts.onInteract(); });
     const fit = () => { const a = el.clientWidth / Math.max(1, el.clientHeight); return a < .8 ? Math.min(15, 9.8 / a * .72) : 9.6; };
-    const front = () => { cam.position.set(0, .4, fit() * (opts.zoom || 1)); ctl.target.set(0, -.2, 0); ctl.update(); };
+    const front = () => { const gk = st.kind === 'golf'; cam.position.set(0, gk ? .55 : .4, fit() * (opts.zoom || 1) * (gk ? 1.12 : 1)); ctl.target.set(0, gk ? 0 : -.2, 0); ctl.update(); };
     const resize = () => { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
     new ResizeObserver(() => { resize(); }).observe(el); resize(); front();
     const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -262,15 +382,17 @@
         for (let i = 0; i < N; i++) { cPos[i * 3 + 1] -= cVel[i] * dt; cPos[i * 3] += Math.sin(now / 600 + i) * dt * .15; }
         cGeo.attributes.position.needsUpdate = true; if (ck > 7.6) confT = -1;
       }
+      if (flag && !reduce) { const pa = flag.geometry.attributes.position, t = now / 1000; for (let i = 0; i < pa.count; i++) { const x = flagBase[i * 3]; pa.setZ(i, Math.sin(x * 14 - t * 4) * .035 * x / .42); } pa.needsUpdate = true; flag.geometry.computeVertexNormals(); }
       ctl.update(); R.render(scene, cam);
     })(last);
 
     let repaintT;
     const api = {
-      set(o) { if (o.content) st.content = { ...o.content }; if (o.design) st.design = { ...st.design, ...o.design }; if (o.messages) st.messages = o.messages; if ('serial' in o) st.serial = o.serial; if ('emptyBack' in o) st.emptyBack = o.emptyBack; build(); },
+      set(o) { const kc = o.kind && o.kind !== st.kind; if (o.kind) st.kind = o.kind; if (o.content) st.content = { ...o.content }; if (o.design) st.design = { ...st.design, ...o.design }; if (o.messages) st.messages = o.messages; if ('serial' in o) st.serial = o.serial; if ('emptyBack' in o) st.emptyBack = o.emptyBack; st.witness = st.messages.filter(x => x.witness).length; build(); if (kc) front(); },
+      setKind(k) { st.kind = k; build(); front(); },
       setContent(cn) { st.content = { ...cn }; clearTimeout(repaintT); repaintT = setTimeout(paintFront, 100); },
       setDesign(dz) { st.design = { ...st.design, ...dz }; build(); },
-      setMessages(m, serial) { st.messages = m || []; if (serial !== undefined) st.serial = serial; paintBack(); paintFront(); },
+      setMessages(m, serial) { st.messages = m || []; st.witness = st.messages.filter(x => x.witness).length; if (serial !== undefined) st.serial = serial; paintBack(); paintFront(); },
       flip(toBack) { baseY = toBack ? Math.PI : 0; sway = true; front(); },
       front() { baseY = 0; sway = true; front(); },
       close() { phase = 'closed'; cloth.visible = true; cloth.position.y = -.05; cloth.rotation.x = 0; cloth.material.opacity = 1; spot.intensity = .22; spotB.intensity = .1; root.rotation.y = curY = baseY = 0; conf.material.opacity = 0; ctl.enabled = false; },
