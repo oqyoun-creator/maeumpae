@@ -58,7 +58,7 @@ body{transition:background .6s}
 .sheet .x{position:sticky;top:0;float:right;width:40px;height:40px;border:0;border-radius:50%;background:var(--paper2);font-size:20px;line-height:1;color:var(--dk)}
 .row{display:flex;gap:8px;margin-top:18px}
 .row .btn{flex:1}
-.row .btn.light{background:#fff;color:var(--dk);border-color:var(--line)}
+.btn.light{background:#fff;color:var(--dk);border-color:var(--line)}
 .list{margin:16px 0 0;padding:0;list-style:none}
 .list li{padding:14px 0;border-bottom:1px solid var(--line)}
 .list q{display:block;quotes:none;font:400 17px/1.6 "Nanum Myeongjo",serif}
@@ -91,7 +91,7 @@ body{transition:background .6s}
 
 <aside class="sheet" id="sWrite" aria-label="한마디 남기기">
   <div class="grab"></div><button class="x" data-close type="button" aria-label="닫기">×</button>
-  <h2>한마디 남기기</h2><p class="sub" id="wSub">남긴 말은 상패 뒷면에 새겨집니다. 나중에 이 기기에서 고칠 수 있어요.</p>
+  <h2>마음 전하기</h2><p class="sub" id="wSub">남긴 말은 상패 뒷면에 새겨지고, 이 링크를 여는 모두가 함께 봐요. 언제든 남길 수 있고, 이 기기에서 고칠 수 있어요.</p>
   <div class="field"><label for="wSig">서명</label><input class="in" id="wSig" maxlength="20" placeholder="예: 박지현 (기획팀)"></div>
   <div class="field"><label for="wBody">전하고 싶은 말</label><textarea class="in serif" id="wBody" maxlength="120" placeholder="함께해서 고마웠던 순간을 짧게 적어 주세요"></textarea><div class="cnt" id="wCnt">0 / 120</div></div>
   <details class="field"><summary style="cursor:pointer;font-size:14px;font-weight:500;min-height:36px;display:flex;align-items:center">무슨 말을 써야 할지 모르겠다면 · AI 도움</summary>
@@ -99,6 +99,7 @@ body{transition:background .6s}
     <div class="sugs" id="wSugs"></div></details>
   <div class="status" id="wMsg"></div>
   <div class="row"><button class="btn light" id="wDel" type="button" hidden>지우기</button><button class="btn dark" id="wSave" type="button">뒷면에 새기기</button></div>
+  <h3 style="margin-top:28px;font-size:18px" id="wListT">함께한 마음</h3><ul class="list" id="wList"></ul>
 </aside>
 
 <aside class="sheet" id="sList" aria-label="모인 마음">
@@ -111,12 +112,11 @@ body{transition:background .6s}
 <aside class="sheet" id="sAdmin" aria-label="감사패 관리">
   <div class="grab"></div><button class="x" data-close type="button" aria-label="닫기">×</button>
   <h2>감사패 관리</h2><p class="sub">이 화면은 관리 링크로만 열려요.</p>
-  <div class="done" id="aDone" hidden><b>감사패가 완성됐어요.</b> 먼저 함께할 사람들에게 초대 링크를 보내 한마디를 모으고, 다 모이면 받는 분께 전하세요.</div>
+  <div class="done" id="aDone" hidden><b>감사패가 완성됐어요.</b> 아래 링크 하나를 받는 분과 함께할 사람들에게 보내세요. 한마디는 언제든 계속 쌓여요.</div>
   <div class="tabs" role="tablist"><button role="tab" data-t="send" aria-selected="true" type="button">전하기</button><button role="tab" data-t="edit" aria-selected="false" type="button">문구·디자인</button><button role="tab" data-t="msgs" aria-selected="false" type="button">메시지</button></div>
   <div class="panel" data-p="send">
-    <div class="stats"><div><b id="stM">0</b><span>모인 한마디</span></div><div><b id="stV">0</b><span>받는 분 열람</span></div></div>
-    <div class="link"><h3><b>1</b>함께할 사람 초대</h3><p>단톡방에 올리면 각자 한마디를 남겨요. 받는 분에게는 보내지 마세요.</p><code id="lkW"></code><div class="row"><button class="btn light sm" data-copy="lkW" type="button">복사</button><button class="btn dark sm" id="shW" type="button">공유하기</button></div></div>
-    <div class="link"><h3><b>2</b>받는 분께 전하기</h3><p>한마디가 다 모이면 보내세요. 받는 분은 개봉 장면과 함께 열어요.</p><code id="lkV"></code><div class="row"><button class="btn light sm" data-copy="lkV" type="button">복사</button><button class="btn dark sm" id="shV" type="button">공유하기</button></div><button class="btn light sm" id="preview" type="button" style="width:100%;margin-top:8px">받는 분 화면 미리보기</button></div>
+    <div class="stats"><div><b id="stM">0</b><span>모인 한마디</span></div><div><b id="stV">0</b><span>열어 본 횟수</span></div></div>
+    <div class="link"><h3>감사패 링크 — 이거 하나면 돼요</h3><p>받는 분과 함께할 사람 모두에게 같은 링크를 보내세요. 누구나 열어 보고 「마음 전하기」로 언제든 한마디를 남길 수 있어요.</p><code id="lkV"></code><div class="row"><button class="btn light sm" data-copy="lkV" type="button">복사</button><button class="btn dark sm" id="shV" type="button">카톡으로 보내기</button></div><button class="btn light sm" id="preview" type="button" style="width:100%;margin-top:8px">받는 분 화면 미리보기</button></div>
     <div class="link warn"><h3>관리 링크 보관</h3><p>수정·삭제는 이 링크로만 할 수 있어요. 나에게 카톡으로 보내 두세요.</p><code id="lkA"></code><div class="row"><button class="btn light sm" data-copy="lkA" type="button">복사</button></div></div>
   </div>
   <div class="panel" data-p="edit" hidden>
@@ -154,16 +154,13 @@ const caps=()=>{const c=P.content,t=(c.title||'감사패').replace(/\s/g,'');$('
 function bar(){
   const B=[];
   B.push(`<button class="btn" id="bFlip" type="button">${back?'앞면 보기':'뒷면 보기'}</button>`);
-  if(role==='writer')B.push('<button class="btn gold" id="bWrite" type="button">한마디 남기기</button>');
-  else if(role==='admin')B.push('<button class="btn gold" id="bAdmin" type="button">관리·전하기</button>');
-  else B.push('<button class="btn" id="bList" type="button">마음 읽기</button>');
-  B.push('<button class="btn" id="bShot" type="button">사진 저장</button>');
+  B.push('<button class="btn gold" id="bWrite" type="button">마음 전하기</button>');
+  B.push(role==='admin'?'<button class="btn" id="bAdmin" type="button">관리</button>':'<button class="btn" id="bShot" type="button">사진 저장</button>');
   $('bar').innerHTML=B.join('');
   $('bFlip').onclick=()=>{back=!back;eng.flip(back);$('bFlip').textContent=back?'앞면 보기':'뒷면 보기';};
   if($('bWrite'))$('bWrite').onclick=openWrite;
   if($('bAdmin'))$('bAdmin').onclick=()=>open('sAdmin');
-  if($('bList'))$('bList').onclick=()=>{renderList('lList',false);open('sList');};
-  $('bShot').onclick=shot;
+  if($('bShot'))$('bShot').onclick=shot;
 }
 function applyBg(){document.body.style.background=Plaque3D.bgCss((P.design||{}).bg);$('stage').style.background='transparent';}
 function msgs(){return (P.messages||[]).map(m=>({id:m.id,sig:m.sig,body:m.body}));}
@@ -186,8 +183,8 @@ function renderList(target,canDel){
 // ---- writer
 function openWrite(){const mine=M.store.msg(ID);const m=mine&&(P.messages||[]).find(x=>x.id===mine.id);
   if(m){$('wSig').value=m.sig;$('wBody').value=m.body;$('wDel').hidden=false;$('wSave').textContent='고쳐서 새기기';}
-  else{$('wDel').hidden=true;$('wSave').textContent='뒷면에 새기기';if(mine)M.store.setMsg(ID,null);}
-  $('wCnt').textContent=`${$('wBody').value.length} / 120`;$('wMsg').textContent='';open('sWrite');}
+  else{$('wDel').hidden=true;$('wSave').textContent='뒷면에 새기기';if(mine)M.store.setMsg(ID,null);$('wSig').value=$('wSig').value||'';}
+  $('wCnt').textContent=`${$('wBody').value.length} / 120`;$('wMsg').textContent='';renderList('wList',false);$('wListT').textContent=`함께한 마음 ${(P.messages||[]).length}`;open('sWrite');}
 $('wBody').addEventListener('input',()=>{$('wCnt').textContent=`${$('wBody').value.length} / 120`;});
 $('wAi').onclick=async()=>{const b=$('wAi');b.disabled=true;b.innerHTML='<span class="spin"></span>';
   try{const r=await M.ai({mode:'message',name:P.content.name,hint:$('wHint').value,tone:'warm'});$('wSugs').innerHTML='';
@@ -197,8 +194,8 @@ $('wSave').onclick=async()=>{const sig=$('wSig').value.trim(),body=$('wBody').va
   if(!sig||!body){s.textContent='서명과 전하고 싶은 말을 모두 적어 주세요.';s.classList.add('err');return;}
   const b=$('wSave');b.disabled=true;b.innerHTML='<span class="spin"></span> 새기는 중';const mine=M.store.msg(ID);
   try{const r=await M.rpc('maeum_put_message',{p_id:ID,p_write:WC,p_sig:sig,p_body:body,p_msg:mine?mine.id:null,p_edit:mine?mine.edit:null});
-    M.store.setMsg(ID,{id:r.id,edit:r.edit});await reload();open('');back=true;eng.flip(true);$('bFlip').textContent='앞면 보기';toast('상패 뒷면에 새겨졌어요.');}
-  catch(e){s.textContent=/full/.test(e.message)?'이 감사패는 메시지가 가득 찼어요.':'남기지 못했어요. 잠시 후 다시 시도해 주세요.';s.classList.add('err');}
+    M.store.setMsg(ID,{id:r.id,edit:r.edit});await reload();open('');back=true;eng.flip(true);$('bFlip').textContent='앞면 보기';toast('마음이 상패 뒷면에 새겨졌어요.');}
+  catch(e){s.textContent=/full/.test(e.message)?'이 감사패는 메시지가 가득 찼어요.':/slow/.test(e.message)?'지금 마음이 많이 몰리고 있어요. 잠시 후 다시 눌러 주세요.':'남기지 못했어요. 잠시 후 다시 시도해 주세요.';s.classList.add('err');}
   b.disabled=false;b.textContent='뒷면에 새기기';};
 $('wDel').onclick=async()=>{const mine=M.store.msg(ID);if(!mine)return;
   try{await M.rpc('maeum_del_message',{p_id:ID,p_msg:mine.id,p_token:mine.edit});M.store.setMsg(ID,null);$('wSig').value='';$('wBody').value='';await reload();open('');toast('지웠어요.');}catch(e){toast('지우지 못했어요.');}};
@@ -206,13 +203,12 @@ $('wDel').onclick=async()=>{const mine=M.store.msg(ID);if(!mine)return;
 // ---- admin
 function renderAdmin(){
   if(role!=='admin')return;const L=M.links({id:P.id,write:P.write,admin:AT});
-  $('lkW').textContent=L.write;$('lkV').textContent=L.view;$('lkA').textContent=L.admin;
+  $('lkV').textContent=L.view;$('lkA').textContent=L.admin;
   $('stM').textContent=(P.messages||[]).length;$('stV').textContent=P.views||0;
   renderList('aList',true);
 }
 for(const b of document.querySelectorAll('[data-copy]'))b.onclick=async()=>{try{await navigator.clipboard.writeText($(b.dataset.copy).textContent);toast('복사했어요.');}catch(e){toast('길게 눌러 복사해 주세요.');}};
-$('shW').onclick=async()=>{const r=await M.share('마음패',`${P.content.name}께 드릴 감사패에 한마디를 남겨 주세요. 뒷면에 새겨집니다.`,$('lkW').textContent);if(r==='copied')toast('초대 문구와 링크를 복사했어요.');};
-$('shV').onclick=async()=>{const r=await M.share('감사의 마음이 도착했습니다',`${P.content.name}께, ${P.content.from||'함께한 사람들'}의 마음을 담은 감사패가 도착했습니다.`,$('lkV').textContent);if(r==='copied')toast('링크를 복사했어요.');};
+$('shV').onclick=async()=>{const r=await M.share('감사의 마음이 도착했습니다',`${P.content.name}께 드리는 감사패가 도착했습니다. 열어 보고 「마음 전하기」로 한마디 남겨 주세요.`,$('lkV').textContent);if(r==='copied')toast('보낼 문구와 링크를 복사했어요.');};
 $('preview').onclick=()=>{open('');startGate('viewer');};
 for(const t of document.querySelectorAll('[data-t]'))t.onclick=()=>{for(const x of document.querySelectorAll('[data-t]'))x.setAttribute('aria-selected',x===t);for(const p of document.querySelectorAll('[data-p]'))p.hidden=p.dataset.p!==t.dataset.t;};
 const EF={eName:'name',eRole:'role',eTitle:'title',eBody:'body',eDate:'date',eFrom:'from'};
@@ -241,21 +237,20 @@ function showUI(){$('cap').classList.add('on');$('bar').classList.add('on');$('h
 function startGate(as){
   const c=P.content;$('bar').classList.remove('on');$('cap').classList.remove('on');
   $('gName').textContent=`${c.name}께`;
-  if(as==='writer'){$('gTop').textContent='함께 만드는 감사패';$('gFrom').textContent=`${c.from||'함께한 사람들'}이 준비하고 있어요. 한마디를 보태 주세요.`;$('bOpen').textContent='감사패 보기';}
-  else{$('gTop').textContent='감사의 마음이 도착했습니다';$('gFrom').textContent=c.from?`${c.from} 드림`:'';$('bOpen').textContent='열어보기';}
+  $('gTop').textContent='감사의 마음이 도착했습니다';$('gFrom').textContent=c.from?`${c.from} 드림`:'';$('bOpen').textContent='열어보기';
   eng.close();$('gate').classList.remove('off');
-  $('bOpen').onclick=()=>{$('gate').classList.add('off');if(as!=='writer')chime();eng.reveal(()=>{showUI();if(as==='writer'&&!M.store.msg(ID))setTimeout(openWrite,700);});};
+  $('bOpen').onclick=()=>{$('gate').classList.add('off');chime();eng.reveal(()=>{showUI();});};
 }
 
 // ---- boot
 (async()=>{
   if(!ID){$('load').innerHTML='<span>감사패 주소가 올바르지 않아요. <a href="./">처음으로</a></span>';return;}
   eng=Plaque3D.create($('stage'),{onInteract:()=>{$('hint').style.opacity=0;}});
-  try{P=await M.rpc('maeum_get',{p_id:ID,p_write:WC,p_admin:AT,p_count:!WC&&!AT});}
+  try{P=await M.rpc('maeum_get',{p_id:ID,p_write:WC,p_admin:AT,p_count:!AT});}
   catch(e){$('load').innerHTML='<span>감사패를 불러오지 못했어요. 새로고침해 주세요.</span>';return;}
   if(!P){$('load').innerHTML='<span>찾을 수 없는 감사패예요. <a href="./">처음으로</a></span>';return;}
   role=P.role;document.title=`${P.content.name}께 드리는 감사패 — 마음패`;
-  eng.set({content:P.content,design:P.design,messages:msgs(),serial:M.serial(P),emptyBack:role==='viewer'?'함께한 마음을 담았습니다':'아직 남겨진 한마디가 없습니다'});
+  eng.set({content:P.content,design:P.design,messages:msgs(),serial:M.serial(P),emptyBack:'「마음 전하기」로 첫 한마디를 새겨 주세요'});
   caps();bar();applyBg();$('load').classList.add('off');
   if(role==='admin'){fillEdit();renderAdmin();eng.showNow();showUI();if(NEW){$('aDone').hidden=false;open('sAdmin');history.replaceState(null,'',location.pathname+`?id=${ID}&a=${encodeURIComponent(AT)}`);}
     if(!M.store.mine().some(x=>x.id===ID))M.store.addMine({id:ID,admin:AT,write:P.write,name:P.content.name,at:Date.now()});}
