@@ -133,6 +133,15 @@ body{transition:background .6s}
   </div>
   <div class="panel" data-p="msgs" hidden><ul class="list" id="aList"></ul></div>
 </aside>
+<style>
+.shot{position:fixed;inset:0;z-index:20;background:rgba(5,8,7,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px 20px calc(24px + env(safe-area-inset-bottom))}
+.shot.on{display:flex}
+.shot img{max-width:min(92vw,560px);max-height:66svh;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.6);-webkit-touch-callout:default;user-select:auto}
+.shot p{margin:0;color:var(--ink);font-size:15px;text-align:center}
+.shot [hidden]{display:none!important}
+.shot .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+</style>
+<div class="shot" id="shot" role="dialog" aria-label="사진 저장"><img id="shotImg" alt="감사패 사진"><p id="shotP"></p><div class="acts"><a class="btn gold" id="shotDl" download="감사패.jpg">사진 저장</a><a class="btn" id="shotExt" hidden>다른 브라우저로 열기</a><button class="btn" id="shotClose" type="button">닫기</button></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="js/vendor/three.min.js"></script>
@@ -221,14 +230,22 @@ $('eSave').onclick=async()=>{const b=$('eSave');b.disabled=true;b.innerHTML='<sp
   try{const ok=await M.rpc('maeum_update',{p_id:ID,p_admin:AT,p_content:P.content,p_design:P.design});$('eMsg').textContent=ok?'저장했어요. 모든 링크에 바로 반영됩니다.':'저장 권한이 없어요.';}
   catch(e){$('eMsg').textContent='저장하지 못했어요. 다시 시도해 주세요.';}b.disabled=false;b.textContent='저장하기';};
 
-// ---- photo
+// ---- photo: 공유 창 대신 화면에 띄워 길게 눌러 저장 (카톡 내장 브라우저 대응)
+const IN_KAKAO=/KAKAOTALK/i.test(navigator.userAgent);
 async function shot(){
-  const c=await eng.snapshot([`${P.content.name}께 드리는 ${(P.content.title||'감사패').replace(/\s/g,'')}`,`${P.content.date||''} · ${P.content.from||''}`]);
-  const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob){toast('사진을 만들지 못했어요.');return;}
-  const file=new File([blob],'감사패.png',{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'감사패'});return;}catch(e){if(e.name==='AbortError')return;}}
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='감사패.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('사진을 저장했어요.');
+  const b=$('bShot');if(b){b.disabled=true;}
+  try{
+    const c=await eng.snapshot([`${P.content.name}께 드리는 ${(P.content.title||'감사패').replace(/\s/g,'')}`,`${P.content.date||''} · ${P.content.from||''}`]);
+    const url=c.toDataURL('image/jpeg',.92);
+    $('shotImg').src=url;$('shotDl').href=url;
+    $('shotP').textContent=IN_KAKAO?'사진을 길게 눌러 저장하세요':'사진을 길게 누르거나 아래 버튼으로 저장하세요';
+    $('shotDl').hidden=IN_KAKAO;$('shotExt').hidden=!IN_KAKAO;
+    $('shotExt').href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);
+    $('shot').classList.add('on');
+  }catch(e){toast('사진을 만들지 못했어요. 다시 눌러 주세요.');}
+  if(b)b.disabled=false;
 }
+$('shotClose').onclick=()=>$('shot').classList.remove('on');
 
 // ---- gate & reveal
 function chime(){try{const ac=new(window.AudioContext||window.webkitAudioContext)(),t0=ac.currentTime+.05;
