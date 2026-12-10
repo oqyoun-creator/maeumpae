@@ -173,6 +173,7 @@
     function paintGolfFront() {
       const s = PS[st.design.plate] || PS.gold, c = fCv.getContext('2d'), t = writer(c, s), C = st.content, G = C.golf || {}, off = st.design.shape === 'arch' ? 50 : 0;
       ground(c, s);
+      c.save(); c.globalAlpha = st.design.plate === 'etch' ? .12 : .1; golferIcon(c, s.acc, TW / 2 + 10, 700 + off, 3.4); c.restore();
       t(C.title || '싱 글 패', 220 + off, F('b', 110)); underTitle(c, s, 268 + off);
       t(C.name || '', 352 + off, F('b', 60));
       const big = (txt, small) => { c.font = F('b', 190); const w = c.measureText(txt).width; c.font = F('r', 54); const w2 = small ? c.measureText(small).width + 10 : 0; const x0 = TW / 2 - (w + w2) / 2; t(txt, 555 + off, F('b', 190), x0, 'left'); if (small) t(small, 555 + off, F('r', 54), x0 + w + 10, 'left'); };
@@ -241,14 +242,22 @@
     // --- golf props: putting-green base, dimpled ball on tee, waving flag pin, golfer medallion
     let flag = null, flagBase = null;
     function golferIcon(c, col, cx, cy, k) {
-      c.save(); c.translate(cx, cy); c.scale(k, k); c.translate(-100, -100); c.strokeStyle = col; c.fillStyle = col; c.lineCap = 'round'; c.lineJoin = 'round';
-      c.beginPath(); c.arc(112, 34, 15, 0, Math.PI * 2); c.fill();
-      const L = (w, pts) => { c.lineWidth = w; c.beginPath(); c.moveTo(...pts[0]); for (const q of pts.slice(1)) c.lineTo(...q); c.stroke(); };
-      L(20, [[108, 54], [100, 104]]);
-      L(15, [[100, 104], [120, 142], [122, 182]]); L(15, [[100, 104], [86, 144], [72, 178]]);
-      L(9, [[66, 180], [82, 184]]); L(9, [[118, 184], [134, 184]]);
-      L(11, [[106, 62], [126, 60], [140, 36]]); L(11, [[104, 66], [122, 50], [138, 38]]);
-      L(5, [[140, 34], [58, 58]]); L(9, [[54, 58], [44, 62]]);
+      // 피니시 자세 골퍼 실루엣 (200x200 기준): 왼발 축, 오른발 뒤꿈치 들고, 클럽은 등 뒤로
+      c.save(); c.translate(cx, cy); c.scale(k, k); c.translate(-100, -100); c.fillStyle = col; c.strokeStyle = col; c.lineJoin = 'round'; c.lineCap = 'round';
+      const P = pts => { c.beginPath(); c.moveTo(...pts[0]); for (const q of pts.slice(1)) c.lineTo(...q); c.closePath(); c.fill(); };
+      c.beginPath(); c.arc(114, 30, 12.5, 0, Math.PI * 2); c.fill();                       // head
+      P([[101, 23], [127, 22], [131, 26], [104, 28]]);                                       // cap brim
+      P([[106, 42], [124, 44], [128, 54], [118, 106], [98, 104], [100, 60]]);               // torso (turned to target)
+      P([[98, 100], [114, 104], [109, 146], [107, 184], [94, 184], [96, 146]]);             // lead leg straight
+      P([[88, 184], [113, 183], [115, 191], [86, 191]]);                                    // lead foot
+      P([[108, 100], [122, 104], [136, 138], [127, 146]]);                                  // trail thigh
+      P([[127, 144], [137, 138], [145, 176], [137, 181]]);                                  // trail shin
+      P([[136, 179], [147, 176], [151, 187], [139, 189]]);                                  // trail toe up
+      P([[106, 46], [114, 50], [98, 30], [91, 27]]);                                        // lead arm to hands
+      P([[122, 46], [129, 54], [102, 34], [96, 29]]);                                       // trail arm
+      c.beginPath(); c.arc(95, 27, 5.5, 0, Math.PI * 2); c.fill();                          // hands
+      c.lineWidth = 3.2; c.beginPath(); c.moveTo(95, 27); c.lineTo(160, 70); c.stroke();     // shaft behind back
+      P([[157, 66], [170, 72], [168, 79], [155, 74]]);                                       // club head
       c.restore();
     }
     function medallionTex(s) {
@@ -258,8 +267,8 @@
       c.strokeStyle = 'rgba(70,48,12,.85)'; c.lineWidth = 10; c.beginPath(); c.arc(256, 256, 226, 0, Math.PI * 2); c.stroke();
       c.lineWidth = 3; c.beginPath(); c.arc(256, 256, 204, 0, Math.PI * 2); c.stroke();
       for (let i = 0; i < 36; i++) { const a = i / 36 * Math.PI * 2; c.fillStyle = 'rgba(70,48,12,.6)'; c.beginPath(); c.arc(256 + Math.cos(a) * 215, 256 + Math.sin(a) * 215, 3, 0, Math.PI * 2); c.fill(); }
-      c.fillStyle = 'rgba(255,248,220,.35)'; golferIcon(c, 'rgba(255,248,220,.35)', 259, 263, 1.55);
-      golferIcon(c, '#3d2a0a', 256, 260, 1.55);
+      golferIcon(c, 'rgba(255,248,220,.45)', 259, 265, 1.72);
+      golferIcon(c, '#3a2708', 255, 260, 1.72);
       const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; return t;
     }
     function dimpleTex() {
@@ -306,7 +315,25 @@
       const disc = new THREE.Mesh(new THREE.CylinderGeometry(.46, .46, .07, 72), [new THREE.MeshStandardMaterial({ color: 0xc9a24f, metalness: 1, roughness: .25 }), new THREE.MeshStandardMaterial({ map: mt, metalness: .8, roughness: .3 }), new THREE.MeshStandardMaterial({ color: 0xc9a24f, metalness: 1, roughness: .3 })]);
       disc.rotation.x = Math.PI / 2; disc.castShadow = true; med.add(disc);
       const ring = new THREE.Mesh(new THREE.TorusGeometry(.47, .03, 16, 72), new THREE.MeshStandardMaterial({ color: 0xb8913a, metalness: 1, roughness: .2 })); med.add(ring);
-      med.position.set(0, H / 2 + .2, D / 2 - .02); plaque.add(med); parts.push(med);
+      med.position.set(0, H / 2 + .22, D / 2 + .09); plaque.add(med); parts.push(med);
+      const chrome = new THREE.MeshStandardMaterial({ color: 0xe9e9ec, metalness: 1, roughness: .15 });
+      const goldM = new THREE.MeshStandardMaterial({ color: 0xd4ad55, metalness: 1, roughness: .22 });
+      const gripM = new THREE.MeshStandardMaterial({ color: 0x1b1b1d, roughness: .8 });
+      const club = (driver) => {
+        const g2 = new THREE.Group(), L = 1.6;
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(.011, .014, L, 16), chrome); g2.add(shaft);
+        const grip = new THREE.Mesh(new THREE.CylinderGeometry(.022, .018, .3, 20), gripM); grip.position.y = -L / 2 + .15; g2.add(grip);
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(.022, 16, 8), gripM); cap.position.y = -L / 2; g2.add(cap);
+        const hosel = new THREE.Mesh(new THREE.CylinderGeometry(.016, .011, .09, 16), goldM); hosel.position.y = L / 2 + .02; g2.add(hosel);
+        let head;
+        if (driver) { head = new THREE.Mesh(new THREE.SphereGeometry(.1, 32, 20), goldM); head.scale.set(1.25, .62, .9); head.position.set(.09, L / 2 + .08, 0); }
+        else { head = new THREE.Mesh(new THREE.BoxGeometry(.2, .085, .028), goldM); head.position.set(.08, L / 2 + .07, 0); head.rotation.z = -.12;
+          const groove = new THREE.Mesh(new THREE.BoxGeometry(.15, .004, .03), chrome); for (let k = 0; k < 4; k++) { const gg = groove.clone(); gg.position.set(.085, L / 2 + .05 + k * .014, .001); g2.add(gg); } }
+        head.castShadow = true; g2.add(head); return g2;
+      };
+      const cl = club(true), cr = club(false);
+      cl.rotation.z = .58; cr.rotation.z = -.58; cr.scale.x = -1; cl.position.z = .012; cr.position.z = -.012;
+      const crest = new THREE.Group(); crest.add(cl, cr); crest.position.set(0, H / 2 + .12, D / 2 + .045); crest.traverse(o => { if (o.isMesh) o.castShadow = true; }); plaque.add(crest); parts.push(crest);
       return g;
     }
 
