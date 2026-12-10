@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>마음패 — 손으로 돌려보는 3D 감사패</title>
+<meta name="description" content="이름과 고마운 마음만 적으면 AI가 문구와 디자인을 다듬고, 동료들의 한마디를 뒷면에 새겨 카톡으로 전하는 3D 감사패.">
+<meta property="og:title" content="마음패 — 손으로 돌려보는 3D 감사패">
+<meta property="og:description" content="실물보다 오래 남는 감사패. 모두의 한마디를 새겨 링크 하나로 전하세요.">
+<meta property="og:image" content="https://oqyoun-creator.github.io/maeumpae/og.jpg">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/maeum.css">
+<style>
+header{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:max(18px,env(safe-area-inset-top)) max(5vw,18px) 0}
+header nav{display:flex;gap:8px}
+.hero{position:relative;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:2vw;padding:90px max(5vw,18px) 40px;background:radial-gradient(120% 80% at 70% 30%,#25382f 0%,#14201b 45%,#0b110e 100%)}
+.hero h1{font-size:clamp(36px,5.4vw,60px);line-height:1.12}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero p{color:#cfc8b6;font-size:17px;max-width:30em;margin:20px 0 28px}
+.hero .cta{display:flex;gap:10px;flex-wrap:wrap}
+.hero .note{font-size:13px;color:var(--mute);margin-top:16px}
+#heroStage{position:relative;height:min(78svh,720px);border-radius:24px;overflow:hidden;background:transparent!important}
+.tag{position:absolute;left:16px;bottom:14px;font-size:12px;color:var(--mute);background:rgba(0,0,0,.35);padding:4px 10px;border-radius:99px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);padding-top:80px;gap:0;text-align:center}.hero p{margin-inline:auto}.hero .cta{justify-content:center}#heroStage{height:52svh;order:-1}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="./"><i></i>마음패</a><nav><a class="btn sm ghost" id="myLink" href="#mine" hidden>내 감사패</a></nav></header>
+
+<section class="hero">
+  <div>
+    <h1>실물보다 오래 남는<br><em>3D 감사패</em></h1>
+    <p>이름과 고마운 마음만 적으세요. 문구와 디자인은 AI가 다듬고, 함께한 사람들의 한마디는 상패 뒷면에 새겨 링크 하나로 전합니다.</p>
+    <div class="cta"><a class="btn gold" href="#make">감사패 만들기</a><a class="btn" href="#how">어떻게 전해지나요</a></div>
+    <div class="note">만드는 데 3분 · 받는 분은 앱 설치 없이 카톡 링크로 바로 열어요</div>
+  </div>
+  <div id="heroStage"><span class="tag">손가락으로 돌려보세요</span></div>
+</section>
+
+<style>
+.how{padding:clamp(48px,7vw,96px) max(5vw,18px);background:var(--bg)}
+.how h2{font-size:clamp(28px,3.6vw,40px);max-width:16em}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px);margin-top:36px;max-width:1240px}
+.steps div{border-top:1px solid var(--line2);padding-top:18px}
+.steps b{display:block;font:800 22px "Nanum Myeongjo",serif;color:var(--gold);margin-bottom:6px}
+.steps h3{font-size:21px;margin-bottom:8px}
+.steps p{margin:0;color:#c9c2b0;font-size:15px}
+.both{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:48px;max-width:1240px}
+.both div{background:var(--bg2);border-radius:18px;padding:24px}
+.both h3{font-size:20px;margin-bottom:10px}
+.both ul{margin:0;padding-left:1.1em;color:#c9c2b0;font-size:15px}
+.both li{margin:6px 0}
+@media(max-width:760px){.steps,.both{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="how" id="how">
+  <h2>주는 사람은 쉽게, 받는 사람은 오래 기억하게</h2>
+  <div class="steps">
+    <div><b>하나</b><h3>마음을 적어요</h3><p>받는 분과 고마운 일 몇 가지만 적으면 AI가 격식·따뜻함·유쾌함 중 원하는 결로 문구를 써 드려요.</p></div>
+    <div><b>둘</b><h3>한마디를 모아요</h3><p>초대 링크를 단톡방에 올리면 함께한 사람들이 각자 한마디를 남기고, 상패 뒷면에 새겨져요.</p></div>
+    <div><b>셋</b><h3>링크로 전해요</h3><p>받는 분은 벨벳 덮개를 걷고 상패를 열어요. 돌려보고, 뒷면을 읽고, 사진으로 간직해요.</p></div>
+  </div>
+  <div class="both">
+    <div><h3>주는 사람</h3><ul><li>말로 설명하면 재질·명판·장식까지 맞춰 디자인</li><li>만든 뒤에도 문구·디자인 수정 가능</li><li>메시지 관리와 열람 여부 확인</li></ul></div>
+    <div><h3>받는 사람</h3><ul><li>개봉 연출과 함께 여는 나만의 상패</li><li>뒷면에 새겨진 모두의 한마디</li><li>링크는 계속 유지되어 언제든 다시 보기</li></ul></div>
+  </div>
+</section>
+
+<style>
+.make{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);min-height:100svh;background:var(--paper2)}
+.make .pv{position:sticky;top:0;height:100svh}
+#mkStage{position:absolute;inset:0}
+.pvcap{position:absolute;left:0;right:0;top:18px;text-align:center;color:var(--mute);font-size:13px;pointer-events:none}
+.flip{position:absolute;right:16px;bottom:16px}
+.form{padding:28px clamp(18px,3vw,36px) 120px;color:var(--dk);background:var(--paper)}
+.prog{display:flex;gap:6px;margin-bottom:22px}
+.prog i{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.prog i.on{background:var(--gold2)}
+.step h2{font-size:28px;margin-bottom:4px;color:var(--dk)}
+.step .sub{color:#6c6555;font-size:15px;margin:0 0 6px}
+.step[hidden]{display:none}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--dk);font:400 15px/1.65 "Nanum Myeongjo",serif}
+.opt[aria-pressed=true]{border:2px solid var(--gold2);background:#fff8e6}
+.presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.pre{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 6px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--dk);font-size:13px;font-weight:500}
+.pre[aria-pressed=true]{border:2px solid var(--gold2);background:#fff8e6}
+.pre span{width:38px;height:50px;border-radius:5px;box-shadow:0 3px 8px rgba(0,0,0,.18),inset 0 0 0 1px rgba(0,0,0,.12);position:relative}
+.pre span::after{content:"";position:absolute;inset:9px 7px;border-radius:2px;background:var(--pl)}
+details.fine{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+details.fine summary{cursor:pointer;font-size:14px;font-weight:500;color:#4a4436;min-height:36px;display:flex;align-items:center}
+.nav{display:flex;gap:10px;margin-top:28px}
+.nav .btn{flex:1}
+.nav .btn.back{flex:0 0 auto;background:#fff;color:var(--dk);border-color:var(--line)}
+@media(max-width:860px){.make{grid-template-columns:minmax(0,1fr)}.make .pv{position:sticky;top:0;height:42svh;z-index:3}.form{padding-top:22px}}
+</style>
+<section class="make" id="make">
+  <div class="pv"><div id="mkStage"></div><div class="pvcap" id="pvcap">미리보기 · 입력하는 대로 바뀌어요</div><button class="btn sm flip" id="mkFlip" type="button">뒷면 보기</button></div>
+  <div class="form">
+    <div class="prog" id="prog"><i class="on"></i><i></i><i></i><i></i></div>
+
+    <div class="step" data-s="1">
+      <h2>누구에게 드리나요</h2><p class="sub">받는 분의 이름과 상황을 알려 주세요.</p>
+      <div class="field"><label for="iName">받는 분 이름 · 호칭</label><input class="in" id="iName" maxlength="30" placeholder="예: 김영수 팀장님" autocomplete="off"></div>
+      <div class="field"><label for="iRole">직함·소속 (선택)</label><input class="in" id="iRole" maxlength="40" placeholder="예: 마케팅본부 팀장"></div>
+      <div class="field"><span class="lbl">어떤 사이인가요</span><div class="chips" data-k="relation"></div></div>
+      <div class="field"><span class="lbl">어떤 계기인가요</span><div class="chips" data-k="occasion"></div></div>
+      <div class="status err" id="s1"></div>
+      <div class="nav"><button class="btn dark" data-next="2" type="button">다음</button></div>
+    </div>
+
+    <div class="step" data-s="2" hidden>
+      <h2>어떤 마음을 전할까요</h2><p class="sub">고마웠던 일을 편하게 적거나 말해 주세요. 문장은 AI가 다듬어요.</p>
+      <div class="field"><label for="iPoints">고마웠던 일·기억나는 순간</label>
+        <div class="inrow"><textarea class="in" id="iPoints" maxlength="400" placeholder="예: 15년 근속, 신규 사업 출범을 이끔, 힘들 때 먼저 밥 사주던 분"></textarea><button class="mic" type="button" data-mic="iPoints" aria-label="말로 입력" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div></div>
+      <div class="field"><span class="lbl">문구의 결</span><div class="chips" data-k="tone"></div></div>
+      <button class="btn gold" id="bWrite" type="button" style="margin-top:18px;width:100%">AI로 문구 쓰기</button>
+      <div class="status" id="s2"></div>
+      <div class="opts" id="opts"></div>
+      <div class="field"><label for="iTitle">제목</label><input class="in serif" id="iTitle" maxlength="20" value="감 사 패"></div>
+      <div class="field"><label for="iBody">본문 (직접 고칠 수 있어요)</label><textarea class="in serif" id="iBody" maxlength="400"></textarea></div>
+      <div class="nav"><button class="btn back" data-next="1" type="button">이전</button><button class="btn dark" data-next="3" type="button">다음</button></div>
+    </div>
+
+    <div class="step" data-s="3" hidden>
+      <h2>어떤 모습이면 좋을까요</h2><p class="sub">마음에 드는 디자인을 고르거나, 원하는 분위기를 말해 주세요.</p>
+      <div class="presets" id="presets"></div>
+      <div class="field"><label for="iDesign">말로 설명하기</label>
+        <div class="inrow"><input class="in" id="iDesign" maxlength="200" placeholder="예: 우승 트로피처럼 당당하고 블랙 톤으로"><button class="mic" type="button" data-mic="iDesign" aria-label="말로 입력" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+        <button class="btn dark sm" id="bDesign" type="button" style="margin-top:10px">이 분위기로 만들기</button></div>
+      <div class="status" id="s3"></div>
+      <details class="fine"><summary>세부 조정</summary><div id="fine"></div></details>
+      <div class="nav"><button class="btn back" data-next="2" type="button">이전</button><button class="btn dark" data-next="4" type="button">다음</button></div>
+    </div>
+
+    <div class="step" data-s="4" hidden>
+      <h2>누가 드리나요</h2><p class="sub">상패 아래에 새겨질 이름과 날짜예요.</p>
+      <div class="field"><label for="iFrom">드리는 이</label><input class="in" id="iFrom" maxlength="40" placeholder="예: 마케팅본부 임직원 일동"></div>
+      <div class="field"><label for="iDate">날짜</label><input class="in" id="iDate" maxlength="30"></div>
+      <div class="field hint">완성하면 동료 초대 링크와 받는 분께 보낼 링크가 만들어져요. 한마디는 완성 후에 모을 수 있어요.</div>
+      <div class="status err" id="s4"></div>
+      <div class="nav"><button class="btn back" data-next="3" type="button">이전</button><button class="btn gold" id="bCreate" type="button">감사패 완성하기</button></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.mine{padding:56px max(5vw,18px) 80px;background:var(--bg)}
+.mine h2{font-size:28px;margin-bottom:16px}
+.mine ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-width:720px}
+.mine a{display:flex;justify-content:space-between;gap:12px;padding:16px 18px;border-radius:14px;background:var(--bg2);text-decoration:none}
+.mine small{color:var(--mute)}
+footer{padding:28px max(5vw,18px) calc(28px + env(safe-area-inset-bottom));color:var(--mute);font-size:13px;border-top:1px solid rgba(255,255,255,.06)}
+</style>
+<section class="mine" id="mine" hidden><h2>이 기기에서 만든 감사패</h2><ul id="mineList"></ul></section>
+<footer>마음패 · 3D 감사패 서비스 (베타)</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/vendor/three.min.js"></script>
+<script src="js/vendor/OrbitControls.js"></script>
+<script src="js/plaque3d.js"></script>
+<script src="js/api.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),M=window.Maeum;
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400);};
+const PRESETS=[
+ {n:'클래식 원목',d:{body:'walnut',plate:'gold',font:'myeongjo',orn:'classic',shape:'rect',bg:'forest'},sw:'#5a3520',pl:'linear-gradient(135deg,#f1d98f,#b88d3a)'},
+ {n:'크리스탈',d:{body:'crystal',plate:'etch',font:'myeongjo',orn:'none',shape:'rect',bg:'night'},sw:'linear-gradient(135deg,#e8f3f8,#9fc3d3)',pl:'rgba(255,255,255,.5)'},
+ {n:'블랙 에디션',d:{body:'black',plate:'blackgold',font:'myeongjo',orn:'laurel',shape:'shield',bg:'night'},sw:'#0d0d0f',pl:'linear-gradient(135deg,#222,#0a0a0a)'},
+ {n:'화이트 마블',d:{body:'marble',plate:'gold',font:'myeongjo',orn:'classic',shape:'arch',bg:'dawn'},sw:'#ece9e2',pl:'linear-gradient(135deg,#f1d98f,#b88d3a)'},
+ {n:'네이비 아너',d:{body:'navy',plate:'silver',font:'gothic',orn:'laurel',shape:'shield',bg:'night'},sw:'#14213f',pl:'linear-gradient(135deg,#f4f5f7,#a9aeb6)'},
+ {n:'로즈 메이플',d:{body:'maple',plate:'rose',font:'hand',orn:'star',shape:'arch',bg:'wine'},sw:'#c9a477',pl:'linear-gradient(135deg,#f6dccd,#c98c76)'}];
+const FINE={body:[['walnut','호두나무'],['maple','메이플'],['black','피아노 블랙'],['navy','네이비'],['marble','대리석'],['crystal','크리스탈']],
+ plate:[['gold','골드'],['silver','실버'],['rose','로즈골드'],['blackgold','블랙+금글씨']],
+ font:[['myeongjo','명조'],['gothic','고딕'],['hand','손글씨']],orn:[['classic','클래식'],['laurel','월계수'],['star','별'],['none','없음']],
+ shape:[['rect','사각'],['arch','아치'],['shield','방패']],bg:[['forest','숲빛'],['night','밤'],['wine','와인'],['dawn','새벽']]};
+const FL={body:'재질',plate:'명판',font:'글꼴',orn:'장식',shape:'모양',bg:'배경'};
+const CH={relation:['직장 동료','상사','후배·팀원','친구','가족','스승','모임'],occasion:['퇴직·퇴임','이임·전보','승진·영전','한 해 수고','생일·기념일','감사 인사'],tone:[['formal','격식 있게'],['warm','따뜻하게'],['fun','유쾌하게'],['short','짧고 굵게']]};
+let D=M.store.draft()||{};
+D={name:'',role:'',relation:'',occasion:'',points:'',tone:'warm',title:'감 사 패',body:'',from:'',date:M.today(),design:PRESETS[0].d,...D};
+const persist=()=>M.store.setDraft(D);
+const content=()=>({title:D.title||'감 사 패',role:D.role,name:D.name||'받는 분 성함',body:D.body||'고마웠던 일을 적고 AI로 문구 쓰기를 누르면 이곳에 본문이 새겨집니다.',date:D.date,from:D.from||'드리는 이'});
+
+// hero sample
+const hero=Plaque3D.create($('heroStage'),{zoom:1.02});
+hero.set({content:{title:'감 사 패',role:'마케팅본부 팀장',name:'김영수 팀장님',body:'15년 동안 한결같은 열정으로 팀을 이끌어 주셨습니다. 함께한 시간에 깊이 감사드리며 새로운 출발을 진심으로 응원합니다.',date:'2026년 12월 10일',from:'마케팅본부 임직원 일동'},
+ design:PRESETS[0].d,messages:[{sig:'박지현',body:'팀장님 덕분에 많이 배웠습니다!'},{sig:'이준호',body:'함께한 프로젝트들, 오래 기억할게요.'},{sig:'최수아',body:'새 출발을 응원합니다.'}],serial:'No. 20261210-SAMPLE'});
+$('heroStage').style.background='transparent';
+
+// maker preview
+const mk=Plaque3D.create($('mkStage'),{zoom:1.1});
+mk.set({content:content(),design:D.design,messages:[],emptyBack:'완성 후 모인 한마디가 이곳에 새겨져요'});
+let back=false;$('mkFlip').onclick=()=>{back=!back;mk.flip(back);$('mkFlip').textContent=back?'앞면 보기':'뒷면 보기';};
+
+// fields
+const bind=(id,k)=>{const e=$(id);e.value=D[k]||'';e.addEventListener('input',()=>{D[k]=e.value;mk.setContent(content());persist();});};
+bind('iName','name');bind('iRole','role');bind('iPoints','points');bind('iTitle','title');bind('iBody','body');bind('iFrom','from');bind('iDate','date');
+for(const box of document.querySelectorAll('.chips[data-k]')){const k=box.dataset.k;
+  box.innerHTML=CH[k].map(v=>{const [val,lab]=Array.isArray(v)?v:[v,v];return `<button type="button" class="chip" data-v="${val}" aria-pressed="${D[k]===val}">${lab}</button>`;}).join('');
+  box.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;D[k]=D[k]===b.dataset.v&&k!=='tone'?'':b.dataset.v;for(const x of box.children)x.setAttribute('aria-pressed',x.dataset.v===D[k]);persist();});}
+
+// steps
+let step=1;
+function go(n){
+  if(n>step){
+    if(step===1&&!D.name.trim()){$('s1').textContent='받는 분 이름을 적어 주세요.';$('iName').focus();return;}
+    if(step===2&&!D.body.trim()){$('s2').textContent='AI로 문구를 쓰거나 본문을 직접 적어 주세요.';$('s2').classList.add('err');return;}
+  }
+  $('s1').textContent='';step=n;
+  for(const s of document.querySelectorAll('.step'))s.hidden=+s.dataset.s!==n;
+  [...$('prog').children].forEach((i,k)=>i.classList.toggle('on',k<n));
+  const t=document.querySelector(`.step[data-s="${n}"] h2`);document.getElementById('make').scrollIntoView({behavior:'smooth'});setTimeout(()=>t&&t.focus&&t.setAttribute('tabindex','-1'),0);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-next]');if(b)go(+b.dataset.next);});
+
+// AI writing
+$('bWrite').onclick=async()=>{
+  const b=$('bWrite'),s=$('s2');s.classList.remove('err');
+  if(!D.name.trim()){s.textContent='1단계에서 받는 분 이름을 먼저 적어 주세요.';s.classList.add('err');return;}
+  b.disabled=true;b.innerHTML='<span class="spin"></span> 문구를 쓰는 중';s.textContent='';
+  try{const r=await M.ai({mode:'write',name:D.name,role:D.role,relation:D.relation,occasion:D.occasion,points:D.points,tone:D.tone,from:D.from});
+    $('opts').innerHTML='';(r.options||[]).forEach((t,i)=>{const o=document.createElement('button');o.type='button';o.className='opt';o.textContent=t;o.setAttribute('aria-pressed',i===0);o.onclick=()=>{for(const x of $('opts').children)x.setAttribute('aria-pressed',x===o);D.body=t;$('iBody').value=t;mk.setContent(content());persist();};$('opts').append(o);});
+    if(r.options&&r.options[0]){D.body=r.options[0];$('iBody').value=D.body;}
+    if(r.title){D.title=r.title;$('iTitle').value=r.title;}
+    mk.setContent(content());persist();
+    s.textContent=r.options&&r.options.length>1?'마음에 드는 문구를 고르고, 아래에서 자유롭게 고쳐 보세요.':'초안을 넣었어요. 아래에서 자유롭게 고쳐 보세요.';
+  }catch(e){s.textContent='문구를 만들지 못했어요. 잠시 후 다시 눌러 주세요.';s.classList.add('err');}
+  b.disabled=false;b.textContent='다른 문구로 다시 쓰기';
+};
+
+// design
+function renderPresets(){$('presets').innerHTML=PRESETS.map((p,i)=>`<button type="button" class="pre" data-i="${i}" aria-pressed="${JSON.stringify(p.d)===JSON.stringify(D.design)}"><span style="background:${p.sw};--pl:${p.pl}"></span>${p.n}</button>`).join('');}
+function renderFine(){$('fine').innerHTML=Object.keys(FINE).map(k=>`<div class="field"><span class="lbl">${FL[k]}</span><div class="chips" data-f="${k}">${FINE[k].map(([v,l])=>`<button type="button" class="chip" data-v="${v}" aria-pressed="${D.design[k]===v}">${l}</button>`).join('')}</div></div>`).join('');}
+function setDesign(d){D.design={...D.design,...d};if(D.design.body==='crystal')D.design.plate='etch';else if(D.design.plate==='etch')D.design.plate='gold';mk.setDesign(D.design);renderPresets();renderFine();persist();}
+$('presets').addEventListener('click',e=>{const b=e.target.closest('.pre');if(b)setDesign(PRESETS[+b.dataset.i].d);});
+$('fine').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.closest('[data-f]').dataset.f;setDesign({[k]:b.dataset.v});});
+renderPresets();renderFine();
+$('bDesign').onclick=async()=>{const s=$('s3'),b=$('bDesign'),p=$('iDesign').value.trim();s.classList.remove('err');
+  if(!p){s.textContent='원하는 분위기를 한 줄로 적거나 말해 주세요.';return;}
+  b.disabled=true;b.innerHTML='<span class="spin"></span> 디자인하는 중';
+  try{const r=await M.ai({mode:'design',prompt:p});setDesign(r.design);s.textContent=r.why||'말씀하신 분위기로 바꿨어요.';}
+  catch(e){s.textContent='디자인을 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.';s.classList.add('err');}
+  b.disabled=false;b.textContent='이 분위기로 만들기';};
+
+// voice input
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR)for(const m of document.querySelectorAll('[data-mic]')){m.hidden=false;let rec=null;
+  m.onclick=()=>{if(rec){rec.stop();return;}const t=$(m.dataset.mic);rec=new SR();rec.lang='ko-KR';rec.interimResults=true;const base=t.value?t.value+' ':'';
+    rec.onresult=ev=>{let s='';for(const r of ev.results)s+=r[0].transcript;t.value=base+s;t.dispatchEvent(new Event('input'));};
+    rec.onend=()=>{rec=null;m.classList.remove('on');};rec.onerror=()=>{toast('음성 입력을 쓸 수 없어요. 직접 적어 주세요.');};
+    try{rec.start();m.classList.add('on');}catch(e){rec=null;}};}
+
+// create
+$('bCreate').onclick=async()=>{
+  const s=$('s4'),b=$('bCreate');s.textContent='';
+  if(!D.name.trim()){go(1);return;}
+  b.disabled=true;b.innerHTML='<span class="spin"></span> 새기는 중';
+  try{const c=content();c.name=D.name.trim();c.body=D.body;c.from=D.from;
+    const r=await M.rpc('maeum_create',{p_content:c,p_design:D.design});
+    M.store.addMine({id:r.id,admin:r.admin,write:r.write,name:c.name,at:Date.now()});
+    M.store.setDraft(null);
+    location.href=`p.html?id=${r.id}&a=${encodeURIComponent(r.admin)}&new=1`;
+  }catch(e){s.textContent='감사패를 만들지 못했어요. 네트워크를 확인하고 다시 눌러 주세요.';b.disabled=false;b.textContent='감사패 완성하기';}
+};
+
+// my plaques
+const mine=M.store.mine();
+if(mine.length){$('myLink').hidden=false;$('mine').hidden=false;
+  $('mineList').innerHTML='';for(const p of mine){const li=document.createElement('li'),a=document.createElement('a'),n=document.createElement('span'),d=document.createElement('small');
+    a.href=`p.html?id=${encodeURIComponent(p.id)}&a=${encodeURIComponent(p.admin)}`;n.textContent=p.name+' 감사패';d.textContent=new Date(p.at).toLocaleDateString('ko-KR');a.append(n,d);li.append(a);$('mineList').append(li);}}
+}
+</script>
+</body>
+</html>

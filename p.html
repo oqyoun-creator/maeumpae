@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>마음패 — 감사의 마음이 도착했습니다</title>
+<meta property="og:title" content="감사의 마음이 도착했습니다">
+<meta property="og:description" content="손가락으로 돌려보는 3D 감사패. 열어서 확인해 보세요.">
+<meta property="og:image" content="https://oqyoun-creator.github.io/maeumpae/og.jpg">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/maeum.css">
+<style>
+html,body{height:100%;overflow:hidden}
+#stage{position:fixed;inset:0}
+.top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:max(16px,env(safe-area-inset-top)) 16px 0;pointer-events:none;z-index:2}
+.top .brand{pointer-events:auto;font-size:18px;opacity:.85}
+.cap{position:fixed;top:calc(max(16px,env(safe-area-inset-top)) + 40px);left:0;right:0;text-align:center;padding:0 16px;pointer-events:none;opacity:0;transition:opacity 1s;z-index:2}
+.cap.on{opacity:1}
+.cap h1{font-size:clamp(20px,4.6vw,30px)}
+.cap p{margin:4px 0 0;font-size:13px;color:var(--mute)}
+.hint{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:13px;color:var(--mute);background:rgba(0,0,0,.4);padding:6px 14px;border-radius:99px;white-space:nowrap;transition:opacity .6s;pointer-events:none;opacity:0;z-index:2}
+.bar{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:6px;opacity:0;pointer-events:none;transition:opacity .8s;z-index:3;max-width:calc(100vw - 16px)}
+.bar.on{opacity:1;pointer-events:auto}
+.bar .btn{min-height:46px;padding:0 15px;font-size:14px}
+.load{position:fixed;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px;z-index:9;background:var(--bg)}
+.load.off{display:none}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div class="top"><a class="brand" href="./"><i></i>마음패</a></div>
+<div class="cap" id="cap"><h1 id="capT"></h1><p id="capS"></p></div>
+<div class="hint" id="hint">드래그해서 돌려보고, 두 손가락으로 확대해 보세요</div>
+<div class="bar" id="bar"></div>
+<div class="load" id="load"><span><span class="spin"></span>&nbsp; 감사패를 준비하고 있습니다</span></div>
+
+<style>
+.gate{position:fixed;inset:0;z-index:8;display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(90% 70% at 50% 40%,rgba(30,44,38,.55),rgba(8,12,10,.93));transition:opacity 1s}
+.gate.off{opacity:0;pointer-events:none}
+.gate small{display:block;color:var(--gold);font-size:14px;margin-bottom:14px}
+.gate h2{font-size:clamp(30px,8vw,48px)}
+.gate p{margin:14px auto 30px;color:var(--mute);font-size:15px;max-width:24em}
+.gate .btn{min-height:54px;padding:0 36px;font-size:17px}
+</style>
+<div class="gate off" id="gate"><div><small id="gTop">감사의 마음이 도착했습니다</small><h2 id="gName"></h2><p id="gFrom"></p><button class="btn gold" id="bOpen" type="button">열어보기</button></div></div>
+
+<style>
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:84svh;overflow:auto;overscroll-behavior:contain;background:var(--paper);color:var(--dk);border-radius:20px 20px 0 0;padding:10px 20px calc(28px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .35s ease;box-shadow:0 -10px 40px rgba(0,0,0,.45);z-index:6}
+.sheet.open{transform:none}
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 14px}
+@media(min-width:900px){.sheet{left:auto;top:16px;right:16px;bottom:16px;width:420px;max-height:none;border-radius:18px;transform:translateX(112%)}.sheet .grab{display:none}}
+.sheet h2{font-size:23px;color:var(--dk)}
+.sheet .sub{margin:4px 0 0;font-size:14px;color:#6c6555}
+.sheet .x{position:sticky;top:0;float:right;width:40px;height:40px;border:0;border-radius:50%;background:var(--paper2);font-size:20px;line-height:1;color:var(--dk)}
+.row{display:flex;gap:8px;margin-top:18px}
+.row .btn{flex:1}
+.row .btn.light{background:#fff;color:var(--dk);border-color:var(--line)}
+.list{margin:16px 0 0;padding:0;list-style:none}
+.list li{padding:14px 0;border-bottom:1px solid var(--line)}
+.list q{display:block;quotes:none;font:400 17px/1.6 "Nanum Myeongjo",serif}
+.list .by{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:13px;color:#6c6555}
+.list .by button{border:0;background:none;color:var(--err);font-size:13px;min-height:32px}
+.empty{color:#7d7564;font-size:15px;padding:24px 0;text-align:center}
+.cnt{text-align:right;font-size:12px;color:#8a8270;margin-top:4px}
+.sugs{display:grid;gap:8px;margin-top:10px}
+.sugs button{text-align:left;padding:10px 12px;border:1px dashed var(--gold2);border-radius:12px;background:#fffaf0;font:400 15px/1.5 "Nanum Myeongjo",serif;color:var(--dk)}
+.tabs{display:flex;gap:6px;margin:16px 0 4px;overflow-x:auto}
+.tabs button{flex:none;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:14px;color:var(--dk)}
+.tabs button[aria-selected=true]{background:var(--dk);color:#fff;border-color:var(--dk)}
+.panel[hidden]{display:none}
+.link{border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px;background:#fff}
+.link h3{font:700 16px "Noto Sans KR",sans-serif;display:flex;gap:8px;align-items:center}
+.link h3 b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--dk);color:#fff;font-size:13px}
+.link p{margin:6px 0 10px;font-size:14px;color:#6c6555}
+.link code{display:block;font-size:12px;color:#7d7564;background:var(--paper2);padding:8px 10px;border-radius:8px;overflow-wrap:anywhere;margin-bottom:10px}
+.link .row{margin-top:0}
+.link.warn{background:#fff8e6;border-color:#ecd9a6}
+.stats{display:flex;gap:10px;margin-top:14px}
+.stats div{flex:1;background:var(--paper2);border-radius:14px;padding:12px 14px}
+.stats b{display:block;font:800 26px "Nanum Myeongjo",serif}
+.stats span{font-size:13px;color:#6c6555}
+.presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.presets .chip{border-radius:12px;min-height:44px}
+.done{background:linear-gradient(135deg,#1d1a14,#2c261b);color:#f3ede0;border-radius:16px;padding:16px;margin-top:12px}
+.done b{color:var(--gold)}
+</style>
+
+<aside class="sheet" id="sWrite" aria-label="한마디 남기기">
+  <div class="grab"></div><button class="x" data-close type="button" aria-label="닫기">×</button>
+  <h2>한마디 남기기</h2><p class="sub" id="wSub">남긴 말은 상패 뒷면에 새겨집니다. 나중에 이 기기에서 고칠 수 있어요.</p>
+  <div class="field"><label for="wSig">서명</label><input class="in" id="wSig" maxlength="20" placeholder="예: 박지현 (기획팀)"></div>
+  <div class="field"><label for="wBody">전하고 싶은 말</label><textarea class="in serif" id="wBody" maxlength="120" placeholder="함께해서 고마웠던 순간을 짧게 적어 주세요"></textarea><div class="cnt" id="wCnt">0 / 120</div></div>
+  <details class="field"><summary style="cursor:pointer;font-size:14px;font-weight:500;min-height:36px;display:flex;align-items:center">무슨 말을 써야 할지 모르겠다면 · AI 도움</summary>
+    <div class="inrow" style="margin-top:8px"><input class="in" id="wHint" maxlength="100" placeholder="떠오르는 기억 한 가지 (예: 야근 때 사준 떡볶이)"><button class="btn dark sm" id="wAi" type="button">추천</button></div>
+    <div class="sugs" id="wSugs"></div></details>
+  <div class="status" id="wMsg"></div>
+  <div class="row"><button class="btn light" id="wDel" type="button" hidden>지우기</button><button class="btn dark" id="wSave" type="button">뒷면에 새기기</button></div>
+</aside>
+
+<aside class="sheet" id="sList" aria-label="모인 마음">
+  <div class="grab"></div><button class="x" data-close type="button" aria-label="닫기">×</button>
+  <h2>함께한 마음들</h2><p class="sub" id="lSub"></p>
+  <ul class="list" id="lList"></ul>
+  <p class="sub" style="margin-top:18px">이 감사패는 지금 받은 링크로 언제든 다시 열어 볼 수 있어요.</p>
+</aside>
+
+<aside class="sheet" id="sAdmin" aria-label="감사패 관리">
+  <div class="grab"></div><button class="x" data-close type="button" aria-label="닫기">×</button>
+  <h2>감사패 관리</h2><p class="sub">이 화면은 관리 링크로만 열려요.</p>
+  <div class="done" id="aDone" hidden><b>감사패가 완성됐어요.</b> 먼저 함께할 사람들에게 초대 링크를 보내 한마디를 모으고, 다 모이면 받는 분께 전하세요.</div>
+  <div class="tabs" role="tablist"><button role="tab" data-t="send" aria-selected="true" type="button">전하기</button><button role="tab" data-t="edit" aria-selected="false" type="button">문구·디자인</button><button role="tab" data-t="msgs" aria-selected="false" type="button">메시지</button></div>
+  <div class="panel" data-p="send">
+    <div class="stats"><div><b id="stM">0</b><span>모인 한마디</span></div><div><b id="stV">0</b><span>받는 분 열람</span></div></div>
+    <div class="link"><h3><b>1</b>함께할 사람 초대</h3><p>단톡방에 올리면 각자 한마디를 남겨요. 받는 분에게는 보내지 마세요.</p><code id="lkW"></code><div class="row"><button class="btn light sm" data-copy="lkW" type="button">복사</button><button class="btn dark sm" id="shW" type="button">공유하기</button></div></div>
+    <div class="link"><h3><b>2</b>받는 분께 전하기</h3><p>한마디가 다 모이면 보내세요. 받는 분은 개봉 장면과 함께 열어요.</p><code id="lkV"></code><div class="row"><button class="btn light sm" data-copy="lkV" type="button">복사</button><button class="btn dark sm" id="shV" type="button">공유하기</button></div><button class="btn light sm" id="preview" type="button" style="width:100%;margin-top:8px">받는 분 화면 미리보기</button></div>
+    <div class="link warn"><h3>관리 링크 보관</h3><p>수정·삭제는 이 링크로만 할 수 있어요. 나에게 카톡으로 보내 두세요.</p><code id="lkA"></code><div class="row"><button class="btn light sm" data-copy="lkA" type="button">복사</button></div></div>
+  </div>
+  <div class="panel" data-p="edit" hidden>
+    <div class="field"><label for="eName">받는 분</label><input class="in" id="eName" maxlength="30"></div>
+    <div class="field"><label for="eRole">직함·소속</label><input class="in" id="eRole" maxlength="40"></div>
+    <div class="field"><label for="eTitle">제목</label><input class="in serif" id="eTitle" maxlength="20"></div>
+    <div class="field"><label for="eBody">본문</label><textarea class="in serif" id="eBody" maxlength="400"></textarea></div>
+    <div class="field"><label for="eDate">날짜</label><input class="in" id="eDate" maxlength="30"></div>
+    <div class="field"><label for="eFrom">드리는 이</label><input class="in" id="eFrom" maxlength="40"></div>
+    <div class="field"><span class="lbl">디자인</span><div class="presets" id="ePre"></div></div>
+    <div class="field"><label for="eAiD">말로 바꾸기</label><div class="inrow"><input class="in" id="eAiD" maxlength="200" placeholder="예: 더 화사하고 귀엽게"><button class="btn dark sm" id="eAiB" type="button">적용</button></div></div>
+    <div class="status" id="eMsg"></div>
+    <div class="row"><button class="btn gold" id="eSave" type="button">저장하기</button></div>
+  </div>
+  <div class="panel" data-p="msgs" hidden><ul class="list" id="aList"></ul></div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/vendor/three.min.js"></script>
+<script src="js/vendor/OrbitControls.js"></script>
+<script src="js/plaque3d.js"></script>
+<script src="js/api.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),M=window.Maeum,q=new URLSearchParams(location.search);
+const ID=q.get('id')||'',WC=q.get('w'),AT=q.get('a'),NEW=q.get('new')==='1';
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400);};
+const PRE=[['클래식 원목',{body:'walnut',plate:'gold',font:'myeongjo',orn:'classic',shape:'rect',bg:'forest'}],['크리스탈',{body:'crystal',plate:'etch',font:'myeongjo',orn:'none',shape:'rect',bg:'night'}],['블랙 에디션',{body:'black',plate:'blackgold',font:'myeongjo',orn:'laurel',shape:'shield',bg:'night'}],['화이트 마블',{body:'marble',plate:'gold',font:'myeongjo',orn:'classic',shape:'arch',bg:'dawn'}],['네이비 아너',{body:'navy',plate:'silver',font:'gothic',orn:'laurel',shape:'shield',bg:'night'}],['로즈 메이플',{body:'maple',plate:'rose',font:'hand',orn:'star',shape:'arch',bg:'wine'}]];
+let P=null,role='viewer',back=false,eng=null;
+
+const open=id=>{for(const s of document.querySelectorAll('.sheet'))s.classList.toggle('open',s.id===id);};
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))open('');});
+const caps=()=>{const c=P.content,t=(c.title||'감사패').replace(/\s/g,'');$('capT').textContent=`${c.name}께 드리는 ${t}`;$('capS').textContent=c.from?`${c.from} 드림`:'';};
+
+function bar(){
+  const B=[];
+  B.push(`<button class="btn" id="bFlip" type="button">${back?'앞면 보기':'뒷면 보기'}</button>`);
+  if(role==='writer')B.push('<button class="btn gold" id="bWrite" type="button">한마디 남기기</button>');
+  else if(role==='admin')B.push('<button class="btn gold" id="bAdmin" type="button">관리·전하기</button>');
+  else B.push('<button class="btn" id="bList" type="button">마음 읽기</button>');
+  B.push('<button class="btn" id="bShot" type="button">사진 저장</button>');
+  $('bar').innerHTML=B.join('');
+  $('bFlip').onclick=()=>{back=!back;eng.flip(back);$('bFlip').textContent=back?'앞면 보기':'뒷면 보기';};
+  if($('bWrite'))$('bWrite').onclick=openWrite;
+  if($('bAdmin'))$('bAdmin').onclick=()=>open('sAdmin');
+  if($('bList'))$('bList').onclick=()=>{renderList('lList',false);open('sList');};
+  $('bShot').onclick=shot;
+}
+function msgs(){return (P.messages||[]).map(m=>({id:m.id,sig:m.sig,body:m.body}));}
+function refreshEngine(){eng.setMessages(msgs(),M.serial(P));}
+async function reload(){
+  const r=await M.rpc('maeum_get',{p_id:ID,p_write:WC,p_admin:AT,p_count:false});if(!r)return;
+  P={...P,...r};refreshEngine();caps();renderAdmin();
+}
+
+function renderList(target,canDel){
+  const ul=$(target);ul.innerHTML='';const L=P.messages||[];
+  $('lSub').textContent=L.length?`${L.length}명이 마음을 새겼습니다.`:'';
+  if(!L.length){ul.innerHTML='<li class="empty">아직 남겨진 한마디가 없습니다.</li>';return;}
+  for(const m of L){const li=document.createElement('li'),qq=document.createElement('q'),by=document.createElement('div'),s=document.createElement('span');
+    qq.textContent=m.body;s.textContent='— '+m.sig;by.className='by';by.append(s);
+    if(canDel){const d=document.createElement('button');d.type='button';d.textContent='숨기기';d.onclick=async()=>{d.disabled=true;try{await M.rpc('maeum_del_message',{p_id:ID,p_msg:m.id,p_token:AT});await reload();renderList(target,true);toast('메시지를 지웠어요.');}catch(e){d.disabled=false;toast('지우지 못했어요.');}};by.append(d);}
+    li.append(qq,by);ul.append(li);}
+}
+
+// ---- writer
+function openWrite(){const mine=M.store.msg(ID);const m=mine&&(P.messages||[]).find(x=>x.id===mine.id);
+  if(m){$('wSig').value=m.sig;$('wBody').value=m.body;$('wDel').hidden=false;$('wSave').textContent='고쳐서 새기기';}
+  else{$('wDel').hidden=true;$('wSave').textContent='뒷면에 새기기';if(mine)M.store.setMsg(ID,null);}
+  $('wCnt').textContent=`${$('wBody').value.length} / 120`;$('wMsg').textContent='';open('sWrite');}
+$('wBody').addEventListener('input',()=>{$('wCnt').textContent=`${$('wBody').value.length} / 120`;});
+$('wAi').onclick=async()=>{const b=$('wAi');b.disabled=true;b.innerHTML='<span class="spin"></span>';
+  try{const r=await M.ai({mode:'message',name:P.content.name,hint:$('wHint').value,tone:'warm'});$('wSugs').innerHTML='';
+    (r.options||[]).forEach(t=>{const x=document.createElement('button');x.type='button';x.textContent=t;x.onclick=()=>{$('wBody').value=t;$('wBody').dispatchEvent(new Event('input'));};$('wSugs').append(x);});}
+  catch(e){toast('추천을 불러오지 못했어요.');}b.disabled=false;b.textContent='추천';};
+$('wSave').onclick=async()=>{const sig=$('wSig').value.trim(),body=$('wBody').value.trim(),s=$('wMsg');s.classList.remove('err');
+  if(!sig||!body){s.textContent='서명과 전하고 싶은 말을 모두 적어 주세요.';s.classList.add('err');return;}
+  const b=$('wSave');b.disabled=true;b.innerHTML='<span class="spin"></span> 새기는 중';const mine=M.store.msg(ID);
+  try{const r=await M.rpc('maeum_put_message',{p_id:ID,p_write:WC,p_sig:sig,p_body:body,p_msg:mine?mine.id:null,p_edit:mine?mine.edit:null});
+    M.store.setMsg(ID,{id:r.id,edit:r.edit});await reload();open('');back=true;eng.flip(true);$('bFlip').textContent='앞면 보기';toast('상패 뒷면에 새겨졌어요.');}
+  catch(e){s.textContent=/full/.test(e.message)?'이 감사패는 메시지가 가득 찼어요.':'남기지 못했어요. 잠시 후 다시 시도해 주세요.';s.classList.add('err');}
+  b.disabled=false;b.textContent='뒷면에 새기기';};
+$('wDel').onclick=async()=>{const mine=M.store.msg(ID);if(!mine)return;
+  try{await M.rpc('maeum_del_message',{p_id:ID,p_msg:mine.id,p_token:mine.edit});M.store.setMsg(ID,null);$('wSig').value='';$('wBody').value='';await reload();open('');toast('지웠어요.');}catch(e){toast('지우지 못했어요.');}};
+
+// ---- admin
+function renderAdmin(){
+  if(role!=='admin')return;const L=M.links({id:P.id,write:P.write,admin:AT});
+  $('lkW').textContent=L.write;$('lkV').textContent=L.view;$('lkA').textContent=L.admin;
+  $('stM').textContent=(P.messages||[]).length;$('stV').textContent=P.views||0;
+  renderList('aList',true);
+}
+for(const b of document.querySelectorAll('[data-copy]'))b.onclick=async()=>{try{await navigator.clipboard.writeText($(b.dataset.copy).textContent);toast('복사했어요.');}catch(e){toast('길게 눌러 복사해 주세요.');}};
+$('shW').onclick=async()=>{const r=await M.share('마음패',`${P.content.name}께 드릴 감사패에 한마디를 남겨 주세요. 뒷면에 새겨집니다.`,$('lkW').textContent);if(r==='copied')toast('초대 문구와 링크를 복사했어요.');};
+$('shV').onclick=async()=>{const r=await M.share('감사의 마음이 도착했습니다',`${P.content.name}께, ${P.content.from||'함께한 사람들'}의 마음을 담은 감사패가 도착했습니다.`,$('lkV').textContent);if(r==='copied')toast('링크를 복사했어요.');};
+$('preview').onclick=()=>{open('');startGate('viewer');};
+for(const t of document.querySelectorAll('[data-t]'))t.onclick=()=>{for(const x of document.querySelectorAll('[data-t]'))x.setAttribute('aria-selected',x===t);for(const p of document.querySelectorAll('[data-p]'))p.hidden=p.dataset.p!==t.dataset.t;};
+const EF={eName:'name',eRole:'role',eTitle:'title',eBody:'body',eDate:'date',eFrom:'from'};
+let eDesign=null;
+function fillEdit(){for(const id in EF){$(id).value=P.content[EF[id]]||'';$(id).oninput=()=>{P.content[EF[id]]=$(id).value;eng.setContent(P.content);caps();};}
+  eDesign={...P.design};$('ePre').innerHTML=PRE.map(([n],i)=>`<button type="button" class="chip" data-i="${i}">${n}</button>`).join('');}
+$('ePre').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;eDesign={...PRE[+b.dataset.i][1]};P.design=eDesign;eng.setDesign(eDesign);});
+$('eAiB').onclick=async()=>{const b=$('eAiB');b.disabled=true;try{const r=await M.ai({mode:'design',prompt:$('eAiD').value});eDesign=r.design;P.design=eDesign;eng.setDesign(eDesign);$('eMsg').textContent=r.why||'';}catch(e){$('eMsg').textContent='바꾸지 못했어요.';}b.disabled=false;};
+$('eSave').onclick=async()=>{const b=$('eSave');b.disabled=true;b.innerHTML='<span class="spin"></span> 저장 중';
+  try{const ok=await M.rpc('maeum_update',{p_id:ID,p_admin:AT,p_content:P.content,p_design:P.design});$('eMsg').textContent=ok?'저장했어요. 모든 링크에 바로 반영됩니다.':'저장 권한이 없어요.';}
+  catch(e){$('eMsg').textContent='저장하지 못했어요. 다시 시도해 주세요.';}b.disabled=false;b.textContent='저장하기';};
+
+// ---- photo
+async function shot(){
+  const c=await eng.snapshot([`${P.content.name}께 드리는 ${(P.content.title||'감사패').replace(/\s/g,'')}`,`${P.content.date||''} · ${P.content.from||''}`]);
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob){toast('사진을 만들지 못했어요.');return;}
+  const file=new File([blob],'감사패.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'감사패'});return;}catch(e){if(e.name==='AbortError')return;}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='감사패.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('사진을 저장했어요.');
+}
+
+// ---- gate & reveal
+function chime(){try{const ac=new(window.AudioContext||window.webkitAudioContext)(),t0=ac.currentTime+.05;
+  [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=t0+i*.24;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.14,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+2.4);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+2.5);});}catch(e){}}
+function showUI(){$('cap').classList.add('on');$('bar').classList.add('on');$('hint').style.opacity=1;setTimeout(()=>$('hint').style.opacity=0,6000);}
+function startGate(as){
+  const c=P.content;$('bar').classList.remove('on');$('cap').classList.remove('on');
+  $('gName').textContent=`${c.name}께`;
+  if(as==='writer'){$('gTop').textContent='함께 만드는 감사패';$('gFrom').textContent=`${c.from||'함께한 사람들'}이 준비하고 있어요. 한마디를 보태 주세요.`;$('bOpen').textContent='감사패 보기';}
+  else{$('gTop').textContent='감사의 마음이 도착했습니다';$('gFrom').textContent=c.from?`${c.from} 드림`:'';$('bOpen').textContent='열어보기';}
+  eng.close();$('gate').classList.remove('off');
+  $('bOpen').onclick=()=>{$('gate').classList.add('off');if(as!=='writer')chime();eng.reveal(()=>{showUI();if(as==='writer'&&!M.store.msg(ID))setTimeout(openWrite,700);});};
+}
+
+// ---- boot
+(async()=>{
+  if(!ID){$('load').innerHTML='<span>감사패 주소가 올바르지 않아요. <a href="./">처음으로</a></span>';return;}
+  eng=Plaque3D.create($('stage'),{onInteract:()=>{$('hint').style.opacity=0;}});
+  try{P=await M.rpc('maeum_get',{p_id:ID,p_write:WC,p_admin:AT,p_count:!WC&&!AT});}
+  catch(e){$('load').innerHTML='<span>감사패를 불러오지 못했어요. 새로고침해 주세요.</span>';return;}
+  if(!P){$('load').innerHTML='<span>찾을 수 없는 감사패예요. <a href="./">처음으로</a></span>';return;}
+  role=P.role;document.title=`${P.content.name}께 드리는 감사패 — 마음패`;
+  eng.set({content:P.content,design:P.design,messages:msgs(),serial:M.serial(P),emptyBack:role==='viewer'?'함께한 마음을 담았습니다':'아직 남겨진 한마디가 없습니다'});
+  caps();bar();$('load').classList.add('off');
+  if(role==='admin'){fillEdit();renderAdmin();eng.showNow();showUI();if(NEW){$('aDone').hidden=false;open('sAdmin');history.replaceState(null,'',location.pathname+`?id=${ID}&a=${encodeURIComponent(AT)}`);}
+    if(!M.store.mine().some(x=>x.id===ID))M.store.addMine({id:ID,admin:AT,write:P.write,name:P.content.name,at:Date.now()});}
+  else startGate(role);
+})();
+}
+</script>
+</body>
+</html>
