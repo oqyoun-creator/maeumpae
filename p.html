@@ -19,6 +19,17 @@ body{transition:background .6s}
 @media(min-width:900px){#stage{top:120px;bottom:80px}}
 .top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:max(16px,env(safe-area-inset-top)) 16px 0;pointer-events:none;z-index:2}
 .top .brand{pointer-events:auto;font-size:18px;opacity:.85}
+.top .brand.cta{gap:9px;padding:6px 14px 6px 8px;margin:-6px 0 0 -8px;border-radius:99px;background:rgba(10,14,12,.42);border:1px solid rgba(216,182,101,.32);backdrop-filter:blur(6px);opacity:1;transition:border-color .3s}
+.top .brand small{display:none;font:500 12px/1 "Noto Sans KR",sans-serif;color:var(--gold);letter-spacing:0;padding-left:9px;border-left:1px solid rgba(216,182,101,.35)}
+.top .brand.cta small{display:inline}
+.top .brand i{position:relative;overflow:hidden;transform-style:preserve-3d}
+.top .brand i::after{content:"";position:absolute;inset:-40% -120%;background:linear-gradient(105deg,transparent 42%,rgba(255,250,225,.95) 50%,transparent 58%);transform:translateX(-60%);opacity:0}
+.top .brand.cta.turn i{animation:mpTurn 1.5s cubic-bezier(.45,.05,.3,1)}
+.top .brand.cta.turn i::after{animation:mpShine 1.5s ease .35s}
+@keyframes mpTurn{0%{transform:perspective(80px) rotateY(0)}70%{transform:perspective(80px) rotateY(380deg)}100%{transform:perspective(80px) rotateY(360deg)}}
+@keyframes mpShine{0%{transform:translateX(-60%);opacity:1}100%{transform:translateX(60%);opacity:1}}
+@media(prefers-reduced-motion:reduce){.top .brand.cta.turn i,.top .brand.cta.turn i::after{animation:none}}
+
 .cap{position:fixed;top:calc(max(16px,env(safe-area-inset-top)) + 40px);left:0;right:0;text-align:center;padding:0 16px;pointer-events:none;opacity:0;transition:opacity 1s;z-index:2}
 .cap.on{opacity:1}
 .cap h1{font-size:clamp(20px,4.6vw,30px)}
@@ -27,8 +38,6 @@ body{transition:background .6s}
 .bar{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:6px;opacity:0;pointer-events:none;transition:opacity .8s;z-index:3;max-width:calc(100vw - 16px)}
 .bar.on{opacity:1;pointer-events:auto}
 .bar .btn{min-height:46px;padding:0 15px;font-size:14px}
-.top .mk{pointer-events:auto;display:none;align-items:center;gap:4px;min-height:34px;padding:0 13px;border-radius:99px;font-size:13px;font-weight:500;color:var(--gold);text-decoration:none;background:rgba(10,14,12,.45);border:1px solid rgba(216,182,101,.45);backdrop-filter:blur(6px)}
-.top .mk.on{display:inline-flex}
 .nudge{position:fixed;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 62px);transform:translate(-50%,16px);width:min(380px,calc(100vw - 24px));background:rgba(16,20,18,.92);border:1px solid rgba(216,182,101,.35);border-radius:18px;padding:16px 16px 14px;color:var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.5);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .45s,transform .45s;z-index:5}
 .nudge.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .nudge b{display:block;font:700 17px/1.35 "Nanum Myeongjo",serif;color:var(--gold)}
@@ -43,7 +52,7 @@ body{transition:background .6s}
 </head>
 <body>
 <div id="stage"></div>
-<div class="top"><a class="brand" href="./"><i></i>마음패</a><a class="mk" id="mk" href="./">+ 나도 만들기</a></div>
+<div class="top"><a class="brand" id="brand" href="./"><i></i>마음패<small id="brandSm">나도 만들기 ›</small></a></div>
 <div class="nudge" id="nudge" role="dialog" aria-live="polite"><button class="nx" id="nX" type="button" aria-label="닫기">×</button><b id="nT"></b><p id="nP"></p><div class="row2"><a class="btn gold" id="nGo" href="./"></a><button class="btn ghost" id="nLater" type="button">다음에</button></div></div>
 <div class="cap" id="cap"><h1 id="capT"></h1><p id="capS"></p></div>
 <div class="hint" id="hint">드래그해서 돌려보고, 두 손가락으로 확대해 보세요</div>
@@ -315,7 +324,8 @@ function nudge(kind){
   try{localStorage.setItem('maeum.nudge.'+ID,'1');}catch(e){}
 }
 $('nX').onclick=$('nLater').onclick=hideNudge;
-function showMk(){if(role==='admin')return;const a=$('mk');a.textContent=isGolf()?'+ 나도 기념패 만들기':'+ 나도 만들기';a.href=mkHref('top');a.classList.add('on');
+function showMk(){if(role==='admin')return;const a=$('brand');a.href=mkHref('top');$('brandSm').textContent=isGolf()?'나도 기념패 만들기 ›':'나도 만들기 ›';a.classList.add('cta');a.setAttribute('aria-label',(isGolf()?'나도 기념패 만들기':'나도 감사패 만들기')+' — 마음패');
+  let n=0;const turn=()=>{if(n++>=4||document.hidden)return;a.classList.remove('turn');void a.offsetWidth;a.classList.add('turn');};setTimeout(turn,1600);const iv=setInterval(()=>{if(n>=4)clearInterval(iv);else turn();},11000);
   let seen=false;try{seen=!!localStorage.getItem('maeum.nudge.'+ID);}catch(e){}
   if(!seen){clearTimeout(nudgeT);nudgeT=setTimeout(()=>nudge('nudge'),14000);}}
 
