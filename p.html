@@ -13,14 +13,16 @@
 <link rel="stylesheet" href="css/maeum.css">
 <style>
 html,body{height:100%;overflow:hidden}
-#stage{position:fixed;inset:0}
+#stage{position:fixed;left:0;right:0;top:calc(max(16px,env(safe-area-inset-top)) + 118px);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 62px);background:transparent!important}
+body{transition:background .6s}
+@media(min-width:900px){#stage{top:120px;bottom:80px}}
 .top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:max(16px,env(safe-area-inset-top)) 16px 0;pointer-events:none;z-index:2}
 .top .brand{pointer-events:auto;font-size:18px;opacity:.85}
 .cap{position:fixed;top:calc(max(16px,env(safe-area-inset-top)) + 40px);left:0;right:0;text-align:center;padding:0 16px;pointer-events:none;opacity:0;transition:opacity 1s;z-index:2}
 .cap.on{opacity:1}
 .cap h1{font-size:clamp(20px,4.6vw,30px)}
 .cap p{margin:4px 0 0;font-size:13px;color:var(--mute)}
-.hint{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:13px;color:var(--mute);background:rgba(0,0,0,.4);padding:6px 14px;border-radius:99px;white-space:nowrap;transition:opacity .6s;pointer-events:none;opacity:0;z-index:2}
+.hint{position:fixed;bottom:calc(74px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:13px;color:var(--mute);background:rgba(0,0,0,.4);padding:6px 14px;border-radius:99px;white-space:nowrap;transition:opacity .6s;pointer-events:none;opacity:0;z-index:2}
 .bar{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:6px;opacity:0;pointer-events:none;transition:opacity .8s;z-index:3;max-width:calc(100vw - 16px)}
 .bar.on{opacity:1;pointer-events:auto}
 .bar .btn{min-height:46px;padding:0 15px;font-size:14px}
@@ -163,6 +165,7 @@ function bar(){
   if($('bList'))$('bList').onclick=()=>{renderList('lList',false);open('sList');};
   $('bShot').onclick=shot;
 }
+function applyBg(){document.body.style.background=Plaque3D.bgCss((P.design||{}).bg);$('stage').style.background='transparent';}
 function msgs(){return (P.messages||[]).map(m=>({id:m.id,sig:m.sig,body:m.body}));}
 function refreshEngine(){eng.setMessages(msgs(),M.serial(P));}
 async function reload(){
@@ -216,8 +219,8 @@ const EF={eName:'name',eRole:'role',eTitle:'title',eBody:'body',eDate:'date',eFr
 let eDesign=null;
 function fillEdit(){for(const id in EF){$(id).value=P.content[EF[id]]||'';$(id).oninput=()=>{P.content[EF[id]]=$(id).value;eng.setContent(P.content);caps();};}
   eDesign={...P.design};$('ePre').innerHTML=PRE.map(([n],i)=>`<button type="button" class="chip" data-i="${i}">${n}</button>`).join('');}
-$('ePre').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;eDesign={...PRE[+b.dataset.i][1]};P.design=eDesign;eng.setDesign(eDesign);});
-$('eAiB').onclick=async()=>{const b=$('eAiB');b.disabled=true;try{const r=await M.ai({mode:'design',prompt:$('eAiD').value});eDesign=r.design;P.design=eDesign;eng.setDesign(eDesign);$('eMsg').textContent=r.why||'';}catch(e){$('eMsg').textContent='바꾸지 못했어요.';}b.disabled=false;};
+$('ePre').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;eDesign={...PRE[+b.dataset.i][1]};P.design=eDesign;eng.setDesign(eDesign);applyBg();});
+$('eAiB').onclick=async()=>{const b=$('eAiB');b.disabled=true;try{const r=await M.ai({mode:'design',prompt:$('eAiD').value});eDesign=r.design;P.design=eDesign;eng.setDesign(eDesign);applyBg();$('eMsg').textContent=r.why||'';}catch(e){$('eMsg').textContent='바꾸지 못했어요.';}b.disabled=false;};
 $('eSave').onclick=async()=>{const b=$('eSave');b.disabled=true;b.innerHTML='<span class="spin"></span> 저장 중';
   try{const ok=await M.rpc('maeum_update',{p_id:ID,p_admin:AT,p_content:P.content,p_design:P.design});$('eMsg').textContent=ok?'저장했어요. 모든 링크에 바로 반영됩니다.':'저장 권한이 없어요.';}
   catch(e){$('eMsg').textContent='저장하지 못했어요. 다시 시도해 주세요.';}b.disabled=false;b.textContent='저장하기';};
@@ -253,7 +256,7 @@ function startGate(as){
   if(!P){$('load').innerHTML='<span>찾을 수 없는 감사패예요. <a href="./">처음으로</a></span>';return;}
   role=P.role;document.title=`${P.content.name}께 드리는 감사패 — 마음패`;
   eng.set({content:P.content,design:P.design,messages:msgs(),serial:M.serial(P),emptyBack:role==='viewer'?'함께한 마음을 담았습니다':'아직 남겨진 한마디가 없습니다'});
-  caps();bar();$('load').classList.add('off');
+  caps();bar();applyBg();$('load').classList.add('off');
   if(role==='admin'){fillEdit();renderAdmin();eng.showNow();showUI();if(NEW){$('aDone').hidden=false;open('sAdmin');history.replaceState(null,'',location.pathname+`?id=${ID}&a=${encodeURIComponent(AT)}`);}
     if(!M.store.mine().some(x=>x.id===ID))M.store.addMine({id:ID,admin:AT,write:P.write,name:P.content.name,at:Date.now()});}
   else startGate(role);
