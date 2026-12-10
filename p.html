@@ -15,6 +15,7 @@
 html,body{height:100%;overflow:hidden}
 #stage{position:fixed;left:0;right:0;top:calc(max(16px,env(safe-area-inset-top)) + 118px);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 62px);background:transparent!important}
 body{transition:background .6s}
+#stage canvas{-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 86%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 86%,transparent 100%)}
 @media(min-width:900px){#stage{top:120px;bottom:80px}}
 .top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:max(16px,env(safe-area-inset-top)) 16px 0;pointer-events:none;z-index:2}
 .top .brand{pointer-events:auto;font-size:18px;opacity:.85}
