@@ -402,7 +402,7 @@
         if (k > 4) { phase = 'idle'; curY = 0; ctl.enabled = true; onRevealed && onRevealed(); }
       } else if (phase === 'idle') {
         curY += (baseY - curY) * Math.min(1, dt * 3);
-        root.rotation.y = curY + (sway && !reduce ? Math.sin(now / 1000 * .45) * .3 : 0);
+        root.rotation.y = curY + (sway && !reduce && !opts.still ? Math.sin(now / 1000 * .45) * .3 : 0);
       }
       if (confT >= 0) {
         const ck = (now - confT) / 1000; conf.material.opacity = ck < 6 ? .95 : Math.max(0, .95 - (ck - 6) / 1.5);
@@ -426,11 +426,11 @@
       reveal(cb) { onRevealed = cb; front(); if (reduce) { api.showNow(); cb && cb(); return; } tr = performance.now(); phase = 'reveal'; },
       showNow() { phase = 'idle'; cloth.visible = false; spot.intensity = 1.6; spotB.intensity = 1.1; ctl.enabled = true; },
       repaint() { paintFront(); paintBack(); },
-      async snapshot(lines = []) {
+      async snapshot(lines = [], o = {}) {
         R.render(scene, cam);
         const w = R.domElement.width, h = R.domElement.height, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
         const cs = BG[st.design.bg] || BG.forest, g = x.createRadialGradient(w / 2, h * .2, 0, w / 2, h * .2, Math.max(w, h));
-        g.addColorStop(0, cs[0]); g.addColorStop(.45, cs[1]); g.addColorStop(1, cs[2]); x.fillStyle = g; x.fillRect(0, 0, w, h);
+        g.addColorStop(0, cs[0]); g.addColorStop(.45, cs[1]); g.addColorStop(1, cs[2]); if (!o.transparent) { x.fillStyle = g; x.fillRect(0, 0, w, h); }
         x.drawImage(R.domElement, 0, 0); x.textAlign = 'center';
         if (lines[0]) { x.fillStyle = '#efe8d6'; x.font = `700 ${Math.round(Math.min(w, h * .75) * .05)}px "Nanum Myeongjo", serif`; x.fillText(lines[0], w / 2, h * .08); }
         if (lines[1]) { x.fillStyle = '#b3ae9e'; x.font = `400 ${Math.round(Math.min(w, h * .75) * .03)}px "Noto Sans KR", sans-serif`; x.fillText(lines[1], w / 2, h * .08 + Math.min(w, h * .75) * .055); }
@@ -441,5 +441,5 @@
     if (document.fonts) Promise.all(['800 60px "Nanum Myeongjo"', '400 40px "Nanum Myeongjo"', '700 40px "Noto Sans KR"', '400 40px "Noto Sans KR"', '400 40px "Nanum Pen Script"'].map(f => document.fonts.load(f))).then(() => api.repaint(), () => {});
     return api;
   }
-  window.Plaque3D = { create, bgCss };
+  window.Plaque3D = { create, bgCss, bgColors: k => BG[k] || BG.forest };
 })();

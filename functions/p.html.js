@@ -20,11 +20,11 @@ export async function onRequest(ctx) {
     title = `${c.name}의 ${GN[g.type] || '골프 기념패'}`;
     const rec = (g.type === 'holeinone' || g.type === 'eagle') ? `${g.hole || ''}번 홀${g.dist ? ' · ' + g.dist : ''}` : `${g.score || ''}타`;
     desc = [rec, g.club, c.date].filter(Boolean).join(' · ') + ' — 열어서 돌려보고 축하 한마디를 남겨 주세요.';
-    img = `${url.origin}/og-golf.jpg`;
+    img = P.og_at ? `${SB}/storage/v1/object/public/maeum-og/${id}.jpg?v=${Date.parse(P.og_at)}` : `${url.origin}/og-golf.jpg`;
   } else {
     title = `${c.name}께 드리는 ${(c.title || '감사패').replace(/\s/g, '')}`;
     desc = (c.from ? `${c.from} 드림 · ` : '') + '손가락으로 돌려보는 3D 감사패. 열어 보고 「마음 전하기」로 한마디 남겨 주세요.';
-    img = `${url.origin}/og.jpg`;
+    img = P.og_at ? `${SB}/storage/v1/object/public/maeum-og/${id}.jpg?v=${Date.parse(P.og_at)}` : `${url.origin}/og.jpg`;
   }
   const set = v => ({ element(e) { e.setAttribute('content', v); } });
   const out = new HTMLRewriter()

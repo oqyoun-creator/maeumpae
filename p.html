@@ -235,7 +235,7 @@ function fillEdit(){for(const id in EF){$(id).value=P.content[EF[id]]||'';$(id).
 $('ePre').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;eDesign={...PRE[+b.dataset.i][1]};P.design=eDesign;eng.setDesign(eDesign);applyBg();});
 $('eAiB').onclick=async()=>{const b=$('eAiB');b.disabled=true;try{const r=await M.ai({mode:'design',prompt:$('eAiD').value});eDesign=r.design;P.design=eDesign;eng.setDesign(eDesign);applyBg();$('eMsg').textContent=r.why||'';}catch(e){$('eMsg').textContent='바꾸지 못했어요.';}b.disabled=false;};
 $('eSave').onclick=async()=>{const b=$('eSave');b.disabled=true;b.innerHTML='<span class="spin"></span> 저장 중';
-  try{const ok=await M.rpc('maeum_update',{p_id:ID,p_admin:AT,p_content:P.content,p_design:P.design});$('eMsg').textContent=ok?'저장했어요. 모든 링크에 바로 반영됩니다.':'저장 권한이 없어요.';}
+  try{const ok=await M.rpc('maeum_update',{p_id:ID,p_admin:AT,p_content:P.content,p_design:P.design});$('eMsg').textContent=ok?'저장했어요. 모든 링크에 바로 반영됩니다.':'저장 권한이 없어요.';if(ok)setTimeout(makeOg,300);}
   catch(e){$('eMsg').textContent='저장하지 못했어요. 다시 시도해 주세요.';}b.disabled=false;b.textContent='저장하기';};
 
 // ---- photo: 공유 창 대신 화면에 띄워 길게 눌러 저장 (카톡 내장 브라우저 대응)
@@ -254,6 +254,37 @@ async function shot(){
   if(b)b.disabled=false;
 }
 $('shotClose').onclick=()=>$('shot').classList.remove('on');
+
+// ---- 링크 미리보기 이미지: 이 패의 3D 앞면 + 이름·기록을 1200x630으로 만들어 저장
+let ogBusy=false;
+async function makeOg(){
+  if(ogBusy||!P)return;ogBusy=true;
+  const box=document.createElement('div');box.style.cssText='position:fixed;left:-3000px;top:0;width:640px;height:630px;pointer-events:none';document.body.append(box);
+  try{
+    const e2=Plaque3D.create(box,{still:true,zoom:isGolf()?1.02:.98});
+    e2.set({kind:P.kind||'plaque',content:P.content,design:P.design,messages:msgs(),serial:M.serial(P)});e2.showNow();
+    try{await document.fonts.ready;}catch(e){}
+    await new Promise(r=>setTimeout(r,1200));e2.repaint();await new Promise(r=>setTimeout(r,500));
+    const shotC=await e2.snapshot([],{transparent:true});
+    const W=1200,H=630,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+    const cs=Plaque3D.bgColors(P.design.bg),g=x.createRadialGradient(W*.72,H*.3,0,W*.72,H*.3,W);g.addColorStop(0,cs[0]);g.addColorStop(.5,cs[1]);g.addColorStop(1,cs[2]);x.fillStyle=g;x.fillRect(0,0,W,H);
+    const sw=shotC.width,sh=shotC.height,k=H/sh;x.drawImage(shotC,0,0,sw,sh,W-sw*k-10,0,sw*k,H);
+    const G=(P.content.golf||{}),golfRec=(G.type==='holeinone'||G.type==='eagle')?`${G.hole||''}번 홀${G.dist?' · '+G.dist:''}`:`${G.score||''}타`;
+    x.textBaseline='alphabetic';x.fillStyle='#d8b665';x.font='500 26px "Noto Sans KR", sans-serif';x.fillText(isGolf()?'마음패 · 골프 기념패':'마음패 · 감사패',72,170);
+    x.fillStyle='#f3ede0';let fs=60;const head=headline();
+    const lines=t=>{const out=[];let line='';for(const w of t.split(' ')){const tt=line?line+' '+w:w;if(x.measureText(tt).width>520&&line){out.push(line);line=w;}else line=tt;}out.push(line);return out;};
+    let L;for(;fs>=40;fs-=4){x.font=`800 ${fs}px "Nanum Myeongjo", serif`;L=lines(head);if(L.length<=2)break;}
+    L.slice(0,3).forEach((l,i)=>x.fillText(l,72,250+i*fs*1.18));
+    const y2=250+Math.min(L.length,3)*fs*1.18+14;
+    x.font='400 28px "Noto Sans KR", sans-serif';x.fillStyle='#d6dccf';
+    const sub=isGolf()?[golfRec,G.club].filter(Boolean).join(' · '):(P.content.from?`${P.content.from} 드림`:'');if(sub)x.fillText(sub,72,y2);
+    const by=y2+60,label=isGolf()?'열어서 돌려보고 축하하기':'열어서 돌려보기';x.font='700 26px "Noto Sans KR", sans-serif';const bw=x.measureText(label).width+56;
+    x.fillStyle='#d8b665';x.beginPath();x.roundRect?x.roundRect(72,by-38,bw,56,28):x.rect(72,by-38,bw,56);x.fill();x.fillStyle='#1d1a14';x.fillText(label,100,by-1);
+    const image=c.toDataURL('image/jpeg',.86);
+    const r=await M.og({id:ID,admin:AT||undefined,image});if(r&&r.og_at)P.og_at=r.og_at;
+  }catch(e){console.warn('og',e);}
+  box.remove();ogBusy=false;
+}
 
 // ---- gate & reveal
 function chime(){try{const ac=new(window.AudioContext||window.webkitAudioContext)(),t0=ac.currentTime+.05;
@@ -280,6 +311,7 @@ function startGate(as){
   if(role==='admin'){fillEdit();renderAdmin();eng.showNow();showUI();if(NEW){$('aDone').hidden=false;open('sAdmin');history.replaceState(null,'',location.pathname+`?id=${ID}&a=${encodeURIComponent(AT)}`);}
     if(!M.store.mine().some(x=>x.id===ID))M.store.addMine({id:ID,admin:AT,write:P.write,name:P.content.name,at:Date.now()});}
   else startGate(role);
+  if((role==='admin'&&NEW)||!P.og_at)setTimeout(makeOg,role==='admin'?1500:4500);
 })();
 }
 </script>

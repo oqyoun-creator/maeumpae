@@ -14,6 +14,7 @@
   }
   const rpc = (fn, args) => post(`${SB}/rest/v1/rpc/${fn}`, args);
   const ai = body => post(`${SB}/functions/v1/maeum-ai`, body, 30000);
+  const og = body => post(`${SB}/functions/v1/maeum-og`, body, 30000);
 
   // 내가 만든 감사패·내가 남긴 메시지를 이 기기에 기억
   const LS = 'maeum.v1';
@@ -40,5 +41,5 @@
     if (navigator.share) { try { await navigator.share({ title, text, url }); return 'shared'; } catch (e) { if (e && e.name === 'AbortError') return 'cancel'; } }
     try { await navigator.clipboard.writeText(`${text}\n${url}`); return 'copied'; } catch (e) { return 'fail'; }
   }
-  window.Maeum = { rpc, ai, store, today, serial, links, share };
+  window.Maeum = { rpc, ai, og, store, today, serial, links, share };
 })();
