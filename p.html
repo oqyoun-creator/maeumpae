@@ -174,6 +174,7 @@ body{transition:background .6s}
 <script src="js/plaque3d.js"></script>
 <script src="js/api.js"></script>
 <script>
+const hon=n=>{n=String(n||'').trim();return /님$/.test(n)?n:n+' 님';};
 {
 const $=id=>document.getElementById(id),M=window.Maeum,q=new URLSearchParams(location.search);
 const ID=q.get('id')||'',WC=q.get('w'),AT=q.get('a'),NEW=q.get('new')==='1';
@@ -185,7 +186,7 @@ const open=id=>{if(id)hideNudge();for(const s of document.querySelectorAll('.she
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))open('');});
 const isGolf=()=>P&&P.kind==='golf';
 const GNAME={single:'싱글 기념패',holeinone:'홀인원 기념패',eagle:'이글 기념패',best:'라이프 베스트 기념패'};
-const headline=()=>{const c=P.content,t=(c.title||'감사패').replace(/\s/g,'');return isGolf()?`${c.name}의 ${GNAME[(c.golf||{}).type]||t}`:`${c.name}께 드리는 ${t}`;};
+const headline=()=>{const c=P.content,t=(c.title||'감사패').replace(/\s/g,'');return isGolf()?`${c.name}의 ${GNAME[(c.golf||{}).type]||t}`:`${hon(c.name)}께 드리는 ${t}`;};
 const caps=()=>{const c=P.content;$('capT').textContent=headline();$('capS').textContent=c.from?`${c.from} 드림`:'';};
 
 function bar(){
@@ -245,7 +246,7 @@ function renderAdmin(){
   renderList('aList',true);
 }
 for(const b of document.querySelectorAll('[data-copy]'))b.onclick=async()=>{try{await navigator.clipboard.writeText($(b.dataset.copy).textContent);toast('복사했어요.');}catch(e){toast('길게 눌러 복사해 주세요.');}};
-$('shV').onclick=async()=>{const r=await M.share(isGolf()?'잊지 못할 라운드가 새겨졌습니다':'감사의 마음이 도착했습니다',isGolf()?`${headline()}가 완성됐습니다. 열어 보고 「마음 전하기」로 축하 한마디 남겨 주세요. 동반자는 '함께했어요'로 기록을 확인해 주세요.`:`${P.content.name}께 드리는 감사패가 도착했습니다. 열어 보고 「마음 전하기」로 한마디 남겨 주세요.`,$('lkV').textContent);if(r==='copied')toast('보낼 문구와 링크를 복사했어요.');};
+$('shV').onclick=async()=>{const r=await M.share(isGolf()?'잊지 못할 라운드가 새겨졌습니다':'감사의 마음이 도착했습니다',isGolf()?`${headline()}가 완성됐습니다. 열어 보고 「마음 전하기」로 축하 한마디 남겨 주세요. 동반자는 '함께했어요'로 기록을 확인해 주세요.`:`${hon(P.content.name)}께 드리는 감사패가 도착했습니다. 열어 보고 「마음 전하기」로 한마디 남겨 주세요.`,$('lkV').textContent);if(r==='copied')toast('보낼 문구와 링크를 복사했어요.');};
 $('preview').onclick=()=>{open('');startGate('viewer');};
 for(const t of document.querySelectorAll('[data-t]'))t.onclick=()=>{for(const x of document.querySelectorAll('[data-t]'))x.setAttribute('aria-selected',x===t);for(const p of document.querySelectorAll('[data-p]'))p.hidden=p.dataset.p!==t.dataset.t;};
 const EF={eName:'name',eRole:'role',eTitle:'title',eBody:'body',eDate:'date',eFrom:'from'};
@@ -335,7 +336,7 @@ function chime(){try{const ac=new(window.AudioContext||window.webkitAudioContext
 function showUI(){$('cap').classList.add('on');$('bar').classList.add('on');$('hint').style.opacity=1;setTimeout(()=>$('hint').style.opacity=0,6000);}
 function startGate(as){
   const c=P.content;$('bar').classList.remove('on');$('cap').classList.remove('on');
-  $('gName').textContent=`${c.name}께`;
+  $('gName').textContent=`${hon(c.name)}께`;
   $('gTop').textContent=isGolf()?'잊지 못할 라운드가 새겨졌습니다':'감사의 마음이 도착했습니다';$('gFrom').textContent=c.from?`${c.from} 드림`:'';$('bOpen').textContent='열어보기';if(isGolf())$('gName').textContent=headline();
   eng.close();$('gate').classList.remove('off');
   $('bOpen').onclick=()=>{$('gate').classList.add('off');chime();eng.reveal(()=>{showUI();showMk();});};
