@@ -355,7 +355,7 @@ function startGate(as){
   if(role==='admin'){fillEdit();renderAdmin();eng.showNow();showUI();if(NEW){$('aDone').hidden=false;open('sAdmin');history.replaceState(null,'',location.pathname+`?id=${ID}&a=${encodeURIComponent(AT)}`);}
     if(!M.store.mine().some(x=>x.id===ID))M.store.addMine({id:ID,admin:AT,write:P.write,name:P.content.name,at:Date.now()});}
   else startGate(role);
-  if((role==='admin'&&NEW)||!P.og_at)setTimeout(makeOg,role==='admin'?1500:4500);
+  if((role==='admin'&&(NEW||!P.og_at||Date.parse(P.og_at)<Date.parse('2026-12-12T13:00:00Z')))||!P.og_at)setTimeout(makeOg,role==='admin'?1500:4500);
 })();
 }
 </script>
