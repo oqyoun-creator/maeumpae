@@ -25,7 +25,7 @@ export async function onRequest(ctx) {
     img = P.og_at ? `${SB}/storage/v1/object/public/maeum-og/${id}.jpg?v=${Date.parse(P.og_at)}` : `${url.origin}/og-golf.jpg`;
   } else {
     title = `${hon(c.name)}께 드리는 ${(c.title || '감사패').replace(/\s/g, '')}`;
-    desc = (c.from ? `${c.from} 드림 · ` : '') + '손가락으로 돌려보는 3D 감사패. 열어 보고 「마음 전하기」로 한마디 남겨 주세요.';
+    desc = (c.from ? `${c.from} 드림 · ` : '') + '손가락으로 돌려보는 3D 감사패. 뒷면 롤링페이퍼에 한마디 남겨 주세요.';
     img = P.og_at ? `${SB}/storage/v1/object/public/maeum-og/${id}.jpg?v=${Date.parse(P.og_at)}` : `${url.origin}/og.jpg`;
   }
   const set = v => ({ element(e) { e.setAttribute('content', v); } });

@@ -13,10 +13,10 @@
 <link rel="stylesheet" href="css/maeum.css">
 <style>
 html,body{height:100%;overflow:hidden}
-#stage{position:fixed;left:0;right:0;top:calc(max(16px,env(safe-area-inset-top)) + 118px);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 62px);background:transparent!important}
+#stage{position:fixed;left:0;right:0;top:calc(max(16px,env(safe-area-inset-top)) + 146px);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 150px);background:transparent!important}
 body{transition:background .6s}
 #stage canvas{-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 86%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 86%,transparent 100%)}
-@media(min-width:900px){#stage{top:120px;bottom:80px}}
+@media(min-width:900px){#stage{top:150px;bottom:166px}}
 .top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:max(16px,env(safe-area-inset-top)) 16px 0;pointer-events:none;z-index:2}
 .top .brand{pointer-events:auto;font-size:18px;opacity:.85}
 .top .brand.cta{gap:9px;padding:6px 14px 6px 8px;margin:-6px 0 0 -8px;border-radius:99px;background:rgba(10,14,12,.42);border:1px solid rgba(216,182,101,.32);backdrop-filter:blur(6px);opacity:1;transition:border-color .3s}
@@ -34,11 +34,26 @@ body{transition:background .6s}
 .cap.on{opacity:1}
 .cap h1{font-size:clamp(20px,4.6vw,30px)}
 .cap p{margin:4px 0 0;font-size:13px;color:var(--mute)}
-.hint{position:fixed;bottom:calc(74px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:13px;color:var(--mute);background:rgba(0,0,0,.4);padding:6px 14px;border-radius:99px;white-space:nowrap;transition:opacity .6s;pointer-events:none;opacity:0;z-index:2}
-.bar{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:6px;opacity:0;pointer-events:none;transition:opacity .8s;z-index:3;max-width:calc(100vw - 16px)}
+.cap .rpb{display:inline-block;margin-bottom:8px;padding:4px 12px;border-radius:99px;border:1px solid rgba(216,182,101,.45);background:rgba(10,14,12,.35);color:var(--gold);font-size:12px;font-weight:600}
+.top .tr{display:flex;gap:6px;opacity:0;pointer-events:none;transition:opacity .8s}
+.top .tr.on{opacity:1;pointer-events:auto}
+.pill{min-height:34px;padding:0 12px;border-radius:99px;border:1px solid var(--line2);background:rgba(10,14,12,.42);color:var(--ink);font:500 13px "Noto Sans KR",sans-serif;backdrop-filter:blur(6px);white-space:nowrap}
+.hint{position:fixed;bottom:calc(158px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:13px;color:var(--mute);background:rgba(0,0,0,.4);padding:6px 14px;border-radius:99px;white-space:nowrap;transition:opacity .6s;pointer-events:none;opacity:0;z-index:2}
+.bar{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;width:min(420px,calc(100vw - 24px));opacity:0;pointer-events:none;transition:opacity .8s;z-index:3}
 .bar.on{opacity:1;pointer-events:auto}
-.bar .btn{min-height:46px;padding:0 15px;font-size:14px}
-.nudge{position:fixed;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 62px);transform:translate(-50%,16px);width:min(380px,calc(100vw - 24px));background:rgba(16,20,18,.92);border:1px solid rgba(216,182,101,.35);border-radius:18px;padding:16px 16px 14px;color:var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.5);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .45s,transform .45s;z-index:5}
+.bar .btn{min-height:42px;padding:0 10px;font-size:14px}
+.bar .btn.main{width:100%;min-height:50px;font-size:16px}
+.bar .r2{display:flex;gap:8px}
+.bar .r2 .btn{flex:1}
+.bar .rp{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:rgba(10,14,12,.5);backdrop-filter:blur(6px)}
+.rp .av{display:flex;flex:none}
+.rp .av:empty{display:none}
+.rp .av i{display:inline-grid;place-items:center;width:30px;height:30px;margin-left:-8px;border-radius:50%;border:2px solid #17201c;background:#eadcbc;color:#1d1a14;font:700 13px/1 "Noto Sans KR",sans-serif;font-style:normal}
+.rp .av i:first-child{margin-left:0}
+.rp .av i.more{background:#34413a;color:var(--ink);font-size:11px}
+.rp b{display:block;font-size:14px;font-weight:700;color:var(--ink)}
+.rp small{display:block;margin-top:1px;font-size:12px;line-height:1.4;color:var(--mute)}
+.nudge{position:fixed;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 150px);transform:translate(-50%,16px);width:min(380px,calc(100vw - 24px));background:rgba(16,20,18,.92);border:1px solid rgba(216,182,101,.35);border-radius:18px;padding:16px 16px 14px;color:var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.5);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .45s,transform .45s;z-index:5}
 .nudge.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .nudge b{display:block;font:700 17px/1.35 "Nanum Myeongjo",serif;color:var(--gold)}
 .nudge p{margin:6px 0 12px;font-size:14px;line-height:1.55;color:#d9d3c4}
@@ -52,11 +67,11 @@ body{transition:background .6s}
 </head>
 <body>
 <div id="stage"></div>
-<div class="top"><a class="brand" id="brand" href="./"><i></i>마음패<small id="brandSm">나도 만들기 ›</small></a></div>
+<div class="top"><a class="brand" id="brand" href="./"><i></i>마음패<small id="brandSm">나도 만들기 ›</small></a><div class="tr" id="tr"></div></div>
 <div class="nudge" id="nudge" role="dialog" aria-live="polite"><button class="nx" id="nX" type="button" aria-label="닫기">×</button><b id="nT"></b><p id="nP"></p><div class="row2"><a class="btn gold" id="nGo" href="./"></a><button class="btn ghost" id="nLater" type="button">다음에</button></div></div>
-<div class="cap" id="cap"><h1 id="capT"></h1><p id="capS"></p></div>
+<div class="cap" id="cap"><span class="rpb" id="rpB">롤링페이퍼</span><h1 id="capT"></h1><p id="capS"></p></div>
 <div class="hint" id="hint">드래그해서 돌려보고, 두 손가락으로 확대해 보세요</div>
-<div class="bar" id="bar"></div>
+<div class="bar" id="bar"><div class="rp"><span class="av" id="rpAv"></span><span><b id="rpT"></b><small id="rpS"></small></span></div><button class="btn gold main" id="bWrite" type="button">롤링페이퍼에 한마디 남기기</button><div class="r2"><button class="btn" id="bList" type="button">롤링페이퍼 보기</button><button class="btn" id="bShare" type="button">단톡방에 다시 올리기</button></div></div>
 <div class="load" id="load"><span><span class="spin"></span>&nbsp; 감사패를 준비하고 있습니다</span></div>
 
 <style>
@@ -116,7 +131,7 @@ body{transition:background .6s}
 
 <aside class="sheet" id="sWrite" aria-label="한마디 남기기">
   <div class="grab"></div><button class="x" data-close type="button" aria-label="닫기">×</button>
-  <h2>마음 전하기</h2><p class="sub" id="wSub">남긴 말은 상패 뒷면에 새겨지고, 이 링크를 여는 모두가 함께 봐요. 언제든 남길 수 있고, 이 기기에서 고칠 수 있어요.</p>
+  <h2>롤링페이퍼에 한마디</h2><p class="sub" id="wSub">남긴 말은 상패 뒷면에 새겨지고, 이 링크를 여는 모두가 함께 봐요. 언제든 남길 수 있고, 이 기기에서 고칠 수 있어요.</p>
   <div class="field"><label for="wSig">서명</label><input class="in" id="wSig" maxlength="20" placeholder="예: 박지현 (기획팀)"></div>
   <div class="field"><label for="wBody">전하고 싶은 말</label><textarea class="in serif" id="wBody" maxlength="120" placeholder="함께해서 고마웠던 순간을 짧게 적어 주세요"></textarea><div class="cnt" id="wCnt">0 / 120</div></div>
   <details class="field"><summary style="cursor:pointer;font-size:14px;font-weight:500;min-height:36px;display:flex;align-items:center">무슨 말을 써야 할지 모르겠다면 · AI 도움</summary>
@@ -130,7 +145,7 @@ body{transition:background .6s}
 
 <aside class="sheet" id="sList" aria-label="모인 마음">
   <div class="grab"></div><button class="x" data-close type="button" aria-label="닫기">×</button>
-  <h2>함께한 마음들</h2><p class="sub" id="lSub"></p>
+  <h2>롤링페이퍼</h2><p class="sub" id="lSub"></p>
   <ul class="list" id="lList"></ul>
   <p class="sub" style="margin-top:18px">이 감사패는 지금 받은 링크로 언제든 다시 열어 볼 수 있어요.</p>
 </aside>
@@ -142,7 +157,7 @@ body{transition:background .6s}
   <div class="tabs" role="tablist"><button role="tab" data-t="send" aria-selected="true" type="button">전하기</button><button role="tab" data-t="edit" aria-selected="false" type="button">문구·디자인</button><button role="tab" data-t="msgs" aria-selected="false" type="button">메시지</button></div>
   <div class="panel" data-p="send">
     <div class="stats"><div><b id="stM">0</b><span>모인 한마디</span></div><div><b id="stV">0</b><span>열어 본 횟수</span></div></div>
-    <div class="link"><h3>감사패 링크 — 이거 하나면 돼요</h3><p>받는 분과 함께할 사람 모두에게 같은 링크를 보내세요. 누구나 열어 보고 「마음 전하기」로 언제든 한마디를 남길 수 있어요.</p><code id="lkV"></code><div class="row"><button class="btn light sm" data-copy="lkV" type="button">복사</button><button class="btn dark sm" id="shV" type="button">카톡으로 보내기</button></div><button class="btn light sm" id="preview" type="button" style="width:100%;margin-top:8px">받는 분 화면 미리보기</button></div>
+    <div class="link"><h3>감사패 링크 — 이거 하나면 돼요</h3><p>받는 분과 함께할 사람 모두에게 같은 링크를 보내세요. 누구나 열어 보고 롤링페이퍼에 언제든 한마디를 남길 수 있어요.</p><code id="lkV"></code><div class="row"><button class="btn light sm" data-copy="lkV" type="button">복사</button><button class="btn dark sm" id="shV" type="button">카톡으로 보내기</button></div><button class="btn light sm" id="preview" type="button" style="width:100%;margin-top:8px">받는 분 화면 미리보기</button></div>
     <div class="link warn"><h3>관리 링크 보관</h3><p>수정·삭제는 이 링크로만 할 수 있어요. 나에게 카톡으로 보내 두세요.</p><code id="lkA"></code><div class="row"><button class="btn light sm" data-copy="lkA" type="button">복사</button></div></div>
   </div>
   <div class="panel" data-p="edit" hidden>
@@ -189,23 +204,33 @@ const GNAME={single:'싱글 기념패',holeinone:'홀인원 기념패',eagle:'�
 const headline=()=>{const c=P.content,t=(c.title||'감사패').replace(/\s/g,'');return isGolf()?`${c.name}의 ${GNAME[(c.golf||{}).type]||t}`:`${hon(c.name)}께 드리는 ${t}`;};
 const caps=()=>{const c=P.content;$('capT').textContent=headline();$('capS').textContent=c.from?`${c.from} 드림`:'';};
 
+function rp(){const L=P.messages||[],n=L.length,av=$('rpAv');
+  $('rpB').textContent=n?`롤링페이퍼 ${n}장`:'롤링페이퍼';av.innerHTML='';
+  L.slice(0,2).forEach(m=>{const i=document.createElement('i');i.textContent=[...String(m.sig||'').trim()][0]||'·';av.append(i);});
+  if(n>2){const i=document.createElement('i');i.className='more';i.textContent='+'+(n-2);av.append(i);}
+  $('rpT').textContent=n?`${n}명이 함께 썼어요`:'상패 뒷면이 롤링페이퍼예요';
+  $('rpS').textContent=n?'상패 뒷면이 롤링페이퍼예요. 한마디 남기면 함께 새겨져요.':'첫 한마디를 남기면 뒷면에 새겨져요.';
+}
+async function reshare(){const n=(P.messages||[]).length,g=isGolf();
+  const t=g?`${headline()} 롤링페이퍼에 ${n?`지금 ${n}명이 한마디를 남겼어요`:'첫 한마디를 기다리고 있어요'}. 열어 보고 축하 한마디 남겨 주세요.`:`${hon(P.content.name)}께 드리는 감사패 롤링페이퍼에 ${n?`지금 ${n}명이 한마디를 남겼어요`:'첫 한마디를 기다리고 있어요'}. 열어 보고 한마디 남겨 주세요.`;
+  const r=await M.share(g?'잊지 못할 라운드가 새겨졌습니다':'감사의 마음이 도착했습니다',t,M.links({id:ID}).view);
+  if(r==='copied')toast('보낼 문구와 링크를 복사했어요. 단톡방에 붙여 넣어 주세요.');else if(r==='fail')toast('링크를 복사하지 못했어요.');}
 function bar(){
-  const B=[];
-  B.push(`<button class="btn" id="bFlip" type="button">${back?'앞면 보기':'뒷면 보기'}</button>`);
-  B.push('<button class="btn gold" id="bWrite" type="button">마음 전하기</button>');
-  B.push(role==='admin'?'<button class="btn" id="bAdmin" type="button">관리</button>':'<button class="btn" id="bShot" type="button">사진 저장</button>');
-  $('bar').innerHTML=B.join('');
+  $('tr').innerHTML=`<button class="pill" id="bFlip" type="button">${back?'앞면 보기':'뒷면 보기'}</button>`+(role==='admin'?'<button class="pill" id="bAdmin" type="button">관리</button>':'<button class="pill" id="bShot" type="button" aria-label="사진 저장">사진</button>');
   $('bFlip').onclick=()=>{back=!back;eng.flip(back);$('bFlip').textContent=back?'앞면 보기':'뒷면 보기';};
-  if($('bWrite'))$('bWrite').onclick=openWrite;
+  $('bWrite').onclick=openWrite;
+  $('bList').onclick=()=>{renderList('lList',false);open('sList');};
+  $('bShare').onclick=reshare;
   if($('bAdmin'))$('bAdmin').onclick=()=>open('sAdmin');
   if($('bShot'))$('bShot').onclick=shot;
+  rp();
 }
 function applyBg(){document.body.style.background=Plaque3D.bgCss((P.design||{}).bg);$('stage').style.background='transparent';}
 function msgs(){return (P.messages||[]).map(m=>({id:m.id,sig:m.sig,body:m.body,witness:!!m.witness}));}
 function refreshEngine(){eng.setMessages(msgs(),M.serial(P));}
 async function reload(){
   const r=await M.rpc('maeum_get',{p_id:ID,p_write:WC,p_admin:AT,p_count:false});if(!r)return;
-  P={...P,...r};refreshEngine();caps();renderAdmin();
+  P={...P,...r};refreshEngine();caps();rp();renderAdmin();
 }
 
 function renderList(target,canDel){
@@ -246,7 +271,7 @@ function renderAdmin(){
   renderList('aList',true);
 }
 for(const b of document.querySelectorAll('[data-copy]'))b.onclick=async()=>{try{await navigator.clipboard.writeText($(b.dataset.copy).textContent);toast('복사했어요.');}catch(e){toast('길게 눌러 복사해 주세요.');}};
-$('shV').onclick=async()=>{const r=await M.share(isGolf()?'잊지 못할 라운드가 새겨졌습니다':'감사의 마음이 도착했습니다',isGolf()?`${headline()}가 완성됐습니다. 열어 보고 「마음 전하기」로 축하 한마디 남겨 주세요. 동반자는 '함께했어요'로 기록을 확인해 주세요.`:`${hon(P.content.name)}께 드리는 감사패가 도착했습니다. 열어 보고 「마음 전하기」로 한마디 남겨 주세요.`,$('lkV').textContent);if(r==='copied')toast('보낼 문구와 링크를 복사했어요.');};
+$('shV').onclick=async()=>{const r=await M.share(isGolf()?'잊지 못할 라운드가 새겨졌습니다':'감사의 마음이 도착했습니다',isGolf()?`${headline()}가 완성됐습니다. 열어 보고 롤링페이퍼에 축하 한마디 남겨 주세요. 동반자는 '함께했어요'로 기록을 확인해 주세요.`:`${hon(P.content.name)}께 드리는 감사패가 도착했습니다. 열어 보고 롤링페이퍼에 한마디 남겨 주세요.`,$('lkV').textContent);if(r==='copied')toast('보낼 문구와 링크를 복사했어요.');};
 $('preview').onclick=()=>{open('');startGate('viewer');};
 for(const t of document.querySelectorAll('[data-t]'))t.onclick=()=>{for(const x of document.querySelectorAll('[data-t]'))x.setAttribute('aria-selected',x===t);for(const p of document.querySelectorAll('[data-p]'))p.hidden=p.dataset.p!==t.dataset.t;};
 const EF={eName:'name',eRole:'role',eTitle:'title',eBody:'body',eDate:'date',eFrom:'from'};
@@ -333,9 +358,9 @@ function showMk(){if(role==='admin')return;const a=$('brand');a.href=mkHref('top
 // ---- gate & reveal
 function chime(){try{const ac=new(window.AudioContext||window.webkitAudioContext)(),t0=ac.currentTime+.05;
   [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=t0+i*.24;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.14,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+2.4);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+2.5);});}catch(e){}}
-function showUI(){$('cap').classList.add('on');$('bar').classList.add('on');$('hint').style.opacity=1;setTimeout(()=>$('hint').style.opacity=0,6000);}
+function showUI(){$('cap').classList.add('on');$('bar').classList.add('on');$('tr').classList.add('on');$('hint').style.opacity=1;setTimeout(()=>$('hint').style.opacity=0,6000);}
 function startGate(as){
-  const c=P.content;$('bar').classList.remove('on');$('cap').classList.remove('on');
+  const c=P.content;$('bar').classList.remove('on');$('cap').classList.remove('on');$('tr').classList.remove('on');
   $('gName').textContent=`${hon(c.name)}께`;
   $('gTop').textContent=isGolf()?'잊지 못할 라운드가 새겨졌습니다':'감사의 마음이 도착했습니다';$('gFrom').textContent=c.from?`${c.from} 드림`:'';$('bOpen').textContent='열어보기';if(isGolf())$('gName').textContent=headline();
   eng.close();$('gate').classList.remove('off');
@@ -350,7 +375,7 @@ function startGate(as){
   catch(e){$('load').innerHTML='<span>감사패를 불러오지 못했어요. 새로고침해 주세요.</span>';return;}
   if(!P){$('load').innerHTML='<span>찾을 수 없는 감사패예요. <a href="./">처음으로</a></span>';return;}
   role=P.role;document.title=`${headline()} — 마음패`;
-  eng.set({kind:P.kind||'plaque',content:P.content,design:P.design,messages:msgs(),serial:M.serial(P),emptyBack:'「마음 전하기」로 첫 한마디를 새겨 주세요'});
+  eng.set({kind:P.kind||'plaque',content:P.content,design:P.design,messages:msgs(),serial:M.serial(P),emptyBack:'롤링페이퍼에 첫 한마디를 새겨 주세요'});
   caps();bar();applyBg();$('load').classList.add('off');
   if(role==='admin'){fillEdit();renderAdmin();eng.showNow();showUI();if(NEW){$('aDone').hidden=false;open('sAdmin');history.replaceState(null,'',location.pathname+`?id=${ID}&a=${encodeURIComponent(AT)}`);}
     if(!M.store.mine().some(x=>x.id===ID))M.store.addMine({id:ID,admin:AT,write:P.write,name:P.content.name,at:Date.now()});}
