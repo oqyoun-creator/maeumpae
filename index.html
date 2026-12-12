@@ -194,8 +194,8 @@ footer{padding:28px max(5vw,18px) calc(28px + env(safe-area-inset-bottom));color
 <section class="mine" id="mine" hidden><h2>이 기기에서 만든 감사패</h2><ul id="mineList"></ul></section>
 <footer>마음패 · 3D 감사패 서비스 (베타)</footer>
 <style>
-.fab{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translate(-50%,calc(100% + 48px));transition:transform .35s;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.4)}
-.fab.on{transform:translate(-50%,0)}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));transform:translateY(calc(100% + 48px));transition:transform .35s;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.fab.on{transform:translateY(0)}
 @media(min-width:861px){.fab{display:none}}
 </style>
 <a class="btn gold fab" id="fab" href="#make">감사패 만들기</a>
