@@ -261,7 +261,7 @@ function applyKind(){makeEl.classList.toggle('golf',golf());makeEl.classList.tog
   for(const b of $('kinds').children)b.setAttribute('aria-pressed',b.dataset.kind===D.kind);
   for(const b of $('gType').children)b.setAttribute('aria-pressed',b.dataset.v===D.golf.type);
   $('h1t').textContent=golf()?'누구의 기록인가요':'누구에게 드리나요';$('h1s').textContent=golf()?'주인공과 기록을 알려 주세요. 앞면에 크게 새겨져요.':'받는 분의 이름과 상황을 알려 주세요.';
-  $('lName').textContent=golf()?'주인공 이름':'받는 분 이름 · 호칭';$('iName').placeholder=golf()?'예: 김장집 회장님':'예: 김영수 팀장님';
+  $('lName').textContent=golf()?'주인공 이름':'받는 분 이름 · 호칭';$('iName').placeholder=golf()?'예: 이정훈 회장님':'예: 김영수 팀장님';
   renderPresets();}
 function setKind(k){if(D.kind===k)return;D.kind=k;const oldT=D.title;
   if(k==='golf'){if(!oldT||oldT==='감 사 패')D.title=GTITLE[D.golf.type];if(!PRESETS_G.some(p=>JSON.stringify(p.d)===JSON.stringify(D.design)))D.design=PRESETS_G[0].d;}
