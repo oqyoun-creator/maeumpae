@@ -5,7 +5,7 @@
   const W = 3, H = 4, D = 0.26;
   const PS = {
     gold: { bg: ['#e9cf84', '#c49a45', '#f1d98f', '#b88d3a'], ink: '#24180a', hi: 'rgba(255,246,214,.38)', acc: '#4a3412', frame: 0xc9a24f, metal: true },
-    silver: { bg: ['#eef0f3', '#bfc4cb', '#f4f5f7', '#a9aeb6'], ink: '#11151b', hi: 'rgba(255,255,255,.45)', acc: '#2e343d', frame: 0xc7ccd3, metal: true },
+    silver: { bg: ['#eef0f3', '#bfc4cb', '#f4f5f7', '#a9aeb6'], ink: '#0b0e13', heavy: true, hi: 'rgba(255,255,255,.45)', acc: '#2e343d', frame: 0xc7ccd3, metal: true },
     rose: { bg: ['#f3d2c1', '#d9a08a', '#f6dccd', '#c98c76'], ink: '#34140b', hi: 'rgba(255,240,230,.4)', acc: '#5e2e1f', frame: 0xd7a38c, metal: true },
     blackgold: { bg: ['#151517', '#0c0c0e', '#1b1b1e', '#0a0a0b'], ink: '#ecca7a', hi: null, acc: '#d1ad5c', frame: 0xc9a24f, metal: false },
     etch: { bg: null, ink: 'rgba(255,255,255,.97)', hi: null, glow: 'rgba(170,225,255,.75)', acc: 'rgba(235,248,255,.8)', frame: 0, metal: false }
@@ -19,6 +19,36 @@
     forest: ['#25382f', '#14201b', '#0b110e'], night: ['#222b45', '#10141f', '#07090f'],
     wine: ['#4a1f2a', '#24101a', '#12080c'], dawn: ['#5a4e44', '#2e2823', '#161311'], green: ['#2f5a3a', '#183424', '#0b1a11']
   };
+  // 분류별 전용 장식 (제목으로 고름). 금빛 선화 PNG를 밝은 금속판에는 각인색으로 물들여 음각처럼 얹는다
+  const ORN_IMG = { '승진축하패': 'promo-1', '취임축하패': 'promo-2', '영전축하패': 'promo-3', '월척패': 'fish-3', '대물패': 'fish-1', '기록패': 'fish-2', '완등패': 'mountain-1', '등정패': 'mountain-2', '종주패': 'mountain-3' };
+  const REC_T = /^(월척패|대물패|기록패|완등패|등정패|종주패)$/, FAM_T = /^(환갑|칠순|팔순|결혼|생신).*패$/;
+  const ORN_BASE = (() => { try { return new URL('../ornaments/web/', document.currentScript.src).href; } catch (e) { return '/ornaments/web/'; } })();
+  const IMG = {}, TINT = {};
+  function ornImg(key, cb) {
+    let e = IMG[key];
+    if (!e) { e = IMG[key] = { img: new Image(), ok: false, cbs: [] }; e.img.onload = () => { e.ok = true; e.cbs.splice(0).forEach(f => { try { f(); } catch (x) { } }); }; e.img.src = ORN_BASE + key + '.png'; }
+    if (e.ok) return e.img; if (cb && !e.cbs.includes(cb)) e.cbs.push(cb); return null;
+  }
+  function tinted(key, img, col) {
+    const k = key + col; if (TINT[k]) return TINT[k];
+    const cv = document.createElement('canvas'); cv.width = img.naturalWidth; cv.height = img.naturalHeight; const c = cv.getContext('2d');
+    c.drawImage(img, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = col; c.fillRect(0, 0, cv.width, cv.height);
+    return TINT[k] = cv;
+  }
+  function ribbonRose(c, col, cx, cy, k) {
+    // 리본 매듭 + 양옆 장미 두 송이 (부모님·가족 기념패)
+    c.save(); c.translate(cx, cy); c.scale(k, k); c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 4; c.lineJoin = 'round'; c.lineCap = 'round';
+    for (const s of [-1, 1]) {
+      c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(s * 40, -46, s * 92, -40, s * 82, -4); c.bezierCurveTo(s * 76, 22, s * 36, 14, 0, 0); c.stroke();
+      c.beginPath(); c.moveTo(s * 6, 8); c.quadraticCurveTo(s * 26, 40, s * 20, 70); c.lineTo(s * 34, 60); c.lineTo(s * 40, 74); c.quadraticCurveTo(s * 44, 38, s * 14, 6); c.stroke();
+      const rx = s * 150, ry = 6;
+      c.beginPath(); c.arc(rx, ry, 30, 0, Math.PI * 2); c.stroke();
+      c.beginPath(); for (let a = 0; a < Math.PI * 5; a += .2) { const r = 3 + a * 1.55; c.lineTo(rx + Math.cos(a) * r, ry + Math.sin(a) * r * .9); } c.stroke();
+      for (const [lx, ly, ang] of [[s * 104, 22, s * .5], [s * 192, 24, -s * .5]]) { c.save(); c.translate(lx, ly); c.rotate(ang); c.beginPath(); c.ellipse(0, 0, 19, 8, 0, 0, Math.PI * 2); c.fill(); c.restore(); }
+    }
+    c.beginPath(); c.ellipse(0, 2, 13, 11, 0, 0, Math.PI * 2); c.fill();
+    c.restore();
+  }
   const bgCss = k => { const c = BG[k] || BG.forest; return `radial-gradient(120% 80% at 50% 20%,${c[0]} 0%,${c[1]} 45%,${c[2]} 100%)`; };
 
   function shapePath(p, kind, w, h) {
@@ -186,7 +216,7 @@
         if (s.hi) { c.fillStyle = s.hi; c.fillText(txt, x + 1.5, y + 1.5); }
         if (s.glow) { c.save(); c.shadowColor = s.glow; c.shadowBlur = px * .35; c.fillStyle = s.ink; c.fillText(txt, x, y); c.restore(); }
         c.fillStyle = s.ink; c.fillText(txt, x, y);
-        if (px <= 44) { c.lineWidth = px <= 30 ? 1.1 : .8; c.strokeStyle = s.ink; c.lineJoin = 'round'; c.strokeText(txt, x, y); }
+        if (px <= 44 || (s.heavy && px <= 130)) { c.lineWidth = s.heavy ? (px <= 30 ? 1.4 : px <= 70 ? 1.6 : 2) : px <= 30 ? 1.1 : .8; c.strokeStyle = s.ink; c.lineJoin = 'round'; c.strokeText(txt, x, y); }
       };
     }
     function underTitle(c, s, y) {
@@ -197,18 +227,33 @@
       c.lineWidth = 2; c.beginPath(); c.moveTo(TW / 2 - 200, y); c.lineTo(TW / 2 - 26, y); c.moveTo(TW / 2 + 26, y); c.lineTo(TW / 2 + 200, y); c.stroke();
       if (orn === 'star') star(c, TW / 2, y, 14); else { c.save(); c.translate(TW / 2, y); c.rotate(Math.PI / 4); c.fillRect(-8, -8, 16, 16); c.restore(); }
     }
+    const repaintAll = () => { paintFront(); paintBack(); };
+    const titleKey = () => (st.content.title || '').replace(/\s/g, '');
+    function crestKind() { if (st.kind === 'golf' || st.design.orn === 'none') return null; const T = titleKey(); return ORN_IMG[T] ? 'img' : FAM_T.test(T) ? 'family' : null; }
+    function drawCrest(c, s, cx, cy, maxW, maxH) {
+      const k = crestKind(); if (!k) return false;
+      if (k === 'family') { ribbonRose(c, s.acc, cx, cy, Math.min(maxW / 440, maxH / 120)); return true; }
+      const key = ORN_IMG[titleKey()], img = ornImg(key, repaintAll); if (!img) return true;
+      const r = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight), w = img.naturalWidth * r, h = img.naturalHeight * r, x = cx - w / 2, y = cy - h / 2;
+      const p = st.design.plate;
+      if (p === 'blackgold') { c.drawImage(img, x, y, w, h); }
+      else if (p === 'etch') { c.save(); c.shadowColor = s.glow; c.shadowBlur = 10; c.drawImage(tinted(key, img, '#ffffff'), x, y, w, h); c.restore(); }
+      else { c.save(); if (s.hi) c.drawImage(tinted(key, img, s.hi), x + 2, y + 2, w, h); c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 2; c.shadowOffsetY = -1; c.drawImage(tinted(key, img, s.acc), x, y, w, h); c.restore(); }
+      return true;
+    }
+    function wreath(c, col, cx, cy, k) { c.save(); c.translate(cx, cy); c.scale(k, k); c.translate(-TW / 2, -cy); laurel(c, col, cy); c.restore(); c.fillStyle = col; star(c, cx, cy - 6, 20); }
     function paintGolfFront() {
       const s = PS[st.design.plate] || PS.gold, c = fCv.getContext('2d'), t = writer(c, s), C = st.content, G = C.golf || {}, off = st.design.shape === 'arch' ? 50 : 0;
       ground(c, s);
-      c.save(); c.globalAlpha = st.design.plate === 'etch' ? .12 : .1; golferIcon(c, s.acc, TW / 2 + 10, 700 + off, 3.4); c.restore();
+      c.save(); c.globalAlpha = st.design.plate === 'etch' ? .06 : .045; golferIcon(c, s.acc, TW / 2 + 10, 760 + off, 3.4); c.restore();
       t(C.title || '싱 글 패', 220 + off, F('b', 110)); underTitle(c, s, 268 + off);
       t(C.name || '', 352 + off, F('b', 60));
       const big = (txt, small) => { c.font = F('b', 190); const w = c.measureText(txt).width; c.font = F('r', 54); const w2 = small ? c.measureText(small).width + 10 : 0; const x0 = TW / 2 - (w + w2) / 2; t(txt, 555 + off, F('b', 190), x0, 'left'); if (small) t(small, 555 + off, F('r', 54), x0 + w + 10, 'left'); };
       if (G.type === 'holeinone' || G.type === 'eagle') {
-        big(G.hole || '—', '번 홀');
+        if (String(G.hole || '').trim()) big(String(G.hole).trim(), '번 홀');
         const d = [G.dist && (G.dist + (/[a-z가-힣]/i.test(G.dist) ? '' : 'm')), G.iron].filter(Boolean).join(' · ');
-        t(G.type === 'eagle' ? ('EAGLE' + (d ? ' · ' + d : '')) : (d || 'HOLE IN ONE'), 625 + off, F('r', 38));
-      } else { big(G.score || '—', '타'); t(G.type === 'best' ? 'LIFE BEST' : 'SINGLE', 625 + off, '600 30px "Noto Sans KR", sans-serif'); }
+        t(G.type === 'eagle' ? ('이글' + (d ? ' · ' + d : '')) : (d || '홀인원'), 625 + off, F('r', 38));
+      } else { if (String(G.score || '').trim()) big(String(G.score).trim(), '타'); t(G.type === 'best' ? '라이프 베스트' : '싱글', 625 + off, '600 32px "Noto Sans KR", sans-serif'); }
       t([G.club, G.course].filter(Boolean).join(' · '), 700 + off, F('r', 40));
       t(C.date || '', 752 + off, F('r', 32));
       let fs = 36, lines; const top0 = 790 + off, box = 230 - off;
@@ -224,10 +269,23 @@
       if (st.kind === 'golf') return paintGolfFront();
       const s = PS[st.design.plate] || PS.gold, c = fCv.getContext('2d'), t = writer(c, s), C = st.content, off = st.design.shape === 'arch' ? 60 : 0;
       ground(c, s);
-      t(C.title || '감 사 패', 250 + off, F('b', 120)); underTitle(c, s, 300 + off);
-      if (C.role) t(C.role, 405 + off, F('r', 38));
-      t(C.name || '', 485 + off, F('b', 66));
-      let fs = 46, lines; const top0 = 580 + off, box = 440 - off;
+      const cr = !!crestKind(), rec = REC_T.test(titleKey());
+      if (cr) drawCrest(c, s, TW / 2, 168 + off, 330, 190);
+      const ty = cr ? 340 + off : 250 + off;
+      t(C.title || '감 사 패', ty, F('b', cr ? 100 : 120)); underTitle(c, s, ty + (cr ? 42 : 50));
+      let top0;
+      if (rec) {
+        // 기록패: 이름 먼저, 기록(어종·크기 / 산·코스)은 따로 크게
+        const ny = ty + (cr ? 140 : 190); t(C.name || '', ny, F('b', 66));
+        const R0 = String(C.role || '').trim(); c.font = F('r', 50);
+        let rl = !R0 ? [] : c.measureText(R0).width <= 780 ? [R0] : (i => i > 0 ? [R0.slice(0, i), R0.slice(i + 3)] : wrap(c, R0, 780).slice(0, 2))(R0.indexOf(' · '));
+        rl.forEach((l, i) => t(l, ny + 82 + i * 64, F('r', 50)));
+        top0 = ny + 82 + rl.length * 64 + (rl.length ? 0 : -40);
+      } else {
+        if (C.role) t(C.role, ty + (cr ? 125 : 155), F('r', 38));
+        const ny = ty + (cr ? 205 : 235); t(C.name || '', ny, F('b', 66)); top0 = ny + 95;
+      }
+      let fs = 46, lines; const box = Math.max(220, 1020 - top0);
       for (; fs >= 28; fs -= 2) { c.font = F('r', fs); lines = wrap(c, C.body, 740); if (lines.length * fs * 1.7 <= box) break; }
       const lh = fs * 1.7, top = top0 + (box - lines.length * lh) / 2 + fs;
       lines.forEach((l, i) => t(l, top + i * lh, F('r', fs)));
@@ -253,7 +311,15 @@
         });
         t(`합계 ${sum(sc)}`, 540 + off, F('b', 44));
         t('함께한 마음', 615 + off, F('b', 40)); top = 650 + off;
-      } else { t('함께한 마음들', 200 + off, F('b', 78)); underTitle(c, s, 250 + off); }
+      } else {
+        // 뒷면 상단 장식: 분류 장식 → 골프 표시 → 월계관
+        if (!drawCrest(c, s, TW / 2, 175 + off, 260, 150) && st.design.orn !== 'none') {
+          if (st.kind === 'golf') golfMark(c, s.acc, TW / 2, 175 + off, 1.7);
+          else if (st.design.orn === 'laurel') { c.fillStyle = s.acc; star(c, TW / 2, 170 + off, 26); star(c, TW / 2 - 70, 190 + off, 15); star(c, TW / 2 + 70, 190 + off, 15); }
+          else wreath(c, s.acc, TW / 2, 185 + off, .62);
+        }
+        t('함께한 마음들', 330 + off, F('b', 74)); underTitle(c, s, 378 + off); top = 430 + off;
+      }
       const list = st.messages, bottom = TH - 130, avail = bottom - top;
       if (!list.length) { const e = st.emptyBack || '아직 남겨진 한마디가 없습니다'; t(e, top + avail / 2, F('r', card ? 32 : 38)); doneB(); return; }
       let fs = 40, shown = list.length, blocks = [];
@@ -384,7 +450,7 @@
         } else {
           const fg = new THREE.ExtrudeGeometry(shapePath(new THREE.Shape(), d.shape, PW + .08, PH + .08), { depth: .03, bevelEnabled: false, curveSegments: 16 });
           const fr = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ color: s.frame, metalness: 1, roughness: .25 })); fr.position.z = fz; fr.castShadow = true; g.add(fr);
-          const face = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), new THREE.MeshStandardMaterial({ map: tx, transparent: true, alphaTest: .5, metalness: s.metal ? .8 : .3, roughness: s.metal ? .34 : .32, envMapIntensity: s.metal ? 1.35 : .9 }));
+          const face = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), new THREE.MeshStandardMaterial({ map: tx, transparent: true, alphaTest: .5, metalness: s.metal ? (d.plate === 'silver' ? .55 : .8) : .3, roughness: s.metal ? .34 : .32, envMapIntensity: s.metal ? 1.35 : .9 }));
           face.position.z = fz + .031; g.add(face);
         }
         if (side < 0) g.rotation.y = Math.PI;
@@ -462,6 +528,8 @@
       showNow() { phase = 'idle'; cloth.visible = false; spot.intensity = SPOT; spotB.intensity = SPOTB; ctl.enabled = true; },
       repaint() { paintFront(); paintBack(); },
       async snapshot(lines = [], o = {}) {
+        // 장식 이미지가 아직 안 왔으면 잠깐 기다렸다가 다시 그림
+        if (crestKind() === 'img') { const key = ORN_IMG[titleKey()]; if (!ornImg(key)) { await new Promise(r => { ornImg(key, r); setTimeout(r, 2500); }); repaintAll(); } }
         // 제목은 사진 위쪽 별도 띠에 넣고, 상패 장면은 그 아래에 둔다 (겹침 방지)
         R.render(scene, cam);
         const w = R.domElement.width, h = R.domElement.height, base = Math.min(w, h);

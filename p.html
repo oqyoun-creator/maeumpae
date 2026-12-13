@@ -202,10 +202,11 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))open('
 const isGolf=()=>P&&P.kind==='golf';
 const GNAME={single:'싱글 기념패',holeinone:'홀인원 기념패',eagle:'이글 기념패',best:'라이프 베스트 기념패'};
 const TT=()=>((P&&P.content.title)||'').replace(/\s/g,''),FISH=/^(월척패|대물패|기록패)$/,HIKE=/^(완등패|등정패|종주패)$/;
-const kt=()=>isGolf()?'golf':FISH.test(TT())||HIKE.test(TT())?'rec':/축하패$/.test(TT())?'promo':'thanks';
+const FAM=/^(환갑|칠순|팔순|결혼|생신).*패$/;
+const kt=()=>isGolf()?'golf':FISH.test(TT())||HIKE.test(TT())?'rec':FAM.test(TT())?'family':/축하패$/.test(TT())?'promo':'thanks';
 const recG=()=>kt()==='golf'||kt()==='rec';
 const headline=()=>{const c=P.content,t=(c.title||'감사패').replace(/\s/g,'');return isGolf()?`${c.name}의 ${GNAME[(c.golf||{}).type]||t}`:kt()==='rec'?`${c.name}의 ${t}`:`${hon(c.name)}께 드리는 ${t}`;};
-const arrive=()=>isGolf()?'잊지 못할 라운드가 새겨졌습니다':kt()==='rec'?'잊지 못할 기록이 새겨졌습니다':kt()==='promo'?'축하의 마음이 도착했습니다':'감사의 마음이 도착했습니다';
+const arrive=()=>isGolf()?'잊지 못할 라운드가 새겨졌습니다':kt()==='rec'?'잊지 못할 기록이 새겨졌습니다':kt()==='promo'?'축하의 마음이 도착했습니다':kt()==='family'?'사랑의 마음이 도착했습니다':'감사의 마음이 도착했습니다';
 const caps=()=>{const c=P.content;$('capT').textContent=headline();$('capS').textContent=c.from?`${c.from} 드림`:'';};
 
 function rp(){const L=P.messages||[],n=L.length,av=$('rpAv');
@@ -327,7 +328,7 @@ async function makeOg(){
     const cs=Plaque3D.bgColors(P.design.bg),g=x.createRadialGradient(W*.72,H*.3,0,W*.72,H*.3,W);g.addColorStop(0,cs[0]);g.addColorStop(.5,cs[1]);g.addColorStop(1,cs[2]);x.fillStyle=g;x.fillRect(0,0,W,H);
     const sw=shotC.width,sh=shotC.height,k=H/sh;x.drawImage(shotC,0,0,sw,sh,W-sw*k-10,0,sw*k,H);
     const G=(P.content.golf||{}),golfRec=(G.type==='holeinone'||G.type==='eagle')?`${G.hole||''}번 홀${G.dist?' · '+G.dist:''}`:`${G.score||''}타`;
-    x.textBaseline='alphabetic';x.fillStyle='#d8b665';x.font='500 26px "Noto Sans KR", sans-serif';x.fillText(isGolf()?'마음패 · 골프 기념패':kt()==='rec'?'마음패 · 기념패':kt()==='promo'?'마음패 · 축하패':'마음패 · 감사패',72,170);
+    x.textBaseline='alphabetic';x.fillStyle='#d8b665';x.font='500 26px "Noto Sans KR", sans-serif';x.fillText(isGolf()?'마음패 · 골프 기념패':kt()==='rec'?'마음패 · 기념패':kt()==='promo'?'마음패 · 축하패':kt()==='family'?'마음패 · 가족 기념패':'마음패 · 감사패',72,170);
     x.fillStyle='#f3ede0';let fs=60;const head=headline();
     const lines=t=>{const out=[];let line='';for(const w of t.split(' ')){const tt=line?line+' '+w:w;if(x.measureText(tt).width>520&&line){out.push(line);line=w;}else line=tt;}out.push(line);return out;};
     let L;for(;fs>=40;fs-=4){x.font=`800 ${fs}px "Nanum Myeongjo", serif`;L=lines(head);if(L.length<=2)break;}
