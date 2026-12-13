@@ -229,10 +229,10 @@
     }
     const repaintAll = () => { paintFront(); paintBack(); };
     const titleKey = () => (st.content.title || '').replace(/\s/g, '');
-    function crestKind() { if (st.kind === 'golf' || st.design.orn === 'none') return null; const T = titleKey(); return ORN_IMG[T] ? 'img' : FAM_T.test(T) ? 'family' : null; }
+    function crestKind() { if (st.kind === 'golf') return null; const T = titleKey(); return ORN_IMG[T] ? 'img' : FAM_T.test(T) ? 'family' : null; }
     function drawCrest(c, s, cx, cy, maxW, maxH) {
       const k = crestKind(); if (!k) return false;
-      if (k === 'family') { ribbonRose(c, s.acc, cx, cy, Math.min(maxW / 440, maxH / 120)); return true; }
+      if (k === 'family') { ribbonRose(c, s.acc, cx, cy + maxH * .28, Math.min(maxW / 440, maxH / 120)); return true; }
       const key = ORN_IMG[titleKey()], img = ornImg(key, repaintAll); if (!img) return true;
       const r = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight), w = img.naturalWidth * r, h = img.naturalHeight * r, x = cx - w / 2, y = cy - h / 2;
       const p = st.design.plate;
@@ -270,22 +270,22 @@
       const s = PS[st.design.plate] || PS.gold, c = fCv.getContext('2d'), t = writer(c, s), C = st.content, off = st.design.shape === 'arch' ? 60 : 0;
       ground(c, s);
       const cr = !!crestKind(), rec = REC_T.test(titleKey());
-      if (cr) drawCrest(c, s, TW / 2, 168 + off, 330, 190);
-      const ty = cr ? 340 + off : 250 + off;
-      t(C.title || '감 사 패', ty, F('b', cr ? 100 : 120)); underTitle(c, s, ty + (cr ? 42 : 50));
+      if (cr) drawCrest(c, s, TW / 2, 205 + off, 340, 290);
+      const ty = cr ? 425 + off : 250 + off;
+      t(C.title || '감 사 패', ty, F('b', cr ? 92 : 120)); underTitle(c, s, ty + (cr ? 38 : 50));
       let top0;
       if (rec) {
         // 기록패: 이름 먼저, 기록(어종·크기 / 산·코스)은 따로 크게
-        const ny = ty + (cr ? 140 : 190); t(C.name || '', ny, F('b', 66));
+        const ny = ty + (cr ? 125 : 190); t(C.name || '', ny, F('b', 66));
         const R0 = String(C.role || '').trim(); c.font = F('r', 50);
         let rl = !R0 ? [] : c.measureText(R0).width <= 780 ? [R0] : (i => i > 0 ? [R0.slice(0, i), R0.slice(i + 3)] : wrap(c, R0, 780).slice(0, 2))(R0.indexOf(' · '));
-        rl.forEach((l, i) => t(l, ny + 82 + i * 64, F('r', 50)));
-        top0 = ny + 82 + rl.length * 64 + (rl.length ? 0 : -40);
+        rl.forEach((l, i) => t(l, ny + 78 + i * 62, F('r', 50)));
+        top0 = ny + 78 + rl.length * 62 + (rl.length ? -4 : -40);
       } else {
-        if (C.role) t(C.role, ty + (cr ? 125 : 155), F('r', 38));
-        const ny = ty + (cr ? 205 : 235); t(C.name || '', ny, F('b', 66)); top0 = ny + 95;
+        if (C.role) t(C.role, ty + (cr ? 112 : 155), F('r', 38));
+        const ny = ty + (cr ? 188 : 235); t(C.name || '', ny, F('b', 66)); top0 = ny + (cr ? 85 : 95);
       }
-      let fs = 46, lines; const box = Math.max(220, 1020 - top0);
+      let fs = 46, lines; const box = Math.max(220, (cr ? 1035 : 1020) - top0);
       for (; fs >= 28; fs -= 2) { c.font = F('r', fs); lines = wrap(c, C.body, 740); if (lines.length * fs * 1.7 <= box) break; }
       const lh = fs * 1.7, top = top0 + (box - lines.length * lh) / 2 + fs;
       lines.forEach((l, i) => t(l, top + i * lh, F('r', fs)));
@@ -313,12 +313,13 @@
         t('함께한 마음', 615 + off, F('b', 40)); top = 650 + off;
       } else {
         // 뒷면 상단 장식: 분류 장식 → 골프 표시 → 월계관
-        if (!drawCrest(c, s, TW / 2, 175 + off, 260, 150) && st.design.orn !== 'none') {
+        const bc = drawCrest(c, s, TW / 2, 190 + off, 340, 240);
+        if (!bc && st.design.orn !== 'none') {
           if (st.kind === 'golf') golfMark(c, s.acc, TW / 2, 175 + off, 1.7);
           else if (st.design.orn === 'laurel') { c.fillStyle = s.acc; star(c, TW / 2, 170 + off, 26); star(c, TW / 2 - 70, 190 + off, 15); star(c, TW / 2 + 70, 190 + off, 15); }
           else wreath(c, s.acc, TW / 2, 185 + off, .62);
         }
-        t('함께한 마음들', 330 + off, F('b', 74)); underTitle(c, s, 378 + off); top = 430 + off;
+        const by = bc ? 385 : 330; t('함께한 마음들', by + off, F('b', 74)); underTitle(c, s, by + 48 + off); top = by + 100 + off;
       }
       const list = st.messages, bottom = TH - 130, avail = bottom - top;
       if (!list.length) { const e = st.emptyBack || '아직 남겨진 한마디가 없습니다'; t(e, top + avail / 2, F('r', card ? 32 : 38)); doneB(); return; }
