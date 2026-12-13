@@ -80,7 +80,7 @@ details.fine summary{cursor:pointer;font-size:14px;font-weight:500;color:#4a4436
 .nav{display:flex;gap:10px;margin-top:28px}
 .kinds .chip{min-height:44px;padding:0 18px;font-weight:500}
 .make:not(.golf) .golf-only,.make.golf .plaque-only{display:none}
-.make:not(.sub) .sub-only,.make:not(.rec) .rec-only,.make.rec .plaque-only,.make.sub .occ-field{display:none}
+.make:not(.sub) .sub-only,.make:not(.rec) .rec-only,.make.rec .plaque-only,.make.nocc .occ-field{display:none}
 .g-hole{display:none}.make.hole .g-hole{display:block}.make.hole .g-score{display:none}
 .card18{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin-top:10px}
 .card18 label{font-size:11px;color:#7d7564;text-align:center}
@@ -226,9 +226,10 @@ const FINE={body:[['walnut','호두나무'],['maple','메이플'],['black','피�
  font:[['myeongjo','명조'],['gothic','고딕'],['hand','손글씨']],orn:[['classic','클래식'],['laurel','월계수'],['star','별'],['golf','골프'],['none','없음']],
  shape:[['rect','사각'],['arch','아치'],['shield','방패']],bg:[['forest','숲빛'],['night','밤'],['wine','와인'],['dawn','새벽'],['green','그린']]};
 const FL={body:'재질',plate:'명판',font:'글꼴',orn:'장식',shape:'모양',bg:'배경'};
-const CH={relation:['직장 동료','상사','후배·팀원','친구','가족','스승','모임'],occasion:['퇴직·퇴임','이임·전보','승진·영전','한 해 수고','생일·기념일','감사 인사'],tone:[['formal','격식 있게'],['warm','따뜻하게'],['fun','유쾌하게'],['short','짧고 굵게']]};
+const CH={relation:['직장 동료','상사','후배·팀원','친구','가족','스승','모임'],occasion:['퇴직·퇴임','이임·전보','근속','한 해 수고','생일·기념일','감사 인사'],tone:[['formal','격식 있게'],['warm','따뜻하게'],['fun','유쾌하게'],['short','짧고 굵게']]};
 let D=M.store.draft()||{};
 const SUBS={
+ plaque:{types:[['thanks','감사','감 사 패'],['merit','공로','공 로 패'],['retire','퇴임 (송공패)','송 공 패'],['service','재직 기념','재 직 기 념 패']],tl:'어떤 패인가요',h1:'누구에게 드리나요',h1s:'받는 분의 이름과 상황을 알려 주세요.',nameL:'받는 분 이름 · 호칭',nameP:'예: 김영수 팀장님',roleL:'직함·소속 (선택)',roleP:'예: 마케팅본부 팀장',ptsL:'고마웠던 일·기억나는 순간',ptsP:'예: 15년 근속, 신규 사업 출범을 이끔, 힘들 때 먼저 밥 사주던 분',ph:'고마웠던 일을 적고 AI로 문구 쓰기를 누르면 이곳에 본문이 새겨집니다.'},
  promo:{types:[['promo','승진','승 진 축 하 패'],['move','영전','영 전 축 하 패'],['inaug','취임','취 임 축 하 패']],tl:'어떤 축하인가요',h1:'누구를 축하하나요',h1s:'축하받는 분의 이름과 새 자리를 알려 주세요.',nameL:'받는 분 이름 · 호칭',nameP:'예: 김영수 상무님',roleL:'새 직함·소속 (선택)',roleP:'예: 마케팅본부 상무',ptsL:'축하하고 싶은 일·기억나는 순간',ptsP:'예: 입사 동기 중 첫 임원, 어려운 프로젝트를 끝까지 이끔',ph:'축하하고 싶은 일을 적고 AI로 문구 쓰기를 누르면 이곳에 축하 문구가 새겨집니다.'},
  fish:{types:[['wol','월척','월 척 패'],['big','대물','대 물 패'],['best','기록 경신','기 록 패']],tl:'어떤 기록인가요',h1:'누구의 기록인가요',h1s:'주인공과 손맛 본 기록을 알려 주세요. 앞면에 크게 새겨져요.',nameL:'주인공 이름',nameP:'예: 박영철 회장님',a:['어종·크기','예: 붕어 42cm'],b:['장소 (선택)','예: 충주호'],ptsL:'그날의 장면·함께한 사람',ptsP:'예: 새벽 4시 입질, 30분 씨름 끝에 뜰채로 건짐',rel:'낚시 동반자',ph:'기록을 적고 AI로 문구 쓰기를 누르면 축하 문구가 새겨집니다.'},
  hike:{types:[['done','완등','완 등 패'],['peak','정상 등정','등 정 패'],['trail','종주','종 주 패']],tl:'어떤 기록인가요',h1:'누구의 기록인가요',h1s:'주인공과 산행 기록을 알려 주세요. 앞면에 크게 새겨져요.',nameL:'주인공 이름',nameP:'예: 최민호 대장님',a:['산·기록','예: 100대 명산 완등'],b:['마지막 산·코스 (선택)','예: 한라산 백록담'],ptsL:'그날의 장면·함께한 사람',ptsP:'예: 3년 동안 매달 한 번, 마지막은 눈 덮인 백록담',rel:'산행 동반자',ph:'기록을 적고 AI로 문구 쓰기를 누르면 축하 문구가 새겨집니다.'}};
@@ -261,7 +262,7 @@ const PRESETS_G=[
  {n:'네이비 클럽',d:{body:'navy',plate:'silver',font:'gothic',orn:'golf',shape:'shield',bg:'night'},sw:'#14213f',pl:'linear-gradient(135deg,#f4f5f7,#a9aeb6)'}];
 D={kind:'plaque',golf:{type:'single',club:'',course:'',score:'',hole:'',dist:'',iron:'',mates:'',card:[]},name:'',role:'',relation:'',occasion:'',points:'',tone:'warm',title:'감 사 패',body:'',from:'',date:M.today(),design:PRESETS[0].d,...D};
 D.golf={type:'single',card:[],...(D.golf||{})};
-D.sub={promo:'promo',fish:'wol',hike:'done',...(D.sub||{})};D.rec={fish:{a:'',b:''},hike:{a:'',b:''},...(D.rec||{})};
+D.sub={plaque:'thanks',promo:'promo',fish:'wol',hike:'done',...(D.sub||{})};D.rec={fish:{a:'',b:''},hike:{a:'',b:''},...(D.rec||{})};
 const persist=()=>M.store.setDraft(D);
 const golf=()=>D.kind==='golf';
 const SB_=()=>SUBS[D.kind]||null;const recK=()=>D.kind==='fish'||D.kind==='hike';
@@ -294,7 +295,7 @@ for(const box of document.querySelectorAll('.chips[data-k]')){const k=box.datase
 // kind & golf fields
 const makeEl=document.getElementById('make');
 function applyKind(){const S=SB_();makeEl.classList.toggle('golf',golf());makeEl.classList.toggle('hole',golf()&&/holeinone|eagle/.test(D.golf.type));
-  makeEl.classList.toggle('sub',!!S);makeEl.classList.toggle('rec',recK());
+  makeEl.classList.toggle('sub',!!S);makeEl.classList.toggle('nocc',!!S&&D.kind!=='plaque');makeEl.classList.toggle('rec',recK());
   if(S){$('sTypeL').textContent=S.tl;$('sType').innerHTML=S.types.map(t=>`<button type="button" class="chip" data-v="${t[0]}" aria-pressed="${t[0]===subT()[0]}">${t[1]}</button>`).join('');}
   if(recK()){$('lRA').textContent=S.a[0];$('rA').placeholder=S.a[1];$('lRB').textContent=S.b[0];$('rB').placeholder=S.b[1];$('rA').value=D.rec[D.kind].a||'';$('rB').value=D.rec[D.kind].b||'';}
   $('lRole').textContent=S&&S.roleL||'직함·소속 (선택)';$('iRole').placeholder=S&&S.roleP||'예: 마케팅본부 팀장';
@@ -342,11 +343,11 @@ $('bWrite').onclick=async()=>{
   if(!D.name.trim()){s.textContent='1단계에서 받는 분 이름을 먼저 적어 주세요.';s.classList.add('err');return;}
   b.disabled=true;b.innerHTML='<span class="spin"></span> 문구를 쓰는 중';s.textContent='';
   const G=D.golf,gOcc=golf()?({single:`골프 싱글 달성 기념 (${G.score||''}타)`,holeinone:`홀인원 기념 (${G.hole||''}번 홀${G.dist?' '+G.dist:''}${G.iron?' '+G.iron:''})`,eagle:`이글 기념 (${G.hole||''}번 홀)`,best:`골프 라이프 베스트 기념 (${G.score||''}타)`}[G.type]+(G.club?` · ${G.club}`:''))+(G.mates?` · 동반자 ${G.mates}`:''):'';
-  const S=SB_(),T=subT(),sOcc=!S?'':recK()?`${T[1]} 기념 (${recLine()}) — 축하 기념패 문체로`:`${T[1]} 축하 (새 자리: ${D.role||'-'}) — 감사가 아니라 축하하는 문체로`;
+  const S=SB_(),T=subT(),sOcc=!S?'':D.kind==='plaque'?[T[2].replace(/\s/g,''),D.occasion].filter(Boolean).join(' · '):recK()?`${T[1]} 기념 (${recLine()}) — 축하 기념패 문체로`:`${T[1]} 축하 (새 자리: ${D.role||'-'}) — 감사가 아니라 축하하는 문체로`;
   try{const r=await M.ai({mode:'write',name:D.name,role:golf()||recK()?'':D.role,relation:golf()?'골프 동반자':recK()?S.rel:D.relation,occasion:golf()?gOcc:S?sOcc:D.occasion,points:D.points,tone:D.tone,from:D.from});
     $('opts').innerHTML='';(r.options||[]).forEach((t,i)=>{const o=document.createElement('button');o.type='button';o.className='opt';o.textContent=t;o.setAttribute('aria-pressed',i===0);o.onclick=()=>{for(const x of $('opts').children)x.setAttribute('aria-pressed',x===o);D.body=t;$('iBody').value=t;mk.setContent(content());persist();};$('opts').append(o);});
     if(r.options&&r.options[0]){D.body=r.options[0];$('iBody').value=D.body;}
-    if(r.title&&D.kind==='plaque'){D.title=r.title;$('iTitle').value=r.title;}
+    
     mk.setContent(content());persist();
     s.textContent=r.options&&r.options.length>1?'마음에 드는 문구를 고르고, 아래에서 자유롭게 고쳐 보세요.':'초안을 넣었어요. 아래에서 자유롭게 고쳐 보세요.';
   }catch(e){s.textContent='문구를 만들지 못했어요. 잠시 후 다시 눌러 주세요.';s.classList.add('err');}
