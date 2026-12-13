@@ -137,7 +137,7 @@ body{transition:background .6s}
   <details class="field"><summary style="cursor:pointer;font-size:14px;font-weight:500;min-height:36px;display:flex;align-items:center">무슨 말을 써야 할지 모르겠다면 · AI 도움</summary>
     <div class="inrow" style="margin-top:8px"><input class="in" id="wHint" maxlength="100" placeholder="떠오르는 기억 한 가지 (예: 야근 때 사준 떡볶이)"><button class="btn dark sm" id="wAi" type="button">추천</button></div>
     <div class="sugs" id="wSugs"></div></details>
-  <label class="wit" id="witRow" hidden><input type="checkbox" id="wWit"> 이 라운드를 함께했어요 <small>(동반자 확인)</small></label>
+  <label class="wit" id="witRow" hidden><input type="checkbox" id="wWit"> <span id="witT">이 라운드를 함께했어요</span> <small>(동반자 확인)</small></label>
   <div class="status" id="wMsg"></div>
   <div class="row"><button class="btn light" id="wDel" type="button" hidden>지우기</button><button class="btn dark" id="wSave" type="button">뒷면에 새기기</button></div>
   <h3 style="margin-top:28px;font-size:18px" id="wListT">함께한 마음</h3><ul class="list" id="wList"></ul>
@@ -201,7 +201,11 @@ const open=id=>{if(id)hideNudge();for(const s of document.querySelectorAll('.she
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))open('');});
 const isGolf=()=>P&&P.kind==='golf';
 const GNAME={single:'싱글 기념패',holeinone:'홀인원 기념패',eagle:'이글 기념패',best:'라이프 베스트 기념패'};
-const headline=()=>{const c=P.content,t=(c.title||'감사패').replace(/\s/g,'');return isGolf()?`${c.name}의 ${GNAME[(c.golf||{}).type]||t}`:`${hon(c.name)}께 드리는 ${t}`;};
+const TT=()=>((P&&P.content.title)||'').replace(/\s/g,''),FISH=/^(월척패|대물패|기록패)$/,HIKE=/^(완등패|등정패|종주패)$/;
+const kt=()=>isGolf()?'golf':FISH.test(TT())||HIKE.test(TT())?'rec':/축하패$/.test(TT())?'promo':'thanks';
+const recG=()=>kt()==='golf'||kt()==='rec';
+const headline=()=>{const c=P.content,t=(c.title||'감사패').replace(/\s/g,'');return isGolf()?`${c.name}의 ${GNAME[(c.golf||{}).type]||t}`:kt()==='rec'?`${c.name}의 ${t}`:`${hon(c.name)}께 드리는 ${t}`;};
+const arrive=()=>isGolf()?'잊지 못할 라운드가 새겨졌습니다':kt()==='rec'?'잊지 못할 기록이 새겨졌습니다':kt()==='promo'?'축하의 마음이 도착했습니다':'감사의 마음이 도착했습니다';
 const caps=()=>{const c=P.content;$('capT').textContent=headline();$('capS').textContent=c.from?`${c.from} 드림`:'';};
 
 function rp(){const L=P.messages||[],n=L.length,av=$('rpAv');
@@ -211,9 +215,9 @@ function rp(){const L=P.messages||[],n=L.length,av=$('rpAv');
   $('rpT').textContent=n?`${n}명이 함께 썼어요`:'상패 뒷면이 롤링페이퍼예요';
   $('rpS').textContent=n?'상패 뒷면이 롤링페이퍼예요. 한마디 남기면 함께 새겨져요.':'첫 한마디를 남기면 뒷면에 새겨져요.';
 }
-async function reshare(){const n=(P.messages||[]).length,g=isGolf();
-  const t=g?`${headline()} 롤링페이퍼에 ${n?`지금 ${n}명이 한마디를 남겼어요`:'첫 한마디를 기다리고 있어요'}. 열어 보고 축하 한마디 남겨 주세요.`:`${hon(P.content.name)}께 드리는 감사패 롤링페이퍼에 ${n?`지금 ${n}명이 한마디를 남겼어요`:'첫 한마디를 기다리고 있어요'}. 열어 보고 한마디 남겨 주세요.`;
-  const r=await M.share(g?'잊지 못할 라운드가 새겨졌습니다':'감사의 마음이 도착했습니다',t,M.links({id:ID}).view);
+async function reshare(){const n=(P.messages||[]).length,g=kt()!=='thanks';
+  const t=g?`${headline()} 롤링페이퍼에 ${n?`지금 ${n}명이 한마디를 남겼어요`:'첫 한마디를 기다리고 있어요'}. 열어 보고 축하 한마디 남겨 주세요.`:`${headline()} 롤링페이퍼에 ${n?`지금 ${n}명이 한마디를 남겼어요`:'첫 한마디를 기다리고 있어요'}. 열어 보고 한마디 남겨 주세요.`;
+  const r=await M.share(arrive(),t,M.links({id:ID}).view);
   if(r==='copied')toast('보낼 문구와 링크를 복사했어요. 단톡방에 붙여 넣어 주세요.');else if(r==='fail')toast('링크를 복사하지 못했어요.');}
 function bar(){
   $('tr').innerHTML=`<button class="pill" id="bFlip" type="button">${back?'앞면 보기':'뒷면 보기'}</button>`+'<button class="pill" id="bShot" type="button" aria-label="사진 저장">사진</button>'+(role==='admin'?'<button class="pill" id="bAdmin" type="button">관리</button>':'');
@@ -245,7 +249,7 @@ function renderList(target,canDel){
 
 // ---- writer
 function openWrite(){const mine=M.store.msg(ID);const m=mine&&(P.messages||[]).find(x=>x.id===mine.id);
-  $('witRow').hidden=!isGolf();if(m){$('wSig').value=m.sig;$('wBody').value=m.body;$('wWit').checked=!!m.witness;$('wDel').hidden=false;$('wSave').textContent='고쳐서 새기기';}
+  $('witRow').hidden=!recG();$('witT').textContent=isGolf()?'이 라운드를 함께했어요':HIKE.test(TT())?'이 산행을 함께했어요':'이 출조를 함께했어요';if(m){$('wSig').value=m.sig;$('wBody').value=m.body;$('wWit').checked=!!m.witness;$('wDel').hidden=false;$('wSave').textContent='고쳐서 새기기';}
   else{$('wDel').hidden=true;$('wSave').textContent='뒷면에 새기기';if(mine)M.store.setMsg(ID,null);$('wSig').value=$('wSig').value||'';}
   $('wCnt').textContent=`${$('wBody').value.length} / 120`;$('wMsg').textContent='';renderList('wList',false);$('wListT').textContent=`함께한 마음 ${(P.messages||[]).length}`;open('sWrite');}
 $('wBody').addEventListener('input',()=>{$('wCnt').textContent=`${$('wBody').value.length} / 120`;});
@@ -256,7 +260,7 @@ $('wAi').onclick=async()=>{const b=$('wAi');b.disabled=true;b.innerHTML='<span c
 $('wSave').onclick=async()=>{const sig=$('wSig').value.trim(),body=$('wBody').value.trim(),s=$('wMsg');s.classList.remove('err');
   if(!sig||!body){s.textContent='서명과 전하고 싶은 말을 모두 적어 주세요.';s.classList.add('err');return;}
   const b=$('wSave');b.disabled=true;b.innerHTML='<span class="spin"></span> 새기는 중';const mine=M.store.msg(ID);
-  try{const r=await M.rpc('maeum_put_message',{p_id:ID,p_write:WC,p_sig:sig,p_body:body,p_msg:mine?mine.id:null,p_edit:mine?mine.edit:null,p_witness:isGolf()&&$('wWit').checked});
+  try{const r=await M.rpc('maeum_put_message',{p_id:ID,p_write:WC,p_sig:sig,p_body:body,p_msg:mine?mine.id:null,p_edit:mine?mine.edit:null,p_witness:recG()&&$('wWit').checked});
     M.store.setMsg(ID,{id:r.id,edit:r.edit});await reload();open('');back=true;eng.flip(true);$('bFlip').textContent='앞면 보기';toast('마음이 상패 뒷면에 새겨졌어요.');nudged=false;clearTimeout(nudgeT);nudgeT=setTimeout(()=>nudge('after_write'),2600);}
   catch(e){s.textContent=/full/.test(e.message)?'이 감사패는 메시지가 가득 찼어요.':/slow/.test(e.message)?'지금 마음이 많이 몰리고 있어요. 잠시 후 다시 눌러 주세요.':'남기지 못했어요. 잠시 후 다시 시도해 주세요.';s.classList.add('err');}
   b.disabled=false;b.textContent='뒷면에 새기기';};
@@ -271,7 +275,7 @@ function renderAdmin(){
   renderList('aList',true);
 }
 for(const b of document.querySelectorAll('[data-copy]'))b.onclick=async()=>{try{await navigator.clipboard.writeText($(b.dataset.copy).textContent);toast('복사했어요.');}catch(e){toast('길게 눌러 복사해 주세요.');}};
-$('shV').onclick=async()=>{const r=await M.share(isGolf()?'잊지 못할 라운드가 새겨졌습니다':'감사의 마음이 도착했습니다',isGolf()?`${headline()}가 완성됐습니다. 열어 보고 롤링페이퍼에 축하 한마디 남겨 주세요. 동반자는 '함께했어요'로 기록을 확인해 주세요.`:`${hon(P.content.name)}께 드리는 감사패가 도착했습니다. 열어 보고 롤링페이퍼에 한마디 남겨 주세요.`,$('lkV').textContent);if(r==='copied')toast('보낼 문구와 링크를 복사했어요.');};
+$('shV').onclick=async()=>{const r=await M.share(arrive(),recG()?`${headline()}가 완성됐습니다. 열어 보고 롤링페이퍼에 축하 한마디 남겨 주세요. 동반자는 '함께했어요'로 기록을 확인해 주세요.`:`${headline()}가 도착했습니다. 열어 보고 롤링페이퍼에 ${kt()==='promo'?'축하 ':''}한마디 남겨 주세요.`,$('lkV').textContent);if(r==='copied')toast('보낼 문구와 링크를 복사했어요.');};
 $('preview').onclick=()=>{open('');startGate('viewer');};
 for(const t of document.querySelectorAll('[data-t]'))t.onclick=()=>{for(const x of document.querySelectorAll('[data-t]'))x.setAttribute('aria-selected',x===t);for(const p of document.querySelectorAll('[data-p]'))p.hidden=p.dataset.p!==t.dataset.t;};
 const EF={eName:'name',eRole:'role',eTitle:'title',eBody:'body',eDate:'date',eFrom:'from'};
@@ -323,7 +327,7 @@ async function makeOg(){
     const cs=Plaque3D.bgColors(P.design.bg),g=x.createRadialGradient(W*.72,H*.3,0,W*.72,H*.3,W);g.addColorStop(0,cs[0]);g.addColorStop(.5,cs[1]);g.addColorStop(1,cs[2]);x.fillStyle=g;x.fillRect(0,0,W,H);
     const sw=shotC.width,sh=shotC.height,k=H/sh;x.drawImage(shotC,0,0,sw,sh,W-sw*k-10,0,sw*k,H);
     const G=(P.content.golf||{}),golfRec=(G.type==='holeinone'||G.type==='eagle')?`${G.hole||''}번 홀${G.dist?' · '+G.dist:''}`:`${G.score||''}타`;
-    x.textBaseline='alphabetic';x.fillStyle='#d8b665';x.font='500 26px "Noto Sans KR", sans-serif';x.fillText(isGolf()?'마음패 · 골프 기념패':'마음패 · 감사패',72,170);
+    x.textBaseline='alphabetic';x.fillStyle='#d8b665';x.font='500 26px "Noto Sans KR", sans-serif';x.fillText(isGolf()?'마음패 · 골프 기념패':kt()==='rec'?'마음패 · 기념패':kt()==='promo'?'마음패 · 축하패':'마음패 · 감사패',72,170);
     x.fillStyle='#f3ede0';let fs=60;const head=headline();
     const lines=t=>{const out=[];let line='';for(const w of t.split(' ')){const tt=line?line+' '+w:w;if(x.measureText(tt).width>520&&line){out.push(line);line=w;}else line=tt;}out.push(line);return out;};
     let L;for(;fs>=40;fs-=4){x.font=`800 ${fs}px "Nanum Myeongjo", serif`;L=lines(head);if(L.length<=2)break;}
@@ -331,7 +335,7 @@ async function makeOg(){
     const y2=250+Math.min(L.length,3)*fs*1.18+14;
     x.font='400 28px "Noto Sans KR", sans-serif';x.fillStyle='#d6dccf';
     const sub=isGolf()?[golfRec,G.club].filter(Boolean).join(' · '):(P.content.from?`${P.content.from} 드림`:'');if(sub)x.fillText(sub,72,y2);
-    const by=y2+60,label=isGolf()?'열어서 돌려보고 축하하기':'열어서 돌려보기';x.font='700 26px "Noto Sans KR", sans-serif';const bw=x.measureText(label).width+56;
+    const by=y2+60,label=kt()!=='thanks'?'열어서 돌려보고 축하하기':'열어서 돌려보기';x.font='700 26px "Noto Sans KR", sans-serif';const bw=x.measureText(label).width+56;
     x.fillStyle='#d8b665';x.beginPath();x.roundRect?x.roundRect(72,by-38,bw,56,28):x.rect(72,by-38,bw,56);x.fill();x.fillStyle='#1d1a14';x.fillText(label,100,by-1);
     const image=c.toDataURL('image/jpeg',.86);
     const r=await M.og({id:ID,admin:AT||undefined,image});if(r&&r.og_at)P.og_at=r.og_at;
@@ -369,7 +373,7 @@ function showUI(){$('cap').classList.add('on');$('bar').classList.add('on');$('t
 function startGate(as){
   const c=P.content;$('bar').classList.remove('on');$('cap').classList.remove('on');$('tr').classList.remove('on');
   $('gName').textContent=`${hon(c.name)}께`;
-  $('gTop').textContent=isGolf()?'잊지 못할 라운드가 새겨졌습니다':'감사의 마음이 도착했습니다';$('gFrom').textContent=c.from?`${c.from} 드림`:'';$('bOpen').textContent='열어보기';if(isGolf())$('gName').textContent=headline();
+  $('gTop').textContent=arrive();$('gFrom').textContent=c.from?`${c.from} 드림`:'';$('bOpen').textContent='열어보기';if(recG())$('gName').textContent=headline();
   eng.close();$('gate').classList.remove('off');
   $('bOpen').onclick=()=>{$('gate').classList.add('off');chime();eng.reveal(()=>{showUI();showMk();});};
 }
