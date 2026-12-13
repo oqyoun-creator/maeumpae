@@ -216,7 +216,7 @@ async function reshare(){const n=(P.messages||[]).length,g=isGolf();
   const r=await M.share(g?'잊지 못할 라운드가 새겨졌습니다':'감사의 마음이 도착했습니다',t,M.links({id:ID}).view);
   if(r==='copied')toast('보낼 문구와 링크를 복사했어요. 단톡방에 붙여 넣어 주세요.');else if(r==='fail')toast('링크를 복사하지 못했어요.');}
 function bar(){
-  $('tr').innerHTML=`<button class="pill" id="bFlip" type="button">${back?'앞면 보기':'뒷면 보기'}</button>`+(role==='admin'?'<button class="pill" id="bAdmin" type="button">관리</button>':'<button class="pill" id="bShot" type="button" aria-label="사진 저장">사진</button>');
+  $('tr').innerHTML=`<button class="pill" id="bFlip" type="button">${back?'앞면 보기':'뒷면 보기'}</button>`+'<button class="pill" id="bShot" type="button" aria-label="사진 저장">사진</button>'+(role==='admin'?'<button class="pill" id="bAdmin" type="button">관리</button>':'');
   $('bFlip').onclick=()=>{back=!back;eng.flip(back);$('bFlip').textContent=back?'앞면 보기':'뒷면 보기';};
   $('bWrite').onclick=openWrite;
   $('bList').onclick=()=>{renderList('lList',false);open('sList');};
@@ -285,15 +285,22 @@ $('eSave').onclick=async()=>{const b=$('eSave');b.disabled=true;b.innerHTML='<sp
   catch(e){$('eMsg').textContent='저장하지 못했어요. 다시 시도해 주세요.';}b.disabled=false;b.textContent='저장하기';};
 
 // ---- photo: 공유 창 대신 화면에 띄워 길게 눌러 저장 (카톡 내장 브라우저 대응)
-const IN_KAKAO=/KAKAOTALK/i.test(navigator.userAgent);
+const IN_KAKAO=/KAKAOTALK/i.test(navigator.userAgent);let shotUrl=null;
 async function shot(){
   const b=$('bShot');if(b){b.disabled=true;}
   try{
     const c=await eng.snapshot([headline(),[P.content.date,P.content.from].filter(Boolean).join(' · ')]);
     const url=c.toDataURL('image/jpeg',.92);
-    $('shotImg').src=url;$('shotDl').href=url;
-    $('shotP').textContent=IN_KAKAO?'사진을 길게 눌러 저장하세요':'사진을 길게 누르거나 아래 버튼으로 저장하세요';
-    $('shotDl').hidden=IN_KAKAO;$('shotExt').hidden=!IN_KAKAO;
+    $('shotImg').src=url;
+    // 저장: 휴대폰은 공유 창의 '이미지 저장'(사진첩으로 바로 감), 안 되면 파일 내려받기
+    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));
+    const file=blob&&typeof File==='function'?new File([blob],'감사패.jpg',{type:'image/jpeg'}):null;
+    const canFile=!!(file&&navigator.canShare&&navigator.share&&(()=>{try{return navigator.canShare({files:[file]});}catch(e){return false;}})());
+    if(shotUrl)URL.revokeObjectURL(shotUrl);shotUrl=blob?URL.createObjectURL(blob):url;
+    const dl=$('shotDl');dl.href=shotUrl;
+    dl.onclick=canFile?async ev=>{ev.preventDefault();try{await navigator.share({files:[file],title:headline()});}catch(e){if(!e||e.name!=='AbortError'){location.href=shotUrl;}}}:null;
+    $('shotP').textContent=IN_KAKAO?'사진을 길게 눌러 저장하세요. 저장이 안 되면 아래 버튼으로 다른 브라우저에서 열어 주세요.':canFile?'아래 버튼을 누르고 「이미지 저장」을 고르세요':'사진을 길게 누르거나 아래 버튼으로 저장하세요';
+    dl.hidden=IN_KAKAO;$('shotExt').hidden=!IN_KAKAO;
     $('shotExt').href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);
     $('shot').classList.add('on');
   }catch(e){toast('사진을 만들지 못했어요. 다시 눌러 주세요.');}
