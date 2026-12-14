@@ -490,7 +490,7 @@
     let sway = true, baseY = 0, curY = 0, phase = 'idle', tr = 0, confT = -1, onRevealed = null;
     ctl.addEventListener('start', () => { sway = false; opts.onInteract && opts.onInteract(); });
     const fit = () => { const a = el.clientWidth / Math.max(1, el.clientHeight); return a < .8 ? Math.min(15, 9.8 / a * .72) : 9.6; };
-    const front = () => { const gk = st.kind === 'golf', d = fit() * (opts.zoom || 1) * (gk ? 1.22 : 1); ctl.minDistance = d * .42; ctl.maxDistance = d * 1.3; cam.position.set(0, gk ? .55 : .4, d); ctl.target.set(0, gk ? .22 : -.2, 0); ctl.update(); };
+    const front = () => { const gk = st.kind === 'golf', d = fit() * (opts.zoom || 1) * (gk ? 1.22 : 1); ctl.minDistance = d * .42; ctl.maxDistance = d * 1.3; cam.position.set(0, gk ? .55 : .4, d); ctl.target.set(0, gk ? .24 : -.2, 0); ctl.update(); };
     const resize = () => { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
     new ResizeObserver(() => { resize(); }).observe(el); resize(); front();
     const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
