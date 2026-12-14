@@ -272,7 +272,10 @@
       const cr = !!crestKind(), rec = REC_T.test(titleKey());
       if (cr) drawCrest(c, s, TW / 2, 205 + off, 340, 290);
       const ty = cr ? 425 + off : 250 + off;
-      t(C.title || '감 사 패', ty, F('b', cr ? 92 : 120)); underTitle(c, s, ty + (cr ? 38 : 50));
+      const T0 = C.title || '감 사 패'; let tfs = cr ? 92 : 120;
+      // 월계수 끝(가운데서 ±270)이 긴 제목 글자 아래를 덮지 않게, 장식 있는 패의 긴 제목은 폭 480 안으로 줄임
+      if (cr && st.design.orn === 'laurel') { c.font = F('b', tfs); const w = c.measureText(T0).width; if (w > 480) tfs = Math.max(68, Math.floor(tfs * 480 / w)); }
+      t(T0, ty, F('b', tfs)); underTitle(c, s, ty + (cr ? 38 : 50));
       let top0;
       if (rec) {
         // 기록패: 이름 먼저, 기록(어종·크기 / 산·코스)은 따로 크게
