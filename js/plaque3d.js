@@ -5,7 +5,7 @@
   const W = 3, H = 4, D = 0.26;
   const PS = {
     gold: { bg: ['#e9cf84', '#c49a45', '#f1d98f', '#b88d3a'], ink: '#24180a', hi: 'rgba(255,246,214,.38)', acc: '#4a3412', frame: 0xc9a24f, metal: true },
-    silver: { bg: ['#eef0f3', '#bfc4cb', '#f4f5f7', '#a9aeb6'], ink: '#0b0e13', heavy: true, hi: 'rgba(255,255,255,.45)', acc: '#2e343d', frame: 0xc7ccd3, metal: true },
+    silver: { bg: ['#eef0f3', '#bfc4cb', '#f4f5f7', '#a9aeb6'], ink: '#0b0e13', heavy: true, hi: 'rgba(255,255,255,.45)', acc: '#161b22', frame: 0xc7ccd3, metal: true },
     rose: { bg: ['#f3d2c1', '#d9a08a', '#f6dccd', '#c98c76'], ink: '#34140b', hi: 'rgba(255,240,230,.4)', acc: '#5e2e1f', frame: 0xd7a38c, metal: true },
     blackgold: { bg: ['#151517', '#0c0c0e', '#1b1b1e', '#0a0a0b'], ink: '#ecca7a', hi: null, acc: '#d1ad5c', frame: 0xc9a24f, metal: false },
     etch: { bg: null, ink: 'rgba(255,255,255,.97)', hi: null, glow: 'rgba(170,225,255,.75)', acc: 'rgba(235,248,255,.8)', frame: 0, metal: false }
@@ -238,7 +238,7 @@
       const p = st.design.plate;
       if (p === 'blackgold') { c.drawImage(img, x, y, w, h); }
       else if (p === 'etch') { c.save(); c.shadowColor = s.glow; c.shadowBlur = 10; c.drawImage(tinted(key, img, '#ffffff'), x, y, w, h); c.restore(); }
-      else { c.save(); if (s.hi) c.drawImage(tinted(key, img, s.hi), x + 2, y + 2, w, h); c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 2; c.shadowOffsetY = -1; c.drawImage(tinted(key, img, s.acc), x, y, w, h); c.restore(); }
+      else { c.save(); if (s.hi) c.drawImage(tinted(key, img, s.hi), x + 2, y + 2, w, h); c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 2; c.shadowOffsetY = -1; c.drawImage(tinted(key, img, s.acc), x, y, w, h); if (p === 'silver' || p === 'rose') { c.shadowColor = 'transparent'; c.drawImage(tinted(key, img, s.acc), x, y, w, h); } c.restore(); }
       return true;
     }
     function wreath(c, col, cx, cy, k) { c.save(); c.translate(cx, cy); c.scale(k, k); c.translate(-TW / 2, -cy); laurel(c, col, cy); c.restore(); c.fillStyle = col; star(c, cx, cy - 6, 20); }
@@ -276,11 +276,11 @@
       let top0;
       if (rec) {
         // 기록패: 이름 먼저, 기록(어종·크기 / 산·코스)은 따로 크게
-        const ny = ty + (cr ? 125 : 190); t(C.name || '', ny, F('b', 66));
+        const ny = ty + (cr ? 150 : 190); t(C.name || '', ny, F('b', 66));
         const R0 = String(C.role || '').trim(); c.font = F('r', 50);
         let rl = !R0 ? [] : c.measureText(R0).width <= 780 ? [R0] : (i => i > 0 ? [R0.slice(0, i), R0.slice(i + 3)] : wrap(c, R0, 780).slice(0, 2))(R0.indexOf(' · '));
-        rl.forEach((l, i) => t(l, ny + 78 + i * 62, F('r', 50)));
-        top0 = ny + 78 + rl.length * 62 + (rl.length ? -4 : -40);
+        rl.forEach((l, i) => t(l, ny + 72 + i * 58, F('r', 50)));
+        top0 = ny + 72 + rl.length * 58 + (rl.length ? -4 : -40);
       } else {
         if (C.role) t(C.role, ty + (cr ? 112 : 155), F('r', 38));
         const ny = ty + (cr ? 188 : 235); t(C.name || '', ny, F('b', 66)); top0 = ny + (cr ? 85 : 95);
@@ -487,7 +487,7 @@
     let sway = true, baseY = 0, curY = 0, phase = 'idle', tr = 0, confT = -1, onRevealed = null;
     ctl.addEventListener('start', () => { sway = false; opts.onInteract && opts.onInteract(); });
     const fit = () => { const a = el.clientWidth / Math.max(1, el.clientHeight); return a < .8 ? Math.min(15, 9.8 / a * .72) : 9.6; };
-    const front = () => { const gk = st.kind === 'golf', d = fit() * (opts.zoom || 1) * (gk ? 1.12 : 1); ctl.minDistance = d * .42; ctl.maxDistance = d * 1.3; cam.position.set(0, gk ? .55 : .4, d); ctl.target.set(0, gk ? 0 : -.2, 0); ctl.update(); };
+    const front = () => { const gk = st.kind === 'golf', d = fit() * (opts.zoom || 1) * (gk ? 1.22 : 1); ctl.minDistance = d * .42; ctl.maxDistance = d * 1.3; cam.position.set(0, gk ? .55 : .4, d); ctl.target.set(0, gk ? .14 : -.2, 0); ctl.update(); };
     const resize = () => { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
     new ResizeObserver(() => { resize(); }).observe(el); resize(); front();
     const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
