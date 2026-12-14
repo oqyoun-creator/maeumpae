@@ -209,10 +209,22 @@
       if (orn === 'star') for (const [x, y] of [[110, TH - 110], [TW - 110, TH - 110]].concat(kind === 'arch' ? [] : [[110, 110], [TW - 110, 110]])) star(c, x, y, 16);
       c.textBaseline = 'alphabetic';
     }
+    // 한글 웹폰트는 글자 묶음별로 나눠 받는다. 캔버스에 쓰는 글자의 묶음을 미리 받아야 다른 글꼴로 섞여 그려지지 않는다
+    const GL = new Map(); let glT;
+    function needGlyphs(font, txt) {
+      if (!document.fonts || !txt) return;
+      const k = font.replace(/\d+px/, '40px'), prev = GL.get(k) || ''; let add = '';
+      for (const ch of String(txt)) if (ch.trim() && !prev.includes(ch) && !add.includes(ch)) add += ch;
+      if (!add) return; GL.set(k, prev + add); clearTimeout(glT); glT = setTimeout(loadGlyphs, 0);
+    }
+    function loadGlyphs() {
+      const ps = []; for (const [k, t] of GL) { try { if (!document.fonts.check(k, t)) ps.push(document.fonts.load(k, t)); } catch (e) { } }
+      if (ps.length) Promise.all(ps).then(() => repaintAll(), () => { });
+    }
     function writer(c, s) {
       // 가독성: 작은 글자는 획을 살짝 두껍게, 각인 하이라이트는 은은하게, 크리스탈은 빛나는 각인
       return (txt, y, font, x = TW / 2, al = 'center') => {
-        c.font = font; c.textAlign = al; const px = +(font.match(/(\d+)px/) || [0, 40])[1];
+        needGlyphs(font, txt); c.font = font; c.textAlign = al; const px = +(font.match(/(\d+)px/) || [0, 40])[1];
         if (s.hi) { c.fillStyle = s.hi; c.fillText(txt, x + 1.5, y + 1.5); }
         if (s.glow) { c.save(); c.shadowColor = s.glow; c.shadowBlur = px * .35; c.fillStyle = s.ink; c.fillText(txt, x, y); c.restore(); }
         c.fillStyle = s.ink; c.fillText(txt, x, y);

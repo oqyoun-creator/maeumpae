@@ -13,10 +13,10 @@
 <link rel="stylesheet" href="css/maeum.css">
 <style>
 html,body{height:100%;overflow:hidden}
-#stage{position:fixed;left:0;right:0;top:calc(max(16px,env(safe-area-inset-top)) + 146px);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 150px);background:transparent!important}
+#stage{position:fixed;left:0;right:0;top:calc(max(16px,env(safe-area-inset-top)) + 100px);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 116px);background:transparent!important}
 body{transition:background .6s}
 #stage canvas{-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 86%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 86%,transparent 100%)}
-@media(min-width:900px){#stage{top:150px;bottom:166px}}
+@media(min-width:900px){#stage{top:116px;bottom:136px}}
 .top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:max(16px,env(safe-area-inset-top)) 16px 0;pointer-events:none;z-index:2}
 .top .brand{pointer-events:auto;font-size:18px;opacity:.85}
 .top .brand.cta{gap:9px;padding:6px 14px 6px 8px;margin:-6px 0 0 -8px;border-radius:99px;background:rgba(10,14,12,.42);border:1px solid rgba(216,182,101,.32);backdrop-filter:blur(6px);opacity:1;transition:border-color .3s}
@@ -32,26 +32,28 @@ body{transition:background .6s}
 
 .cap{position:fixed;top:calc(max(16px,env(safe-area-inset-top)) + 40px);left:0;right:0;text-align:center;padding:0 16px;pointer-events:none;opacity:0;transition:opacity 1s;z-index:2}
 .cap.on{opacity:1}
-.cap h1{font-size:clamp(20px,4.6vw,30px)}
-.cap p{margin:4px 0 0;font-size:13px;color:var(--mute)}
-.cap .rpb{display:inline-block;margin-bottom:8px;padding:4px 12px;border-radius:99px;border:1px solid rgba(216,182,101,.45);background:rgba(10,14,12,.35);color:var(--gold);font-size:12px;font-weight:600}
+.cap h1{font-size:clamp(17px,4.2vw,24px)}
+.cap p{margin:2px 0 0;font-size:12px;color:var(--mute)}
+.cap p:empty{display:none}
+.cap .rpb{display:none;margin-bottom:8px;padding:4px 12px;border-radius:99px;border:1px solid rgba(216,182,101,.45);background:rgba(10,14,12,.35);color:var(--gold);font-size:12px;font-weight:600}
 .top .tr{display:flex;gap:6px;opacity:0;pointer-events:none;transition:opacity .8s}
 .top .tr.on{opacity:1;pointer-events:auto}
 .pill{min-height:34px;padding:0 12px;border-radius:99px;border:1px solid var(--line2);background:rgba(10,14,12,.42);color:var(--ink);font:500 13px "Noto Sans KR",sans-serif;backdrop-filter:blur(6px);white-space:nowrap}
-.hint{position:fixed;bottom:calc(158px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:13px;color:var(--mute);background:rgba(0,0,0,.4);padding:6px 14px;border-radius:99px;white-space:nowrap;transition:opacity .6s;pointer-events:none;opacity:0;z-index:2}
-.bar{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;width:min(420px,calc(100vw - 24px));opacity:0;pointer-events:none;transition:opacity .8s;z-index:3}
+.hint{position:fixed;bottom:calc(126px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:13px;color:var(--mute);background:rgba(0,0,0,.4);padding:6px 14px;border-radius:99px;white-space:nowrap;transition:opacity .6s;pointer-events:none;opacity:0;z-index:2}
+.bar{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;width:min(420px,calc(100vw - 24px));opacity:0;pointer-events:none;transition:opacity .8s;z-index:3}
 .bar.on{opacity:1;pointer-events:auto}
-.bar .btn{min-height:42px;padding:0 10px;font-size:14px}
-.bar .btn.main{width:100%;min-height:50px;font-size:16px}
+.bar .btn{min-height:36px;padding:0 10px;font-size:13px}
+.bar .btn.main{width:100%;min-height:48px;font-size:16px}
 .bar .r2{display:flex;gap:8px}
 .bar .r2 .btn{flex:1}
-.bar .rp{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:rgba(10,14,12,.5);backdrop-filter:blur(6px)}
+.bar .rp{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 4px;min-height:22px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .rp .av{display:flex;flex:none}
 .rp .av:empty{display:none}
-.rp .av i{display:inline-grid;place-items:center;width:30px;height:30px;margin-left:-8px;border-radius:50%;border:2px solid #17201c;background:#eadcbc;color:#1d1a14;font:700 13px/1 "Noto Sans KR",sans-serif;font-style:normal}
+.rp .av i{display:inline-grid;place-items:center;width:22px;height:22px;margin-left:-6px;border-radius:50%;border:2px solid #17201c;background:#eadcbc;color:#1d1a14;font:700 11px/1 "Noto Sans KR",sans-serif;font-style:normal}
 .rp .av i:first-child{margin-left:0}
 .rp .av i.more{background:#34413a;color:var(--ink);font-size:11px}
-.rp b{display:block;font-size:14px;font-weight:700;color:var(--ink)}
+.rp b{display:block;font-size:13px;font-weight:600;color:var(--ink)}
+.rp small:empty{display:none}
 .rp small{display:block;margin-top:1px;font-size:12px;line-height:1.4;color:var(--mute)}
 .nudge{position:fixed;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 150px);transform:translate(-50%,16px);width:min(380px,calc(100vw - 24px));background:rgba(16,20,18,.92);border:1px solid rgba(216,182,101,.35);border-radius:18px;padding:16px 16px 14px;color:var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.5);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .45s,transform .45s;z-index:5}
 .nudge.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -71,7 +73,7 @@ body{transition:background .6s}
 <div class="nudge" id="nudge" role="dialog" aria-live="polite"><button class="nx" id="nX" type="button" aria-label="닫기">×</button><b id="nT"></b><p id="nP"></p><div class="row2"><a class="btn gold" id="nGo" href="./"></a><button class="btn ghost" id="nLater" type="button">다음에</button></div></div>
 <div class="cap" id="cap"><span class="rpb" id="rpB">롤링페이퍼</span><h1 id="capT"></h1><p id="capS"></p></div>
 <div class="hint" id="hint">드래그해서 돌려보고, 두 손가락으로 확대해 보세요</div>
-<div class="bar" id="bar"><div class="rp"><span class="av" id="rpAv"></span><span><b id="rpT"></b><small id="rpS"></small></span></div><button class="btn gold main" id="bWrite" type="button">롤링페이퍼에 한마디 남기기</button><div class="r2"><button class="btn" id="bList" type="button">롤링페이퍼 보기</button><button class="btn" id="bShare" type="button">단톡방에 다시 올리기</button></div></div>
+<div class="bar" id="bar"><div class="rp"><span class="av" id="rpAv"></span><span><b id="rpT"></b><small id="rpS"></small></span></div><button class="btn gold main" id="bWrite" type="button">롤링페이퍼에 한마디 남기기</button><div class="r2"><button class="btn ghost" id="bList" type="button">롤링페이퍼 보기</button><button class="btn ghost" id="bShare" type="button">단톡방에 다시 올리기</button></div></div>
 <div class="load" id="load"><span><span class="spin"></span>&nbsp; 감사패를 준비하고 있습니다</span></div>
 
 <style>
@@ -213,8 +215,8 @@ function rp(){const L=P.messages||[],n=L.length,av=$('rpAv');
   $('rpB').textContent=n?`롤링페이퍼 ${n}장`:'롤링페이퍼';av.innerHTML='';
   L.slice(0,2).forEach(m=>{const i=document.createElement('i');i.textContent=[...String(m.sig||'').trim()][0]||'·';av.append(i);});
   if(n>2){const i=document.createElement('i');i.className='more';i.textContent='+'+(n-2);av.append(i);}
-  $('rpT').textContent=n?`${n}명이 함께 썼어요`:'상패 뒷면이 롤링페이퍼예요';
-  $('rpS').textContent=n?'상패 뒷면이 롤링페이퍼예요. 한마디 남기면 함께 새겨져요.':'첫 한마디를 남기면 뒷면에 새겨져요.';
+  $('rpT').textContent=n?`${n}명이 함께 썼어요 · 상패 뒷면에 새겨져요`:'첫 한마디를 남기면 상패 뒷면에 새겨져요';
+  $('rpS').textContent='';
 }
 async function reshare(){const n=(P.messages||[]).length,g=kt()!=='thanks';
   const t=g?`${headline()} 롤링페이퍼에 ${n?`지금 ${n}명이 한마디를 남겼어요`:'첫 한마디를 기다리고 있어요'}. 열어 보고 축하 한마디 남겨 주세요.`:`${headline()} 롤링페이퍼에 ${n?`지금 ${n}명이 한마디를 남겼어요`:'첫 한마디를 기다리고 있어요'}. 열어 보고 한마디 남겨 주세요.`;
