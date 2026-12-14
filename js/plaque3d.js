@@ -297,8 +297,10 @@
         rl.forEach((l, i) => t(l, ny + 72 + i * 58, F('r', 50)));
         top0 = ny + 72 + rl.length * 58 + (rl.length ? -4 : -40);
       } else {
-        if (C.role) t(C.role, ty + (cr ? 112 : 155), F('r', 38));
-        const ny = ty + (cr ? 188 : 235); t(C.name || '', ny, F('b', 66)); top0 = ny + (cr ? 85 : 95);
+        // 월계수 장식은 제목 아래로 길게 내려와 부제(직함) 줄을 덮으므로 부제·이름을 조금 내림
+        const lr = cr && st.design.orn === 'laurel';
+        if (C.role) t(C.role, ty + (cr ? (lr ? 130 : 112) : 155), F('r', 38));
+        const ny = ty + (cr ? (lr ? 206 : 188) : 235); t(C.name || '', ny, F('b', 66)); top0 = ny + (cr ? 85 : 95);
       }
       let fs = 46, lines; const box = Math.max(220, (cr ? 1035 : 1020) - top0);
       for (; fs >= 28; fs -= 2) { c.font = F('r', fs); lines = wrap(c, C.body, 740); if (lines.length * fs * 1.7 <= box) break; }
@@ -502,7 +504,7 @@
     let sway = true, baseY = 0, curY = 0, phase = 'idle', tr = 0, confT = -1, onRevealed = null;
     ctl.addEventListener('start', () => { sway = false; opts.onInteract && opts.onInteract(); });
     const fit = () => { const a = el.clientWidth / Math.max(1, el.clientHeight); return a < .8 ? Math.min(15, 9.8 / a * .72) : 9.6; };
-    const front = () => { const gk = st.kind === 'golf', d = fit() * (opts.zoom || 1) * (gk ? 1.22 : 1); ctl.minDistance = d * .42; ctl.maxDistance = d * 1.3; cam.position.set(0, gk ? .55 : .4, d); ctl.target.set(0, gk ? .24 : -.2, 0); ctl.update(); };
+    const front = () => { const gk = st.kind === 'golf', d = fit() * (opts.zoom || 1) * (gk ? 1.28 : 1); ctl.minDistance = d * .42; ctl.maxDistance = d * 1.3; cam.position.set(0, gk ? .55 : .4, d); ctl.target.set(0, gk ? .24 : -.2, 0); ctl.update(); };
     const resize = () => { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
     new ResizeObserver(() => { resize(); }).observe(el); resize(); front();
     const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
