@@ -190,6 +190,7 @@ body{transition:background .6s}
 <script src="js/vendor/three-maeum.min.js"></script>
 <script src="js/plaque3d.js"></script>
 <script src="js/api.js"></script>
+<script src="js/kinds.js"></script>
 <script>
 const hon=n=>{n=String(n||'').trim();return /님$/.test(n)?n:n+' 님';};
 {
@@ -205,10 +206,11 @@ const isGolf=()=>P&&P.kind==='golf';
 const GNAME={single:'싱글 기념패',holeinone:'홀인원 기념패',eagle:'이글 기념패',best:'라이프 베스트 기념패'};
 const TT=()=>((P&&P.content.title)||'').replace(/\s/g,''),FISH=/^(월척패|대물패|기록패)$/,HIKE=/^(완등패|등정패|종주패)$/;
 const FAM=/^(환갑|칠순|팔순|결혼|생신).*패$/;
-const kt=()=>isGolf()?'golf':FISH.test(TT())||HIKE.test(TT())?'rec':FAM.test(TT())?'family':/축하패$/.test(TT())?'promo':'thanks';
+// 종류 구분은 js/kinds.js 목록을 따름 (없으면 예전 규칙)
+const kt=()=>{if(isGolf())return 'golf';const K=window.MaeumKinds;if(K)return K.lookOf(TT());return FISH.test(TT())||HIKE.test(TT())?'rec':FAM.test(TT())?'family':/축하패$/.test(TT())?'promo':'thanks';};
 const recG=()=>kt()==='golf'||kt()==='rec';
 const headline=()=>{const c=P.content,t=(c.title||'감사패').replace(/\s/g,'');return isGolf()?`${c.name}의 ${GNAME[(c.golf||{}).type]||t}`:kt()==='rec'?`${c.name}의 ${t}`:`${hon(c.name)}께 드리는 ${t}`;};
-const arrive=()=>isGolf()?'잊지 못할 라운드가 새겨졌습니다':kt()==='rec'?'잊지 못할 기록이 새겨졌습니다':kt()==='promo'?'축하의 마음이 도착했습니다':kt()==='family'?'사랑의 마음이 도착했습니다':'감사의 마음이 도착했습니다';
+const arrive=()=>isGolf()?'잊지 못할 라운드가 새겨졌습니다':kt()==='rec'?'잊지 못할 기록이 새겨졌습니다':kt()==='promo'?'축하의 마음이 도착했습니다':kt()==='family'?'사랑의 마음이 도착했습니다':kt()==='leave'?'그동안의 마음이 도착했습니다':'감사의 마음이 도착했습니다';
 const caps=()=>{const c=P.content;$('capT').textContent=headline();$('capS').textContent=c.from?`${c.from} 드림`:'';};
 
 function rp(){const L=P.messages||[],n=L.length,av=$('rpAv');

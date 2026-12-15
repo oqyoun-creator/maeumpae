@@ -44,7 +44,7 @@ header nav{display:flex;gap:8px}
     <h1>실물보다 오래 남는<br><em>3D 감사패</em></h1>
     <p>이름과 고마운 마음만 적으세요. 문구와 디자인은 AI가 다듬고, 함께한 사람들의 한마디는 상패 뒷면에 새겨 링크 하나로 전합니다.</p>
     <form class="quick" id="quick" autocomplete="off"><label class="sr" for="qName">받는 분 이름</label><input id="qName" maxlength="30" placeholder="받는 분 이름 · 예: 김영수 팀장님" enterkeyhint="go"><button class="btn gold" type="submit">만들기</button></form>
-    <div><a class="more" href="#how">어떻게 전해지나요</a><span class="more" style="margin:0 10px">·</span><a class="more" href="#golf" id="goGolf">골프 싱글패·홀인원패 만들기</a></div>
+    <div><a class="more" href="#how">어떻게 전해지나요</a><span class="more" style="margin:0 10px">·</span><span class="more" style="margin:0 6px 0 0">바로 만들기</span><a class="more" href="#leave" data-go="leave">퇴임패</a><span class="more" style="margin:0 6px">·</span><a class="more" href="#promo" data-go="promo">승진 축하패</a><span class="more" style="margin:0 6px">·</span><a class="more" href="#golf" data-go="golf">골프 싱글패</a></div>
     <div class="note">만드는 데 3분 · 받는 분은 앱 설치 없이 카톡 링크로 바로 열어요</div>
   </div>
   <div id="heroStage"><span class="tag">손가락으로 돌려보세요</span></div>
@@ -79,6 +79,13 @@ details.fine{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
 details.fine summary{cursor:pointer;font-size:14px;font-weight:500;color:#4a4436;min-height:36px;display:flex;align-items:center}
 .nav{display:flex;gap:10px;margin-top:28px}
 .kinds .chip{min-height:44px;padding:0 18px;font-weight:500}
+.grps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.grp{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:58px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--dk);text-align:left;font:inherit;cursor:pointer}
+.grp b{font-size:15px;font-weight:700}
+.grp small{font-size:12px;color:#7d7564;line-height:1.35}
+.grp[aria-pressed=true]{border:2px solid var(--gold2);background:#fff8e6;padding:9px 13px}
+.grp:last-child:nth-child(odd){grid-column:1/-1}
+.make:not(.hob) .hob-only{display:none}
 .make:not(.golf) .golf-only,.make.golf .plaque-only{display:none}
 .make:not(.sub) .sub-only,.make:not(.rec) .rec-only,.make.rec .plaque-only,.make.nocc .occ-field,.make:not(.alt) .alt-only{display:none}
 .g-hole{display:none}.make.hole .g-hole{display:block}.make.hole .g-score{display:none}
@@ -96,7 +103,8 @@ details.fine summary{cursor:pointer;font-size:14px;font-weight:500;color:#4a4436
     <div class="prog" id="prog"><i class="on"></i><i></i><i></i><i></i></div>
 
     <div class="step" data-s="1">
-      <div class="chips kinds" id="kinds"><button type="button" class="chip" data-kind="plaque">감사패</button><button type="button" class="chip" data-kind="promo">승진·취임 축하패</button><button type="button" class="chip" data-kind="golf">골프패</button><button type="button" class="chip" data-kind="hike">등산 완등패</button><button type="button" class="chip" data-kind="fish">낚시 기록패</button><button type="button" class="chip" data-kind="family">부모님·가족 기념패</button></div>
+      <span class="lbl">어떤 자리에 드리나요</span><div class="grps" id="grps"></div>
+      <div class="field hob-only"><span class="lbl" id="hobL">어떤 종류인가요</span><div class="chips kinds" id="kinds"></div></div>
       <h2 id="h1t" style="margin-top:16px">누구에게 드리나요</h2><p class="sub" id="h1s">받는 분의 이름과 상황을 알려 주세요.</p>
       <div class="field sub-only"><span class="lbl" id="sTypeL">어떤 일인가요</span><div class="chips" id="sType"></div><div class="hint" id="sTypeD"></div></div>
       <div class="field alt-only"><span class="lbl">새길 제목</span><div class="chips" id="tAlt"></div><div class="hint" id="tAltD"></div></div>
@@ -211,6 +219,7 @@ footer{padding:28px max(5vw,18px) calc(28px + env(safe-area-inset-bottom));color
 <script src="js/vendor/three-maeum.min.js"></script>
 <script src="js/plaque3d.js"></script>
 <script src="js/api.js"></script>
+<script src="js/kinds.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id),M=window.Maeum;
@@ -227,14 +236,9 @@ const FINE={body:[['walnut','호두나무'],['maple','메이플'],['black','피�
  font:[['myeongjo','명조'],['gothic','고딕'],['hand','손글씨']],orn:[['classic','클래식'],['laurel','월계수'],['star','별'],['golf','골프'],['none','없음']],
  shape:[['rect','사각'],['arch','아치'],['shield','방패']],bg:[['forest','숲빛'],['night','밤'],['wine','와인'],['dawn','새벽'],['green','그린']]};
 const FL={body:'재질',plate:'명판',font:'글꼴',orn:'장식',shape:'모양',bg:'배경'};
-const CH={relation:['직장 동료','상사','후배·팀원','친구','가족','스승','모임'],occasion:['퇴직·퇴임','이임·전보','근속','한 해 수고','생일·기념일','감사 인사'],tone:[['formal','격식 있게'],['warm','따뜻하게'],['fun','유쾌하게'],['short','짧고 굵게']]};
+const CH={relation:['직장 동료','상사','후배·팀원','친구','가족','스승','모임'],occasion:['한 해 수고','프로젝트 마무리','모임 총무·봉사','도움 감사','근속'],tone:[['formal','격식 있게'],['warm','따뜻하게'],['fun','유쾌하게'],['short','짧고 굵게']]};
 let D=M.store.draft()||{};
-const SUBS={
- plaque:{types:[['thanks','감사','감 사 패','받은 도움에 고마움을 전할 때'],['merit','공로','공 로 패','쌓아 온 공적을 기릴 때'],['retire','퇴임·정년','퇴 임 패','정년·명예퇴임',[['퇴 임 패','가장 흔히 쓰는 이름'],['공 로 패','오랜 공적을 함께 기릴 때'],['송 공 패','학교·교육기관 퇴임']]],['service','재직 기념','재 직 기 념 패','함께 일한 기간']],tl:'어떤 패인가요',h1:'누구에게 드리나요',h1s:'받는 분의 이름과 상황을 알려 주세요.',nameL:'받는 분 이름 · 호칭',nameP:'예: 김영수 팀장님',roleL:'직함·소속 (선택)',roleP:'예: 마케팅본부 팀장',ptsL:'고마웠던 일·기억나는 순간',ptsP:'예: 15년 근속, 신규 사업 출범을 이끔, 힘들 때 먼저 밥 사주던 분',ph:'고마웠던 일을 적고 AI로 문구 쓰기를 누르면 이곳에 본문이 새겨집니다.'},
- promo:{types:[['promo','승진','승 진 축 하 패','한 단계 올라선 자리'],['move','영전','영 전 축 하 패','더 좋은 자리로 옮길 때'],['inaug','취임','취 임 축 하 패','새로 맡은 자리']],tl:'어떤 축하인가요',h1:'누구를 축하하나요',h1s:'축하받는 분의 이름과 새 자리를 알려 주세요.',nameL:'받는 분 이름 · 호칭',nameP:'예: 김영수 상무님',roleL:'새 직함·소속 (선택)',roleP:'예: 마케팅본부 상무',ptsL:'축하하고 싶은 일·기억나는 순간',ptsP:'예: 입사 동기 중 첫 임원, 어려운 프로젝트를 끝까지 이끔',ph:'축하하고 싶은 일을 적고 AI로 문구 쓰기를 누르면 이곳에 축하 문구가 새겨집니다.'},
- fish:{types:[['wol','월척','월 척 패','붕어 30.3cm 이상'],['big','대물','대 물 패','큰 고기를 낚은 날'],['best','기록 경신','기 록 패','나의 최고 기록']],tl:'어떤 기록인가요',h1:'누구의 기록인가요',h1s:'주인공과 낚은 고기의 기록을 알려 주세요. 앞면에 크게 새겨져요.',nameL:'주인공 이름',nameP:'예: 박영철 회장님',a:['어종·크기','예: 붕어 42cm'],b:['장소 (선택)','예: 충주호'],ptsL:'그날의 장면·함께한 사람',ptsP:'예: 새벽 4시 입질, 30분 씨름 끝에 뜰채로 건짐',rel:'낚시 동반자',ph:'기록을 적고 AI로 문구 쓰기를 누르면 축하 문구가 새겨집니다.'},
- hike:{types:[['done','완등','완 등 패','목표한 산을 모두 오름'],['peak','정상 등정','등 정 패','한 봉우리 정상에 섬'],['trail','종주','종 주 패','능선·코스를 끝까지 걸음']],tl:'어떤 기록인가요',h1:'누구의 기록인가요',h1s:'주인공과 산행 기록을 알려 주세요. 앞면에 크게 새겨져요.',nameL:'주인공 이름',nameP:'예: 최민호 대장님',a:['산·기록','예: 100대 명산 완등'],b:['마지막 산·코스 (선택)','예: 한라산 백록담'],ptsL:'그날의 장면·함께한 사람',ptsP:'예: 3년 동안 매달 한 번, 마지막은 눈 덮인 백록담',rel:'산행 동반자',ph:'기록을 적고 AI로 문구 쓰기를 누르면 축하 문구가 새겨집니다.'},
- family:{types:[['age','환갑·칠순·팔순','환 갑 기 념 패','뜻깊은 생신 잔치',[['환 갑 기 념 패','만 60세'],['칠 순 기 념 패','70세'],['팔 순 기 념 패','80세']]],['wed','결혼기념일','결 혼 기 념 패','함께한 세월을 기념'],['bday','생신','생 신 축 하 패','해마다 돌아오는 생신']],tl:'어떤 날인가요',h1:'누구에게 드리나요',h1s:'부모님이나 가족의 이름과 날을 알려 주세요.',nameL:'받는 분 이름 · 호칭',nameP:'예: 이순자 여사님',roleL:'관계·한 줄 (선택)',roleP:'예: 사랑하는 어머니',ptsL:'전하고 싶은 마음·기억나는 순간',ptsP:'예: 평생 자식 뒷바라지, 늘 웃으며 맞아 주시던 모습',ph:'전하고 싶은 마음을 적고 AI로 문구 쓰기를 누르면 이곳에 본문이 새겨집니다.'}};
+const MK=window.MaeumKinds,SUBS=MK.subs;
 const PRESETS_P=[
  {n:'네이비 아너',d:{body:'navy',plate:'gold',font:'myeongjo',orn:'laurel',shape:'shield',bg:'night'},sw:'#14213f',pl:'linear-gradient(135deg,#f1d98f,#b88d3a)'},
  {n:'블랙 에디션',d:{body:'black',plate:'blackgold',font:'myeongjo',orn:'laurel',shape:'shield',bg:'night'},sw:'#0d0d0f',pl:'linear-gradient(135deg,#222,#0a0a0a)'},
@@ -254,6 +258,9 @@ const PRESETS_H=[
  {n:'블랙 서밋',d:{body:'black',plate:'blackgold',font:'gothic',orn:'laurel',shape:'shield',bg:'night'},sw:'#0d0d0f',pl:'linear-gradient(135deg,#222,#0a0a0a)'},
  {n:'메이플 트레일',d:{body:'maple',plate:'silver',font:'gothic',orn:'classic',shape:'rect',bg:'forest'},sw:'#c9a477',pl:'linear-gradient(135deg,#f4f5f7,#a9aeb6)'},
  {n:'크리스탈 설산',d:{body:'crystal',plate:'etch',font:'myeongjo',orn:'none',shape:'arch',bg:'night'},sw:'linear-gradient(135deg,#e8f3f8,#9fc3d3)',pl:'rgba(255,255,255,.5)'}];
+const PRESETS_L=[PRESETS[3],PRESETS[0],PRESETS[2],PRESETS[4],PRESETS[1],PRESETS[5]];
+const PRESETS_FAM=[PRESETS[5],PRESETS[3],PRESETS[0],PRESETS[2],PRESETS[4],PRESETS[1]];
+const grpOf=k=>MK.groupOf(k).id;
 const GTITLE={single:'싱 글 패',holeinone:'홀 인 원',eagle:'이 글 패',best:'베 스 트 패'};
 const PRESETS_G=[
  {n:'그린 클래식',d:{body:'walnut',plate:'gold',font:'myeongjo',orn:'golf',shape:'rect',bg:'green'},sw:'#5a3520',pl:'linear-gradient(135deg,#f1d98f,#b88d3a)'},
@@ -264,24 +271,27 @@ const PRESETS_G=[
  {n:'네이비 클럽',d:{body:'navy',plate:'silver',font:'gothic',orn:'golf',shape:'shield',bg:'night'},sw:'#14213f',pl:'linear-gradient(135deg,#f4f5f7,#a9aeb6)'}];
 D={kind:'plaque',golf:{type:'single',club:'',course:'',score:'',hole:'',dist:'',iron:'',mates:'',card:[]},name:'',role:'',relation:'',occasion:'',points:'',tone:'warm',title:'감 사 패',body:'',from:'',date:M.today(),design:PRESETS[0].d,...D};
 D.golf={type:'single',card:[],...(D.golf||{})};
-D.sub={plaque:'thanks',promo:'promo',fish:'wol',hike:'done',family:'age',...(D.sub||{})};D.alt={...(D.alt||{})};D.rec={fish:{a:'',b:''},hike:{a:'',b:''},...(D.rec||{})};
+D.sub={plaque:'thanks',leave:'retire',promo:'promo',fish:'wol',hike:'done',family:'age',...(D.sub||{})};
+if(D.kind==='plaque'&&/^(retire|service)$/.test(D.sub.plaque)){D.kind='leave';D.sub.leave=D.sub.plaque;D.sub.plaque='thanks';}D.alt={...(D.alt||{})};D.rec={fish:{a:'',b:''},hike:{a:'',b:''},...(D.rec||{})};
 const persist=()=>M.store.setDraft(D);
 const golf=()=>D.kind==='golf';
-const SB_=()=>SUBS[D.kind]||null;const recK=()=>D.kind==='fish'||D.kind==='hike';
+const SB_=()=>SUBS[D.kind]||null;const recK=()=>!!(SB_()&&SB_().a);const look=()=>SB_()?SB_().look:'thanks';
 const sk=()=>golf()?'golf':'plaque';
 const subT=()=>{const S=SB_();if(!S)return null;return S.types.find(t=>t[0]===D.sub[D.kind])||S.types[0];};
 const altOf=T=>T&&T[4]?(T[4].find(a=>a[0]===D.alt[T[0]])||T[4][0]):null;
 const defTitle=()=>{if(golf())return GTITLE[D.golf.type];if(!SB_())return '감 사 패';const T=subT(),A=altOf(T);return A?A[0]:T[2];};
-const ALLT=()=>['감 사 패','송 공 패',...Object.values(GTITLE),...Object.values(SUBS).flatMap(S=>S.types.flatMap(t=>[t[2],...(t[4]||[]).map(a=>a[0])]))];
+const ALLT=()=>['감 사 패','송 공 패','퇴 임 패','공 로 패',...Object.values(GTITLE),...Object.values(SUBS).flatMap(S=>S.types.flatMap(t=>[t[2],...(t[4]||[]).map(a=>a[0])]))];
 const recLine=()=>recK()?[D.rec[D.kind].a,D.rec[D.kind].b].map(v=>(v||'').trim()).filter(Boolean).join(' · '):'';
 const content=()=>{const S=SB_();const c={title:D.title||defTitle(),role:golf()?'':recK()?recLine():D.role,name:D.name||(golf()||recK()?'주인공 이름':'받는 분 성함'),body:D.body||(golf()?'기록을 적고 AI로 문구 쓰기를 누르면 축하 문구가 새겨집니다.':S?S.ph:'고마웠던 일을 적고 AI로 문구 쓰기를 누르면 이곳에 본문이 새겨집니다.'),date:D.date,from:D.from||'드리는 이'};if(golf())c.golf={...D.golf,card:(D.golf.card||[]).map(v=>v===''||v==null?null:+v)};return c;};
-const presets=()=>golf()?PRESETS_G:D.kind==='family'?PRESETS:D.kind==='promo'?PRESETS_P:D.kind==='fish'?PRESETS_F:D.kind==='hike'?PRESETS_H:PRESETS;
+const PSETS={plaque:PRESETS,leave:PRESETS_L,promo:PRESETS_P,golf:PRESETS_G,hike:PRESETS_H,fish:PRESETS_F,family:PRESETS_FAM};
+const presets=()=>PSETS[D.kind]||PRESETS;
 
 // hero sample
 const hero=Plaque3D.create($('heroStage'),{zoom:1.02});
 // 고른 분류의 샘플이 돌아가게 (하위 종류를 고르면 제목도 따라 바뀜)
 const HERO={
  plaque:{c:{role:'마케팅본부 팀장',name:'김영수 팀장님',body:'15년 동안 한결같은 열정으로 팀을 이끌어 주셨습니다. 함께한 시간에 깊이 감사드리며 새로운 출발을 진심으로 응원합니다.',from:'마케팅본부 임직원 일동'},d:()=>PRESETS[0].d,m:[['박지현','팀장님 덕분에 많이 배웠습니다!'],['이준호','함께한 프로젝트들, 오래 기억할게요.'],['최수아','새 출발을 응원합니다.']]},
+ leave:{c:{role:'마케팅본부 팀장',name:'김영수 팀장님',body:'32년 동안 한결같은 걸음으로 회사의 오늘을 일궈 주셨습니다. 함께한 모든 날에 깊이 감사드리며 새로운 길을 진심으로 응원합니다.',from:'마케팅본부 임직원 일동'},d:()=>PRESETS_L[0].d,m:[['박지현','팀장님 덕분에 많이 배웠습니다!'],['이준호','늘 건강하시고 자주 뵈어요.'],['최수아','새 출발을 응원합니다.']]},
  promo:{c:{role:'마케팅본부 상무',name:'김영수 상무님',body:'입사 동기 중 가장 먼저 임원의 자리에 오르신 것을 진심으로 축하드립니다. 늘 앞에서 길을 열어 주신 그 걸음을 계속 응원하겠습니다.',from:'마케팅본부 임직원 일동'},d:()=>PRESETS_P[0].d,m:[['박지현','상무님, 진심으로 축하드립니다!'],['이준호','늘 배우는 마음으로 따르겠습니다.'],['최수아','새 자리에서도 응원합니다.']]},
  golf:{c:{name:'이정훈 회장님',body:'흔들림 없는 스윙으로 마침내 싱글의 꿈을 이루셨습니다. 그날의 푸른 잔디와 함성을 오래 기억하겠습니다.',from:'목요 라운딩 일동',golf:{type:'single',club:'레이크사이드CC',course:'서코스',score:'78',mates:'박민수 · 이준호'}},d:()=>PRESETS_G[0].d,m:[['박민수','78타, 제 눈으로 봤습니다!'],['이준호','다음 라운드도 기대할게요.'],['최수아','회장님 축하드려요!']]},
  hike:{c:{role:'100대 명산 완등 · 한라산 백록담',name:'최민호 대장님',body:'3년 동안 매달 한 번, 마침내 100번째 정상에 서셨습니다. 함께 걸은 모든 길에 감사하며 이 기록을 오래 기억하겠습니다.',from:'토요 산악회 일동'},d:()=>PRESETS_H[0].d,m:[['정은지','대장님 덕분에 끝까지 올랐어요!'],['한도윤','다음 산도 함께 가요.'],['오세린','완등 축하드립니다.']]},
@@ -299,34 +309,40 @@ let back=false;$('mkFlip').onclick=()=>{back=!back;mk.flip(back);$('mkFlip').tex
 
 // fields
 const bind=(id,k)=>{const e=$(id);e.value=D[k]||'';e.addEventListener('input',()=>{D[k]=e.value;mk.setContent(content());persist();});};
+$('iTitle').addEventListener('input',()=>{$('bCreate').textContent=`${(D.title||defTitle()).replace(/\s/g,'')} 완성하기`;});
 bind('iName','name');bind('iRole','role');bind('iPoints','points');bind('iTitle','title');bind('iBody','body');bind('iFrom','from');bind('iDate','date');
 for(const box of document.querySelectorAll('.chips[data-k]')){const k=box.dataset.k;
   box.innerHTML=CH[k].map(v=>{const [val,lab]=Array.isArray(v)?v:[v,v];return `<button type="button" class="chip" data-v="${val}" aria-pressed="${D[k]===val}">${lab}</button>`;}).join('');
-  box.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;D[k]=D[k]===b.dataset.v&&k!=='tone'?'':b.dataset.v;for(const x of box.children)x.setAttribute('aria-pressed',x.dataset.v===D[k]);persist();});}
+  box.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(k==='tone')D.toneSet=true;D[k]=D[k]===b.dataset.v&&k!=='tone'?'':b.dataset.v;for(const x of box.children)x.setAttribute('aria-pressed',x.dataset.v===D[k]);persist();});}
 
 // kind & golf fields
 const makeEl=document.getElementById('make');
 function applyKind(){const S=SB_();makeEl.classList.toggle('golf',golf());makeEl.classList.toggle('hole',golf()&&/holeinone|eagle/.test(D.golf.type));
-  makeEl.classList.toggle('sub',!!S);makeEl.classList.toggle('nocc',!!S&&D.kind!=='plaque');makeEl.classList.toggle('rec',recK());
+  makeEl.classList.toggle('sub',!!S);makeEl.classList.toggle('nocc',!!S&&look()!=='thanks');makeEl.classList.toggle('rec',recK());
   const TS=S&&subT(),AL=altOf(TS);makeEl.classList.toggle('alt',!!AL);
   if(S){$('sTypeL').textContent=S.tl;$('sType').innerHTML=S.types.map(t=>`<button type="button" class="chip" data-v="${t[0]}" aria-pressed="${t[0]===TS[0]}">${t[1]}</button>`).join('');$('sTypeD').textContent=TS[3]?`${TS[1]}: ${TS[3]}`:'';}
   if(AL){$('tAlt').innerHTML=TS[4].map(a=>`<button type="button" class="chip" data-v="${a[0]}" aria-pressed="${a[0]===AL[0]}">${a[0].replace(/\s/g,'')}</button>`).join('');$('tAltD').textContent=AL[1];}
   if(recK()){$('lRA').textContent=S.a[0];$('rA').placeholder=S.a[1];$('lRB').textContent=S.b[0];$('rB').placeholder=S.b[1];$('rA').value=D.rec[D.kind].a||'';$('rB').value=D.rec[D.kind].b||'';}
   $('lRole').textContent=S&&S.roleL||'직함·소속 (선택)';$('iRole').placeholder=S&&S.roleP||'예: 마케팅본부 팀장';
   $('lPts').textContent=S?S.ptsL:golf()?'그날의 장면·기억나는 순간':'고마웠던 일·기억나는 순간';$('iPoints').placeholder=S?S.ptsP:'예: 15년 근속, 신규 사업 출범을 이끔, 힘들 때 먼저 밥 사주던 분';
-  for(const b of $('kinds').children)b.setAttribute('aria-pressed',b.dataset.kind===D.kind);
+  const G=grpOf(D.kind);
+  $('grps').innerHTML=MK.groups.map(g=>`<button type="button" class="grp" data-g="${g.id}" aria-pressed="${g.id===G}"><b>${g.name}</b><small>${g.line}</small></button>`).join('');
+  {const GG=MK.groupOf(D.kind),many=GG.kinds.length>1;makeEl.classList.toggle('hob',many);$('hobL').textContent=GG.pickL||'어떤 종류인가요';$('kinds').innerHTML=many?GG.kinds.map(k=>`<button type="button" class="chip" data-kind="${k[0]}" aria-pressed="${k[0]===D.kind}">${k[1]}</button>`).join(''):'';}
+  $('bCreate').textContent=`${(D.title||defTitle()).replace(/\s/g,'')} 완성하기`;
   for(const b of $('gType').children)b.setAttribute('aria-pressed',b.dataset.v===D.golf.type);
   $('h1t').textContent=S?S.h1:golf()?'누구의 기록인가요':'누구에게 드리나요';$('h1s').textContent=S?S.h1s:golf()?'주인공과 기록을 알려 주세요. 앞면에 크게 새겨져요.':'받는 분의 이름과 상황을 알려 주세요.';
   $('lName').textContent=S?S.nameL:golf()?'주인공 이름':'받는 분 이름 · 호칭';$('iName').placeholder=S?S.nameP:golf()?'예: 이정훈 회장님':'예: 김영수 팀장님';
   renderPresets();heroFor();}
-function setKind(k){if(D.kind===k)return;const oldT=D.title;D.kind=k;
+function setKind(k){if(D.kind===k)return;const oldT=D.title,wasDef=JSON.stringify(D.design)===JSON.stringify(presets()[0].d);D.kind=k;if(!D.toneSet){D.tone=MK.groupOf(k).tone||'warm';for(const x of document.querySelectorAll('.chips[data-k=tone] .chip'))x.setAttribute('aria-pressed',x.dataset.v===D.tone);}
   if(!oldT||ALLT().includes(oldT))D.title=defTitle();
-  if(!presets().some(p=>JSON.stringify(p.d)===JSON.stringify(D.design)))D.design=presets()[0].d;
+  if(wasDef||!presets().some(p=>JSON.stringify(p.d)===JSON.stringify(D.design)))D.design=presets()[0].d;
   $('iTitle').value=D.title;applyKind();renderFine();mk.set({kind:sk(),content:content(),design:D.design});persist();}
 $('tAlt').addEventListener('click',e=>{const b=e.target.closest('[data-v]'),T=SB_()&&subT();if(!b||!T||!T[4])return;const was=defTitle();D.alt[T[0]]=b.dataset.v;if(!D.title||D.title===was){D.title=defTitle();$('iTitle').value=D.title;}applyKind();mk.setContent(content());persist();});
 $('sType').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||!SB_())return;const was=defTitle();D.sub[D.kind]=b.dataset.v;if(!D.title||D.title===was){D.title=defTitle();$('iTitle').value=D.title;}applyKind();mk.setContent(content());persist();});
 for(const [id,k] of [['rA','a'],['rB','b']])$(id).addEventListener('input',()=>{if(!recK())return;D.rec[D.kind][k]=$(id).value;mk.setContent(content());persist();});
-$('kinds').addEventListener('click',e=>{const b=e.target.closest('[data-kind]');if(b)setKind(b.dataset.kind);});
+D.last=D.last||{};
+$('kinds').addEventListener('click',e=>{const b=e.target.closest('[data-kind]');if(b){D.last[grpOf(b.dataset.kind)]=b.dataset.kind;setKind(b.dataset.kind);}});
+$('grps').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=MK.groups.find(x=>x.id===b.dataset.g);if(!g||grpOf(D.kind)===g.id)return;const k=D.last[g.id];setKind(g.kinds.some(x=>x[0]===k)?k:g.kinds[0][0]);});
 $('gType').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const was=GTITLE[D.golf.type];D.golf.type=b.dataset.v;if(!D.title||D.title===was){D.title=GTITLE[D.golf.type];$('iTitle').value=D.title;}applyKind();mk.setContent(content());persist();});
 for(const [id,k] of [['gClub','club'],['gCourse','course'],['gScore','score'],['gHole','hole'],['gDist','dist'],['gIron','iron'],['gMates','mates']]){const e=$(id);e.value=D.golf[k]||'';e.addEventListener('input',()=>{D.golf[k]=e.value;mk.setContent(content());persist();});}
 {const box=$('card18');let h='';for(let i=0;i<18;i++)h+=`<div><label for="c${i}">${i+1}</label><input id="c${i}" inputmode="numeric" maxlength="2" value="${D.golf.card&&D.golf.card[i]!=null?D.golf.card[i]:''}"></div>`;box.innerHTML=h+'<div class="tot" id="cTot"></div>';
@@ -358,8 +374,8 @@ $('bWrite').onclick=async()=>{
   if(!D.name.trim()){s.textContent='1단계에서 받는 분 이름을 먼저 적어 주세요.';s.classList.add('err');return;}
   b.disabled=true;b.innerHTML='<span class="spin"></span> 문구를 쓰는 중';s.textContent='';
   const G=D.golf,gOcc=golf()?({single:`골프 싱글 달성 기념 (${G.score||''}타)`,holeinone:`홀인원 기념 (${G.hole||''}번 홀${G.dist?' '+G.dist:''}${G.iron?' '+G.iron:''})`,eagle:`이글 기념 (${G.hole||''}번 홀)`,best:`골프 라이프 베스트 기념 (${G.score||''}타)`}[G.type]+(G.club?` · ${G.club}`:''))+(G.mates?` · 동반자 ${G.mates}`:''):'';
-  const S=SB_(),T=subT(),sOcc=!S?'':D.kind==='plaque'?[defTitle().replace(/\s/g,''),D.occasion].filter(Boolean).join(' · '):D.kind==='family'?`${defTitle().replace(/\s/g,'')} (${T[1]}) — 가족이 부모님·가족에게 드리는 축하와 감사의 문체로`:recK()?`${T[1]} 기념 (${recLine()}) — 축하 기념패 문체로`:`${T[1]} 축하 (새 자리: ${D.role||'-'}) — 감사가 아니라 축하하는 문체로`;
-  try{const r=await M.ai({mode:'write',name:D.name,role:golf()||recK()?'':D.role,relation:golf()?'골프 동반자':recK()?S.rel:D.kind==='family'?(D.relation||'가족'):D.relation,occasion:golf()?gOcc:S?sOcc:D.occasion,points:D.points,tone:D.tone,from:D.from});
+  const S=SB_(),T=subT(),sOcc=!S?'':look()==='leave'?`${defTitle().replace(/\s/g,'')} (${T[3]}) — 떠나는 분께 그동안의 감사와 앞날의 응원을 전하는 문체로`:look()==='thanks'?[defTitle().replace(/\s/g,''),D.occasion].filter(Boolean).join(' · '):look()==='family'?`${defTitle().replace(/\s/g,'')} (${T[1]}) — 가족이 부모님·가족에게 드리는 축하와 감사의 문체로`:recK()?`${T[1]} 기념 (${recLine()}) — 축하 기념패 문체로`:`${T[1]} 축하 (새 자리: ${D.role||'-'}) — 감사가 아니라 축하하는 문체로`;
+  try{const r=await M.ai({mode:'write',name:D.name,role:golf()||recK()?'':D.role,relation:golf()?'골프 동반자':recK()?S.rel:look()==='family'?(D.relation||'가족'):D.relation,occasion:golf()?gOcc:S?sOcc:D.occasion,points:D.points,tone:D.tone,from:D.from});
     $('opts').innerHTML='';(r.options||[]).forEach((t,i)=>{const o=document.createElement('button');o.type='button';o.className='opt';o.textContent=t;o.setAttribute('aria-pressed',i===0);o.onclick=()=>{for(const x of $('opts').children)x.setAttribute('aria-pressed',x===o);D.body=t;$('iBody').value=t;mk.setContent(content());persist();};$('opts').append(o);});
     if(r.options&&r.options[0]){D.body=r.options[0];$('iBody').value=D.body;}
     
@@ -396,7 +412,7 @@ let REF=null;
 try{const q=new URLSearchParams(location.search),ref=(q.get('ref')||'').toLowerCase();
   if(/^[a-z0-9]{8}$/.test(ref)){REF={ref,src:(q.get('src')||'').slice(0,16)};sessionStorage.setItem('maeum.ref',JSON.stringify(REF));history.replaceState(null,'',location.pathname+location.hash);}
   else REF=JSON.parse(sessionStorage.getItem('maeum.ref')||'null');}catch(e){}
-if(REF&&location.hash!=='#golf'){$('refNote').hidden=false;}
+if(REF&&!/^#(golf|leave|promo)$/.test(location.hash)){$('refNote').hidden=false;}
 
 // create
 $('bCreate').onclick=async()=>{
@@ -411,12 +427,13 @@ $('bCreate').onclick=async()=>{
     M.store.addMine({id:r.id,admin:r.admin,write:r.write,name:c.name,at:Date.now()});
     M.store.setDraft(null);
     location.href=`p.html?id=${r.id}&a=${encodeURIComponent(r.admin)}&new=1`;
-  }catch(e){s.textContent='감사패를 만들지 못했어요. 네트워크를 확인하고 다시 눌러 주세요.';b.disabled=false;b.textContent='감사패 완성하기';}
+  }catch(e){s.textContent='감사패를 만들지 못했어요. 네트워크를 확인하고 다시 눌러 주세요.';b.disabled=false;b.textContent=`${(D.title||defTitle()).replace(/\s/g,'')} 완성하기`;}
 };
 
 // golf entry
-function startGolf(e){if(e)e.preventDefault();setKind('golf');go(1);setTimeout(()=>$('iName').focus({preventScroll:true}),450);}
-$('goGolf').addEventListener('click',startGolf);if(location.hash==='#golf')setTimeout(startGolf,300);
+function startKind(k,e){if(e)e.preventDefault();if(k==='golf'){D.last.hobby='golf';D.golf.type='single';}setKind(k);if(k==='golf'){const was=D.title;if(!was||ALLT().includes(was)){D.title=GTITLE.single;$('iTitle').value=D.title;}}applyKind();mk.setContent(content());persist();go(1);setTimeout(()=>$('iName').focus({preventScroll:true}),450);}
+for(const a of document.querySelectorAll('[data-go]'))a.addEventListener('click',e=>startKind(a.dataset.go,e));
+{const h=location.hash.slice(1);if(/^(golf|leave|promo)$/.test(h))setTimeout(()=>startKind(h),300);}
 // quick start from hero
 $('qName').value=D.name||'';
 $('quick').addEventListener('submit',e=>{e.preventDefault();const v=$('qName').value.trim();
