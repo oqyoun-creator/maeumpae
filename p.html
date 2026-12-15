@@ -150,6 +150,7 @@ body{transition:background .6s}
   <h2>롤링페이퍼</h2><p class="sub" id="lSub"></p>
   <ul class="list" id="lList"></ul>
   <p class="sub" style="margin-top:18px">이 감사패는 지금 받은 링크로 언제든 다시 열어 볼 수 있어요.</p>
+  <button class="physlink" id="bPhysV" type="button" hidden>이 패를 실물 상패로 간직하기 ›</button>
 </aside>
 
 <aside class="sheet" id="sAdmin" aria-label="감사패 관리">
@@ -161,6 +162,7 @@ body{transition:background .6s}
     <div class="stats"><div><b id="stM">0</b><span>모인 한마디</span></div><div><b id="stV">0</b><span>열어 본 횟수</span></div></div>
     <div class="link"><h3>감사패 링크 — 이거 하나면 돼요</h3><p>받는 분과 함께할 사람 모두에게 같은 링크를 보내세요. 누구나 열어 보고 롤링페이퍼에 언제든 한마디를 남길 수 있어요.</p><code id="lkV"></code><div class="row"><button class="btn light sm" data-copy="lkV" type="button">복사</button><button class="btn dark sm" id="shV" type="button">카톡으로 보내기</button></div><button class="btn light sm" id="preview" type="button" style="width:100%;margin-top:8px">받는 분 화면 미리보기</button></div>
     <div class="link warn"><h3>관리 링크 보관</h3><p>수정·삭제는 이 링크로만 할 수 있어요. 나에게 카톡으로 보내 두세요.</p><code id="lkA"></code><div class="row"><button class="btn light sm" data-copy="lkA" type="button">복사</button></div></div>
+    <div class="link phys"><h3>실물 상패로도 드리기 <small class="soon">준비 중</small></h3><p>지금 만든 디자인 그대로 실물 상패로 만들어 보내 드리는 걸 준비하고 있어요. 뒷면 QR로 이 패와 한마디를 계속 볼 수 있어요.</p><div class="row"><button class="btn light sm" id="bPhysA" type="button">관심 있어요 · 5만 9천 원부터</button></div></div>
   </div>
   <div class="panel" data-p="edit" hidden>
     <div class="field"><label for="eName">받는 분</label><input class="in" id="eName" maxlength="30"></div>
@@ -175,6 +177,29 @@ body{transition:background .6s}
     <div class="row"><button class="btn gold" id="eSave" type="button">저장하기</button></div>
   </div>
   <div class="panel" data-p="msgs" hidden><ul class="list" id="aList"></ul></div>
+</aside>
+
+<style>
+.link.phys{background:#fbf6ea;border-color:#e3d3a8}
+.link h3 .soon{font:500 12px "Noto Sans KR",sans-serif;color:#8a6a1d;background:#f3e4b8;border-radius:99px;padding:2px 8px}
+.physlink{display:block;margin:10px 0 0;padding:0;min-height:36px;border:0;background:none;color:#6c6555;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.physlink[hidden],#sPhys [hidden]{display:none}
+#sPhys .field{margin-top:16px}
+#sPhys .lbl{display:block;font-size:14px;font-weight:500;margin-bottom:8px}
+#sPhys .chip small{color:inherit;opacity:.75;margin-left:4px}
+#sPhys .fine{font-size:13px;color:#7d7564;margin:14px 0 0}
+#sPhys .thanks{background:var(--paper2);border-radius:14px;padding:14px 16px;margin-top:16px;font-size:15px}
+</style>
+<aside class="sheet" id="sPhys" aria-label="실물 상패">
+  <div class="grab"></div><button class="x" data-close type="button" aria-label="닫기">×</button>
+  <h2 id="phT">실물 상패로도 드리기</h2><p class="sub" id="phS">지금 디자인 그대로 실물 상패로 만들어 보내 드리는 걸 준비하고 있어요. 관심을 알려 주시면 준비하는 데 큰 도움이 돼요.</p>
+  <div class="field" id="phWhoF" hidden><span class="lbl">어느 쪽이세요?</span><div class="chips" data-ph="who"><button class="chip" type="button" data-v="receiver" aria-pressed="false">이 패를 받은 사람</button><button class="chip" type="button" data-v="guest" aria-pressed="false">함께 마음을 남긴 사람</button></div></div>
+  <div class="field" id="phToF" hidden><span class="lbl">누가 받으면 좋을까요?</span><div class="chips" data-ph="to"><button class="chip" type="button" data-v="self" aria-pressed="false">내가 받아서 직접 전하기</button><button class="chip" type="button" data-v="direct" aria-pressed="false">받는 분께 바로 보내기</button></div></div>
+  <div class="field"><span class="lbl">어떤 재질이 좋을까요?</span><div class="chips" data-ph="mat"><button class="chip" type="button" data-v="아크릴" aria-pressed="false">아크릴<small>5만 9천 원~</small></button><button class="chip" type="button" data-v="크리스탈" aria-pressed="false">크리스탈<small>8만 9천 원~</small></button><button class="chip" type="button" data-v="원목" aria-pressed="false">원목<small>11만 9천 원~</small></button></div></div>
+  <div class="status" id="phMsg"></div>
+  <div class="row"><button class="btn dark" id="phGo" type="button">관심 있어요</button></div>
+  <div class="thanks" id="phDone" hidden><b>고마워요.</b> 실물 상패를 열 때 꼭 참고할게요.</div>
+  <p class="fine">아직 주문이나 결제는 받지 않아요. 연락처도 묻지 않아요. 가격은 예상이에요.</p>
 </aside>
 <style>
 .shot{position:fixed;inset:0;z-index:20;background:rgba(5,8,7,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px 20px calc(24px + env(safe-area-inset-bottom))}
@@ -352,6 +377,26 @@ async function makeOg(){
 // ---- 나도 만들기 (referral)
 function mkHref(src){return isGolf()?`./?ref=${ID}&src=${src}#golf`:`./?ref=${ID}&src=${src}`;}
 let nudged=false,nudgeT=0;
+// ---- 실물 상패 관심 (결제·연락처 없음, 의견칸 표에 한 줄)
+const PH={who:'',to:'',mat:''},PHK='maeum.phys.'+ID;
+function physOpen(){const adm=role==='admin';
+  $('phT').textContent=adm?'실물 상패로도 드리기':'이 패를 실물 상패로 간직하기';
+  $('phWhoF').hidden=adm;$('phToF').hidden=!adm;$('phMsg').textContent='';
+  let sent=false;try{sent=localStorage.getItem(PHK)==='1';}catch(e){}$('phDone').hidden=!sent;$('phGo').disabled=sent;$('phGo').textContent=sent?'관심을 보냈어요':'관심 있어요';
+  open('sPhys');}
+function physInit(){
+  if($('bPhysA'))$('bPhysA').onclick=physOpen;
+  if(role!=='admin'){$('bPhysV').hidden=false;$('bPhysV').onclick=physOpen;}
+  for(const g of document.querySelectorAll('#sPhys .chips'))g.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;PH[g.dataset.ph]=b.dataset.v;for(const c of g.querySelectorAll('.chip'))c.setAttribute('aria-pressed',c===b?'true':'false');$('phMsg').textContent='';};
+  $('phGo').onclick=async()=>{const adm=role==='admin',side=adm?PH.to:PH.who;
+    if(!side){$('phMsg').textContent=adm?'누가 받으면 좋을지 골라 주세요.':'어느 쪽이신지 골라 주세요.';return;}
+    if(!PH.mat){$('phMsg').textContent='재질을 하나 골라 주세요.';return;}
+    const b=$('phGo');b.disabled=true;
+    const live=location.hostname==='maeumpae.pages.dev';
+    try{await M.rpc('maeum_feedback',{p_body:`실물관심|${PH.mat}|${side}|${ID}`,p_group:live?'physical':'physical-test',p_kind:adm?'maker':PH.who});
+      try{localStorage.setItem(PHK,'1');}catch(e){}$('phDone').hidden=false;b.textContent='관심을 보냈어요';toast('관심을 보냈어요. 고마워요.');}
+    catch(e){b.disabled=false;$('phMsg').textContent='보내지 못했어요. 잠시 뒤 다시 눌러 주세요.';}};
+}
 function hideNudge(){$('nudge').classList.remove('on');}
 function nudge(kind){
   if(role==='admin'||nudged)return;
@@ -396,6 +441,7 @@ function startGate(as){
   if(role==='admin'){fillEdit();renderAdmin();eng.showNow();showUI();if(NEW){$('aDone').hidden=false;open('sAdmin');history.replaceState(null,'',location.pathname+`?id=${ID}&a=${encodeURIComponent(AT)}`);}
     if(!M.store.mine().some(x=>x.id===ID))M.store.addMine({id:ID,admin:AT,write:P.write,name:P.content.name,at:Date.now()});}
   else startGate(role);
+  physInit();
   if((role==='admin'&&(NEW||!P.og_at||Date.parse(P.og_at)<Date.parse('2026-12-12T13:00:00Z')))||!P.og_at)setTimeout(makeOg,role==='admin'?1500:4500);
 })();
 }
