@@ -91,6 +91,7 @@ details.ask summary::-webkit-details-marker{display:none}
 details.ask .inrow{margin-top:6px}
 details.ask .inrow .in{flex:1;min-width:0}
 details.ask .inrow .btn{flex:0 0 auto}
+details.ask .hint{font-size:13px;color:#7d7564;margin-top:6px;line-height:1.45}
 .make:not(.hob) .hob-only{display:none}
 .make:not(.golf) .golf-only,.make.golf .plaque-only{display:none}
 .make:not(.sub) .sub-only,.make:not(.rec) .rec-only,.make.rec .plaque-only,.make.nocc .occ-field,.make:not(.alt) .alt-only{display:none}
@@ -113,7 +114,7 @@ details.ask .inrow .btn{flex:0 0 auto}
       <div class="field hob-only"><span class="lbl" id="hobL">어떤 종류인가요</span><div class="chips kinds" id="kinds"></div></div>
       <details class="ask" id="ask"><summary>찾는 패가 없나요?</summary>
         <div class="inrow"><input class="in" id="askIn" maxlength="100" placeholder="예: 정년 퇴직하시는 아버지께 드릴 패" autocomplete="off" aria-label="찾는 패"><button class="btn dark sm" id="askGo" type="button">보내기</button></div>
-        <div class="hint" id="askD">적어 주시면 다음에 더할 패를 정할 때 참고할게요. 이름이나 연락처는 적지 않아도 돼요.</div></details>
+        <div class="hint" id="askD">다음에 더할 패를 정할 때 참고할게요. 이름·연락처는 빼고 적어 주세요.</div></details>
       <h2 id="h1t" style="margin-top:16px">누구에게 드리나요</h2><p class="sub" id="h1s">받는 분의 이름과 상황을 알려 주세요.</p>
       <div class="field sub-only"><span class="lbl" id="sTypeL">어떤 일인가요</span><div class="chips" id="sType"></div><div class="hint" id="sTypeD"></div></div>
       <div class="field alt-only"><span class="lbl">새길 제목</span><div class="chips" id="tAlt"></div><div class="hint" id="tAltD"></div></div>
