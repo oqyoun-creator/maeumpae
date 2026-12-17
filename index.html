@@ -427,6 +427,8 @@ try{const q=new URLSearchParams(location.search),ref=(q.get('ref')||'').toLowerC
   if(/^[a-z0-9]{8}$/.test(ref)){REF={ref,src:(q.get('src')||'').slice(0,16)};sessionStorage.setItem('maeum.ref',JSON.stringify(REF));history.replaceState(null,'',location.pathname+location.hash);}
   else REF=JSON.parse(sessionStorage.getItem('maeum.ref')||'null');}catch(e){}
 if(REF&&!/^#(golf|leave|promo)$/.test(location.hash)){$('refNote').hidden=false;}
+// 첫 화면 방문 기록 (패에서 '나도 만들기'로 왔으면 그 패 번호와 버튼 위치)
+M.track('home',{id:REF&&REF.ref,src:REF?REF.src:''});
 
 // create
 $('bCreate').onclick=async()=>{
@@ -438,6 +440,7 @@ $('bCreate').onclick=async()=>{
     if(REF){try{r=await M.rpc('maeum_create',{...args,p_ref:REF.ref,p_src:REF.src});}catch(e){r=null;}}
     if(!r)r=await M.rpc('maeum_create',args);
     try{sessionStorage.removeItem('maeum.ref');}catch(e){}
+    M.track('create',{id:r.id,src:REF?REF.src:''});
     M.store.addMine({id:r.id,admin:r.admin,write:r.write,name:c.name,at:Date.now()});
     M.store.setDraft(null);
     location.href=`p.html?id=${r.id}&a=${encodeURIComponent(r.admin)}&new=1`;

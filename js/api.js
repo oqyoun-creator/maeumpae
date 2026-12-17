@@ -41,5 +41,31 @@
     if (navigator.share) { try { await navigator.share({ title, text, url }); return 'shared'; } catch (e) { if (e && e.name === 'AbortError') return 'cancel'; } }
     try { await navigator.clipboard.writeText(`${text}\n${url}`); return 'copied'; } catch (e) { return 'fail'; }
   }
-  window.Maeum = { rpc, ai, og, store, today, serial, links, share };
+  // ---- 사용 기록 (이름·연락처 없이 기기마다 임의 번호만) ----
+  // ?me=1 을 한 번 열면 이 기기는 원규 님 기기로 표시돼 현황에서 빠져요. ?me=0 이면 해제.
+  try { const m = new URLSearchParams(location.search).get('me'); if (m === '1') localStorage.setItem('maeum.me', '1'); else if (m === '0') localStorage.removeItem('maeum.me'); } catch (e) {}
+  const AB = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  function dev() {
+    let d = null; try { d = localStorage.getItem('maeum.dev'); } catch (e) {}
+    if (!d || !/^[a-z0-9]{12}$/.test(d)) {
+      const a = new Uint8Array(12); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach((_, i) => a[i] = Math.random() * 256);
+      d = Array.from(a, b => AB[b % 36]).join(''); try { localStorage.setItem('maeum.dev', d); } catch (e) {}
+    }
+    return d;
+  }
+  function tag(id) {
+    if (location.hostname !== 'maeumpae.pages.dev') return 'test';
+    try { if (localStorage.getItem('maeum.me') === '1') return 'me'; } catch (e) {}
+    return id && store.mine().some(x => x.id === id) ? 'maker' : '';
+  }
+  // 실패해도 화면에는 아무 영향 없음. 페이지를 떠나는 순간에도 가도록 keepalive.
+  function track(ev, o = {}) {
+    try {
+      fetch(`${SB}/rest/v1/rpc/maeum_track`, { method: 'POST', headers: H, keepalive: true,
+        body: JSON.stringify({ p_ev: ev, p_id: o.id || null, p_dev: dev(), p_src: o.src || null, p_role: o.role || null, p_tag: tag(o.id) }) }).catch(() => {});
+    } catch (e) {}
+  }
+  const like = id => rpc('maeum_like', { p_id: id, p_dev: dev(), p_tag: tag(id) });
+  const live = () => location.hostname === 'maeumpae.pages.dev';
+  window.Maeum = { rpc, ai, og, store, today, serial, links, share, track, like, live };
 })();
