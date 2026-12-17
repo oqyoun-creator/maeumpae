@@ -6,7 +6,7 @@
 alter table public.maeum_plaques add column if not exists ref_id text, add column if not exists ref_src text;
 create index if not exists maeum_plaques_ref_idx on public.maeum_plaques(ref_id) where ref_id is not null;
 drop function if exists public.maeum_create(jsonb,jsonb,text);
-create function public.maeum_create(p_content jsonb, p_design jsonb, p_kind text default 'plaque', p_ref text default null, p_src text default null)
+create or replace function public.maeum_create(p_content jsonb, p_design jsonb, p_kind text default 'plaque', p_ref text default null, p_src text default null)
  returns jsonb language plpgsql security definer set search_path to ''
 as $function$
 declare v_id text; v_admin text := public.maeum_tok(18); v_write text := public.maeum_tok(6); v_ref text;
@@ -30,10 +30,11 @@ grant execute on function public.maeum_create(jsonb,jsonb,text,text,text) to ano
 create table if not exists public.maeum_events(
   id bigint generated always as identity primary key,
   created_at timestamptz not null default now(),
-  ev text not null check (ev in ('home','open','write','share','make_click','create','like')),
+  ev text not null check (ev in ('home','open','reveal','write','share','make_click','create','like')),
   plaque_id text,          -- 어느 패에서 (첫 화면 방문이면 넘어온 패)
   dev text,                -- 기기 임의 번호 (사람 정보 아님)
-  src text not null default '',  -- 들어온 길: m=만든 분 카톡 보내기, r=다시 올리기, top/nudge/after_write=나도 만들기 버튼
+  src text not null default '',  -- 들어온 길: m=만든 분이 보낸 링크, r=다시 올린 링크, top/nudge/after_write=나도 만들기 버튼.
+                                 -- 공유는 m_/r_ 뒤에 결과: shared(공유 창에서 보냄), copied(복사), cancel(닫음), copy(링크 복사 버튼)
   role text,               -- viewer / writer / admin
   tag text not null default ''   -- test=미리보기, me=원규 님 기기, maker=그 패를 만든 기기
 );
@@ -50,7 +51,7 @@ create or replace function public.maeum_track(p_ev text, p_id text default null,
  returns boolean language plpgsql security definer set search_path to ''
 as $function$
 begin
-  if p_ev is null or p_ev not in ('home','open','write','share','make_click','create') then return false; end if;
+  if p_ev is null or p_ev not in ('home','open','reveal','write','share','make_click','create') then return false; end if;
   if (select count(*) from public.maeum_events where created_at > now() - interval '1 minute') >= 300 then return false; end if;
   insert into public.maeum_events(ev, plaque_id, dev, src, role, tag)
   values (p_ev,

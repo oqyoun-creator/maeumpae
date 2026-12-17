@@ -279,8 +279,7 @@ function rp(){const L=P.messages||[],n=L.length,av=$('rpAv');
 }
 async function reshare(){const n=(P.messages||[]).length,g=kt()!=='thanks';
   const t=g?`${headline()} 롤링페이퍼에 ${n?`지금 ${n}명이 한마디를 남겼어요`:'첫 한마디를 기다리고 있어요'}. 열어 보고 축하 한마디 남겨 주세요.`:`${headline()} 롤링페이퍼에 ${n?`지금 ${n}명이 한마디를 남겼어요`:'첫 한마디를 기다리고 있어요'}. 열어 보고 한마디 남겨 주세요.`;
-  M.track('share',{id:ID,src:'r',role});
-  const r=await M.share(arrive(),t,M.links({id:ID}).view+'&v=r');
+  const r=await M.share(arrive(),t,M.links({id:ID}).view+'&v=r');M.track('share',{id:ID,src:'r_'+r,role});
   if(r==='copied')toast('보낼 문구와 링크를 복사했어요. 단톡방에 붙여 넣어 주세요.');else if(r==='fail')toast('링크를 복사하지 못했어요.');}
 function bar(){
   $('tr').innerHTML=`<button class="pill" id="bFlip" type="button">${back?'앞면 보기':'뒷면 보기'}</button>`+'<button class="pill" id="bShot" type="button" aria-label="사진 저장">사진</button>'+(role==='admin'?'<button class="pill" id="bAdmin" type="button">관리</button>':'');
@@ -337,8 +336,8 @@ function renderAdmin(){
   $('stM').textContent=(P.messages||[]).length;$('stV').textContent=P.views||0;$('stL').textContent=P.likes||0;
   renderList('aList',true);
 }
-for(const b of document.querySelectorAll('[data-copy]'))b.onclick=async()=>{try{await navigator.clipboard.writeText($(b.dataset.copy).textContent);toast('복사했어요.');}catch(e){toast('길게 눌러 복사해 주세요.');}};
-$('shV').onclick=async()=>{M.track('share',{id:ID,src:'m',role});const r=await M.share(arrive(),recG()?`${headline()}가 완성됐습니다. 열어 보고 롤링페이퍼에 축하 한마디 남겨 주세요. 동반자는 '함께했어요'로 기록을 확인해 주세요.`:`${headline()}가 도착했습니다. 열어 보고 롤링페이퍼에 ${kt()==='promo'?'축하 ':''}한마디 남겨 주세요.`,$('lkV').textContent+'&v=m');if(r==='copied')toast('보낼 문구와 링크를 복사했어요.');};
+for(const b of document.querySelectorAll('[data-copy]'))b.onclick=async()=>{if(b.dataset.copy==='lkV')M.track('share',{id:ID,src:'m_copy',role});try{await navigator.clipboard.writeText($(b.dataset.copy).textContent);toast('복사했어요.');}catch(e){toast('길게 눌러 복사해 주세요.');}};
+$('shV').onclick=async()=>{const r=await M.share(arrive(),recG()?`${headline()}가 완성됐습니다. 열어 보고 롤링페이퍼에 축하 한마디 남겨 주세요. 동반자는 '함께했어요'로 기록을 확인해 주세요.`:`${headline()}가 도착했습니다. 열어 보고 롤링페이퍼에 ${kt()==='promo'?'축하 ':''}한마디 남겨 주세요.`,$('lkV').textContent+'&v=m');M.track('share',{id:ID,src:'m_'+r,role});if(r==='copied')toast('보낼 문구와 링크를 복사했어요.');};
 $('preview').onclick=()=>{open('');startGate('viewer');};
 for(const t of document.querySelectorAll('[data-t]'))t.onclick=()=>{for(const x of document.querySelectorAll('[data-t]'))x.setAttribute('aria-selected',x===t);for(const p of document.querySelectorAll('[data-p]'))p.hidden=p.dataset.p!==t.dataset.t;};
 const EF={eName:'name',eRole:'role',eTitle:'title',eBody:'body',eDate:'date',eFrom:'from'};
@@ -483,7 +482,7 @@ function startGate(as){
   $('gName').textContent=`${hon(c.name)}께`;
   $('gTop').textContent=arrive();$('gFrom').textContent=c.from?`${c.from} 드림`:'';$('bOpen').textContent='열어보기';if(recG())$('gName').textContent=headline();
   eng.close();$('gate').classList.remove('off');
-  $('bOpen').onclick=()=>{$('gate').classList.add('off');chime();eng.reveal(()=>{showUI();showMk();});};
+  $('bOpen').onclick=()=>{if(role!=='admin')M.track('reveal',{id:ID,role,src:VSRC});$('gate').classList.add('off');chime();eng.reveal(()=>{showUI();showMk();});};
 }
 
 // ---- boot
