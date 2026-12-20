@@ -42,7 +42,7 @@
     try { await navigator.clipboard.writeText(`${text}\n${url}`); return 'copied'; } catch (e) { return 'fail'; }
   }
   // ---- 사용 기록 (이름·연락처 없이 기기마다 임의 번호만) ----
-  // ?me=1 을 한 번 열면 이 기기는 원규 님 기기로 표시돼 현황에서 빠져요. ?me=0 이면 해제.
+  // ?me=1 을 한 번 열면 이 기기는 운영자 기기로 표시돼 현황에서 빠져요. ?me=0 이면 해제.
   try { const m = new URLSearchParams(location.search).get('me'); if (m === '1') localStorage.setItem('maeum.me', '1'); else if (m === '0') localStorage.removeItem('maeum.me'); } catch (e) {}
   const AB = 'abcdefghijklmnopqrstuvwxyz0123456789';
   function dev() {

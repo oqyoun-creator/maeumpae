@@ -368,7 +368,7 @@ function setKind(k){if(D.kind===k)return;const oldT=D.title,wasDef=JSON.stringif
   {const A=colK()&&altOf(subT());if(A&&A[2]&&D.design.plate!=='etch')D.design={...D.design,plate:A[2]};}
   $('iTitle').value=D.title;applyKind();renderFine();mk.set({kind:sk(),content:content(),design:D.design});persist();}
 $('tAlt').addEventListener('click',e=>{const b=e.target.closest('[data-v]'),T=SB_()&&subT();if(!b||!T||!T[4])return;const was=defTitle();D.alt[T[0]]=b.dataset.v;if(!D.title||D.title===was){D.title=defTitle();$('iTitle').value=D.title;}const A=altOf(T);if(A&&A[2]&&colK())setColor(A[2]);applyKind();mk.setContent(content());persist();});
-$('sType').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||!SB_())return;const was=defTitle();D.sub[D.kind]=b.dataset.v;if(!D.title||D.title===was){D.title=defTitle();$('iTitle').value=D.title;}const A=altOf(subT());if(A&&A[2]&&colK())setColor(A[2]);applyKind();mk.setContent(content());persist();});
+$('sType').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||!SB_())return;const was=defTitle();D.sub[D.kind]=b.dataset.v;if(!D.title||D.title===was){D.title=defTitle();$('iTitle').value=D.title;}const A=altOf(subT());if(colK())setColor(A&&A[2]?A[2]:'gold');applyKind();mk.setContent(content());persist();});
 for(const [id,k] of [['rA','a'],['rB','b']])$(id).addEventListener('input',()=>{if(!recK())return;D.rec[D.kind][k]=$(id).value;mk.setContent(content());persist();});
 D.last=D.last||{};
 $('kinds').addEventListener('click',e=>{const b=e.target.closest('[data-kind]');if(b){D.last[grpOf(b.dataset.kind)]=b.dataset.kind;setKind(b.dataset.kind);}});

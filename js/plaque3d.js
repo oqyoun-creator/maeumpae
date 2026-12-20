@@ -7,7 +7,7 @@
     gold: { bg: ['#e9cf84', '#c49a45', '#f1d98f', '#b88d3a'], ink: '#24180a', hi: 'rgba(255,246,214,.38)', acc: '#4a3412', frame: 0xc9a24f, metal: true },
     silver: { bg: ['#eef0f3', '#bfc4cb', '#f4f5f7', '#a9aeb6'], ink: '#0b0e13', heavy: true, hi: 'rgba(255,255,255,.45)', acc: '#161b22', frame: 0xc7ccd3, metal: true },
     rose: { bg: ['#f3d2c1', '#d9a08a', '#f6dccd', '#c98c76'], ink: '#34140b', hi: 'rgba(255,240,230,.4)', acc: '#5e2e1f', frame: 0xd7a38c, metal: true },
-    bronze: { bg: ['#d9a66f', '#a06c3a', '#e2b37f', '#93602f'], ink: '#24120a', hi: 'rgba(255,228,190,.36)', acc: '#4a2810', frame: 0xb27a46, metal: true },
+    bronze: { bg: ['#d9a66f', '#a06c3a', '#e2b37f', '#93602f'], ink: '#1c0d05', heavy: true, hi: 'rgba(255,228,190,.36)', acc: '#4a2810', frame: 0xb27a46, metal: true },
     blackgold: { bg: ['#151517', '#0c0c0e', '#1b1b1e', '#0a0a0b'], ink: '#ecca7a', hi: null, acc: '#d1ad5c', frame: 0xc9a24f, metal: false },
     etch: { bg: null, ink: 'rgba(255,255,255,.97)', hi: null, glow: 'rgba(170,225,255,.75)', acc: 'rgba(235,248,255,.8)', frame: 0, metal: false }
   };
