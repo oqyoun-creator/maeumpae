@@ -25,10 +25,10 @@ export async function onRequest(ctx) {
     desc = [rec, g.club, c.date].filter(Boolean).join(' · ') + ' — 열어서 돌려보고 축하 한마디를 남겨 주세요.';
     img = P.og_at ? `${SB}/storage/v1/object/public/maeum-og/${id}.jpg?v=${Date.parse(P.og_at)}` : `${url.origin}/og-golf.jpg`;
   } else {
-    const t = (c.title || '감사패').replace(/\s/g, ''), K = globalThis.MaeumKinds, lk = K ? K.lookOf(t) : '', rec = K ? lk === 'rec' : /^(월척패|대물패|기록패|완등패|등정패|종주패)$/.test(t), promo = K ? (lk === 'promo' || lk === 'family') : (/축하패$/.test(t) || /^(환갑|칠순|팔순|결혼|생신).*패$/.test(t));
+    const t = (c.title || '감사패').replace(/\s/g, ''), K = globalThis.MaeumKinds, lk = K ? K.lookOf(t) : '', rec = K ? lk === 'rec' : /^(월척패|대물패|기록패|완등패|등정패|종주패)$/.test(t), promo = K ? (lk === 'promo' || lk === 'family') : (/축하패$/.test(t) || /^(환갑|칠순|팔순|결혼|생신).*패$/.test(t)), award = /상$/.test(t);
     title = rec ? `${c.name}의 ${t}` : `${hon(c.name)}께 드리는 ${t}`;
     desc = rec ? [c.role, c.date].filter(Boolean).join(' · ') + ' — 열어서 돌려보고 축하 한마디를 남겨 주세요.'
-      : (c.from ? `${c.from} 드림 · ` : '') + (promo ? '손가락으로 돌려보는 3D 축하패. 뒷면 롤링페이퍼에 축하 한마디 남겨 주세요.' : '손가락으로 돌려보는 3D 감사패. 뒷면 롤링페이퍼에 한마디 남겨 주세요.');
+      : (c.from ? `${c.from} 드림 · ` : '') + (award ? '손가락으로 돌려보는 3D 시상패. 뒷면 롤링페이퍼에 축하 한마디 남겨 주세요.' : promo ? '손가락으로 돌려보는 3D 축하패. 뒷면 롤링페이퍼에 축하 한마디 남겨 주세요.' : '손가락으로 돌려보는 3D 감사패. 뒷면 롤링페이퍼에 한마디 남겨 주세요.');
     img = P.og_at ? `${SB}/storage/v1/object/public/maeum-og/${id}.jpg?v=${Date.parse(P.og_at)}` : `${url.origin}/og.jpg`;
   }
   const set = v => ({ element(e) { e.setAttribute('content', v); } });
