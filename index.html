@@ -94,6 +94,8 @@ details.ask .inrow .btn{flex:0 0 auto}
 details.ask .hint{font-size:13px;color:#7d7564;margin-top:6px;line-height:1.45}
 .make:not(.hob) .hob-only{display:none}
 .make:not(.golf) .golf-only,.make.golf .plaque-only{display:none}
+.make:not(.col) .col-only{display:none}
+.chip .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
 .make:not(.sub) .sub-only,.make:not(.rec) .rec-only,.make.rec .plaque-only,.make.nocc .occ-field,.make:not(.alt) .alt-only{display:none}
 .g-hole{display:none}.make.hole .g-hole{display:block}.make.hole .g-score{display:none}
 .card18{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin-top:10px}
@@ -118,6 +120,7 @@ details.ask .hint{font-size:13px;color:#7d7564;margin-top:6px;line-height:1.45}
       <h2 id="h1t" style="margin-top:16px">누구에게 드리나요</h2><p class="sub" id="h1s">받는 분의 이름과 상황을 알려 주세요.</p>
       <div class="field sub-only"><span class="lbl" id="sTypeL">어떤 일인가요</span><div class="chips" id="sType"></div><div class="hint" id="sTypeD"></div></div>
       <div class="field alt-only"><span class="lbl">새길 제목</span><div class="chips" id="tAlt"></div><div class="hint" id="tAltD"></div></div>
+      <div class="field col-only"><span class="lbl">패 색</span><div class="chips" id="pCol"><button type="button" class="chip" data-v="gold"><i class="dot" style="background:linear-gradient(135deg,#f1d98f,#b88d3a)"></i>금</button><button type="button" class="chip" data-v="silver"><i class="dot" style="background:linear-gradient(135deg,#f4f5f7,#a9aeb6)"></i>은</button><button type="button" class="chip" data-v="bronze"><i class="dot" style="background:linear-gradient(135deg,#e2b37f,#93602f)"></i>동</button></div><div class="hint">등급이 한눈에 보이게 명판 색을 골라요. 금상·은상·동상을 고르면 색이 같이 바뀌어요.</div></div>
       <div class="field golf-only"><span class="lbl">어떤 기록인가요</span><div class="chips" id="gType"><button type="button" class="chip" data-v="single">싱글</button><button type="button" class="chip" data-v="holeinone">홀인원</button><button type="button" class="chip" data-v="eagle">이글</button><button type="button" class="chip" data-v="best">라이프 베스트</button></div></div>
       <div class="field"><label for="iName" id="lName">받는 분 이름 · 호칭</label><input class="in" id="iName" maxlength="30" placeholder="예: 김영수 팀장님" autocomplete="off"></div>
       <div class="golf-only">
@@ -242,7 +245,7 @@ const PRESETS=[
  {n:'네이비 아너',d:{body:'navy',plate:'silver',font:'gothic',orn:'laurel',shape:'shield',bg:'night'},sw:'#14213f',pl:'linear-gradient(135deg,#f4f5f7,#a9aeb6)'},
  {n:'로즈 메이플',d:{body:'maple',plate:'rose',font:'hand',orn:'star',shape:'arch',bg:'wine'},sw:'#c9a477',pl:'linear-gradient(135deg,#f6dccd,#c98c76)'}];
 const FINE={body:[['walnut','호두나무'],['maple','메이플'],['black','피아노 블랙'],['navy','네이비'],['marble','대리석'],['crystal','크리스탈']],
- plate:[['gold','골드'],['silver','실버'],['rose','로즈골드'],['blackgold','블랙+금글씨']],
+ plate:[['gold','골드'],['silver','실버'],['bronze','브론즈'],['rose','로즈골드'],['blackgold','블랙+금글씨']],
  font:[['myeongjo','명조'],['gothic','고딕'],['hand','손글씨']],orn:[['classic','클래식'],['laurel','월계수'],['star','별'],['golf','골프'],['none','없음']],
  shape:[['rect','사각'],['arch','아치'],['shield','방패']],bg:[['forest','숲빛'],['night','밤'],['wine','와인'],['dawn','새벽'],['green','그린']]};
 const FL={body:'재질',plate:'명판',font:'글꼴',orn:'장식',shape:'모양',bg:'배경'};
@@ -268,6 +271,17 @@ const PRESETS_H=[
  {n:'블랙 서밋',d:{body:'black',plate:'blackgold',font:'gothic',orn:'laurel',shape:'shield',bg:'night'},sw:'#0d0d0f',pl:'linear-gradient(135deg,#222,#0a0a0a)'},
  {n:'메이플 트레일',d:{body:'maple',plate:'silver',font:'gothic',orn:'classic',shape:'rect',bg:'forest'},sw:'#c9a477',pl:'linear-gradient(135deg,#f4f5f7,#a9aeb6)'},
  {n:'크리스탈 설산',d:{body:'crystal',plate:'etch',font:'myeongjo',orn:'none',shape:'arch',bg:'night'},sw:'linear-gradient(135deg,#e8f3f8,#9fc3d3)',pl:'rgba(255,255,255,.5)'}];
+const PRESETS_A=[
+ {n:'챔피언 블랙',d:{body:'black',plate:'gold',font:'myeongjo',orn:'laurel',shape:'shield',bg:'night'},sw:'#0d0d0f',pl:'linear-gradient(135deg,#f1d98f,#b88d3a)'},
+ {n:'네이비 아너',d:{body:'navy',plate:'gold',font:'myeongjo',orn:'laurel',shape:'shield',bg:'night'},sw:'#14213f',pl:'linear-gradient(135deg,#f1d98f,#b88d3a)'},
+ {n:'화이트 마블',d:{body:'marble',plate:'gold',font:'myeongjo',orn:'laurel',shape:'arch',bg:'dawn'},sw:'#ece9e2',pl:'linear-gradient(135deg,#f1d98f,#b88d3a)'},
+ {n:'클래식 원목',d:{body:'walnut',plate:'gold',font:'myeongjo',orn:'classic',shape:'rect',bg:'forest'},sw:'#5a3520',pl:'linear-gradient(135deg,#f1d98f,#b88d3a)'},
+ {n:'와인 트로피',d:{body:'maple',plate:'gold',font:'myeongjo',orn:'star',shape:'arch',bg:'wine'},sw:'#c9a477',pl:'linear-gradient(135deg,#f1d98f,#b88d3a)'},
+ {n:'크리스탈',d:{body:'crystal',plate:'etch',font:'myeongjo',orn:'none',shape:'shield',bg:'night'},sw:'linear-gradient(135deg,#e8f3f8,#9fc3d3)',pl:'rgba(255,255,255,.5)'}];
+// 시상 패: 금·은·동 명판 색 (디자인을 골라도 고른 색은 그대로)
+const PL={gold:'linear-gradient(135deg,#f1d98f,#b88d3a)',silver:'linear-gradient(135deg,#f4f5f7,#a9aeb6)',bronze:'linear-gradient(135deg,#e2b37f,#93602f)'};
+const colK=()=>!!(SB_()&&SB_().colors);
+const adj=d=>colK()&&d.plate!=='etch'&&PL[D.design.plate]?{...d,plate:D.design.plate}:d;
 const PRESETS_L=[PRESETS[3],PRESETS[0],PRESETS[2],PRESETS[4],PRESETS[1],PRESETS[5]];
 const PRESETS_FAM=[PRESETS[5],PRESETS[3],PRESETS[0],PRESETS[2],PRESETS[4],PRESETS[1]];
 const grpOf=k=>MK.groupOf(k).id;
@@ -281,7 +295,7 @@ const PRESETS_G=[
  {n:'네이비 클럽',d:{body:'navy',plate:'silver',font:'gothic',orn:'golf',shape:'shield',bg:'night'},sw:'#14213f',pl:'linear-gradient(135deg,#f4f5f7,#a9aeb6)'}];
 D={kind:'plaque',golf:{type:'single',club:'',course:'',score:'',hole:'',dist:'',iron:'',mates:'',card:[]},name:'',role:'',relation:'',occasion:'',points:'',tone:'warm',title:'감 사 패',body:'',from:'',date:M.today(),design:PRESETS[0].d,...D};
 D.golf={type:'single',card:[],...(D.golf||{})};
-D.sub={plaque:'thanks',leave:'retire',promo:'promo',fish:'wol',hike:'done',family:'age',...(D.sub||{})};
+D.sub={award:'grand',plaque:'thanks',leave:'retire',promo:'promo',fish:'wol',hike:'done',family:'age',...(D.sub||{})};
 if(D.kind==='plaque'&&/^(retire|service)$/.test(D.sub.plaque)){D.kind='leave';D.sub.leave=D.sub.plaque;D.sub.plaque='thanks';}D.alt={...(D.alt||{})};D.rec={fish:{a:'',b:''},hike:{a:'',b:''},...(D.rec||{})};
 const persist=()=>M.store.setDraft(D);
 const golf=()=>D.kind==='golf';
@@ -293,7 +307,7 @@ const defTitle=()=>{if(golf())return GTITLE[D.golf.type];if(!SB_())return '감 �
 const ALLT=()=>['감 사 패','송 공 패','퇴 임 패','공 로 패',...Object.values(GTITLE),...Object.values(SUBS).flatMap(S=>S.types.flatMap(t=>[t[2],...(t[4]||[]).map(a=>a[0])]))];
 const recLine=()=>recK()?[D.rec[D.kind].a,D.rec[D.kind].b].map(v=>(v||'').trim()).filter(Boolean).join(' · '):'';
 const content=()=>{const S=SB_();const c={title:D.title||defTitle(),role:golf()?'':recK()?recLine():D.role,name:D.name||(golf()||recK()?'주인공 이름':'받는 분 성함'),body:D.body||(golf()?'기록을 적고 AI로 문구 쓰기를 누르면 축하 문구가 새겨집니다.':S?S.ph:'고마웠던 일을 적고 AI로 문구 쓰기를 누르면 이곳에 본문이 새겨집니다.'),date:D.date,from:D.from||'드리는 이'};if(golf())c.golf={...D.golf,card:(D.golf.card||[]).map(v=>v===''||v==null?null:+v)};return c;};
-const PSETS={plaque:PRESETS,leave:PRESETS_L,promo:PRESETS_P,golf:PRESETS_G,hike:PRESETS_H,fish:PRESETS_F,family:PRESETS_FAM};
+const PSETS={award:PRESETS_A,plaque:PRESETS,leave:PRESETS_L,promo:PRESETS_P,golf:PRESETS_G,hike:PRESETS_H,fish:PRESETS_F,family:PRESETS_FAM};
 const presets=()=>PSETS[D.kind]||PRESETS;
 
 // hero sample
@@ -306,6 +320,7 @@ const HERO={
  golf:{c:{name:'이정훈 회장님',body:'흔들림 없는 스윙으로 마침내 싱글의 꿈을 이루셨습니다. 그날의 푸른 잔디와 함성을 오래 기억하겠습니다.',from:'목요 라운딩 일동',golf:{type:'single',club:'레이크사이드CC',course:'서코스',score:'78',mates:'박민수 · 이준호'}},d:()=>PRESETS_G[0].d,m:[['박민수','78타, 제 눈으로 봤습니다!'],['이준호','다음 라운드도 기대할게요.'],['최수아','회장님 축하드려요!']]},
  hike:{c:{role:'100대 명산 완등 · 한라산 백록담',name:'최민호 대장님',body:'3년 동안 매달 한 번, 마침내 100번째 정상에 서셨습니다. 함께 걸은 모든 길에 감사하며 이 기록을 오래 기억하겠습니다.',from:'토요 산악회 일동'},d:()=>PRESETS_H[0].d,m:[['정은지','대장님 덕분에 끝까지 올랐어요!'],['한도윤','다음 산도 함께 가요.'],['오세린','완등 축하드립니다.']]},
  fish:{c:{role:'붕어 42cm · 충주호',name:'박영철 회장님',body:'새벽 네 시의 입질, 삼십 분의 씨름 끝에 뜰채에 담긴 42cm. 그날 물가의 환호를 오래 기억하겠습니다.',from:'충주 낚시회 일동'},d:()=>PRESETS_F[0].d,m:[['김태호','제가 뜰채 잡았습니다!'],['윤성민','평생 기록 축하드려요.'],['이재원','다음엔 저도 한 수 배울게요.']]},
+ award:{c:{role:'2026 송년회 · 영업 부문',name:'김영수 팀장님',body:'한 해 동안 흔들림 없는 열정으로 팀의 목표를 앞장서 이끌어 주셨습니다. 그 땀과 노력을 기려 이 상을 드립니다.',from:'마케팅본부 임직원 일동'},d:()=>PRESETS_A[0].d,m:[['박지현','팀장님, 수상 축하드립니다!'],['이준호','올해 최고의 주인공이세요.'],['최수아','내년에도 함께 달려요.']]},
  family:{c:{role:'사랑하는 어머니',name:'이순자 여사님',body:'평생 저희를 위해 애써 주신 어머니, 뜻깊은 날을 진심으로 축하드립니다. 늘 건강하시고 오래오래 곁에 계셔 주세요.',from:'아들 딸 손주 일동'},d:()=>PRESETS[0].d,m:[['큰아들','어머니, 사랑합니다.'],['막내딸','늘 건강하세요!'],['손녀 서윤','할머니 최고!']]}};
 let heroK='';
 function heroFor(){const h=HERO[D.kind]||HERO.plaque,g=D.kind==='golf';const title=g?'싱 글 패':D.kind==='plaque'&&!SB_()?'감 사 패':defTitle(),k=D.kind+title;if(k===heroK)return;const first=!heroK;heroK=k;
@@ -329,7 +344,7 @@ for(const box of document.querySelectorAll('.chips[data-k]')){const k=box.datase
 const makeEl=document.getElementById('make');
 function applyKind(){const S=SB_();makeEl.classList.toggle('golf',golf());makeEl.classList.toggle('hole',golf()&&/holeinone|eagle/.test(D.golf.type));
   makeEl.classList.toggle('sub',!!S);makeEl.classList.toggle('nocc',!!S&&look()!=='thanks');makeEl.classList.toggle('rec',recK());
-  const TS=S&&subT(),AL=altOf(TS);makeEl.classList.toggle('alt',!!AL);
+  const TS=S&&subT(),AL=altOf(TS);makeEl.classList.toggle('alt',!!AL);makeEl.classList.toggle('col',!!(S&&S.colors));updCol();
   if(S){$('sTypeL').textContent=S.tl;$('sType').innerHTML=S.types.map(t=>`<button type="button" class="chip" data-v="${t[0]}" aria-pressed="${t[0]===TS[0]}">${t[1]}</button>`).join('');$('sTypeD').textContent=TS[3]?`${TS[1]}: ${TS[3]}`:'';}
   if(AL){$('tAlt').innerHTML=TS[4].map(a=>`<button type="button" class="chip" data-v="${a[0]}" aria-pressed="${a[0]===AL[0]}">${a[0].replace(/\s/g,'')}</button>`).join('');$('tAltD').textContent=AL[1];}
   if(recK()){$('lRA').textContent=S.a[0];$('rA').placeholder=S.a[1];$('lRB').textContent=S.b[0];$('rB').placeholder=S.b[1];$('rA').value=D.rec[D.kind].a||'';$('rB').value=D.rec[D.kind].b||'';}
@@ -346,9 +361,10 @@ function applyKind(){const S=SB_();makeEl.classList.toggle('golf',golf());makeEl
 function setKind(k){if(D.kind===k)return;const oldT=D.title,wasDef=JSON.stringify(D.design)===JSON.stringify(presets()[0].d);D.kind=k;if(!D.toneSet){D.tone=MK.groupOf(k).tone||'warm';for(const x of document.querySelectorAll('.chips[data-k=tone] .chip'))x.setAttribute('aria-pressed',x.dataset.v===D.tone);}
   if(!oldT||ALLT().includes(oldT))D.title=defTitle();
   if(wasDef||!presets().some(p=>JSON.stringify(p.d)===JSON.stringify(D.design)))D.design=presets()[0].d;
+  {const A=colK()&&altOf(subT());if(A&&A[2]&&D.design.plate!=='etch')D.design={...D.design,plate:A[2]};}
   $('iTitle').value=D.title;applyKind();renderFine();mk.set({kind:sk(),content:content(),design:D.design});persist();}
-$('tAlt').addEventListener('click',e=>{const b=e.target.closest('[data-v]'),T=SB_()&&subT();if(!b||!T||!T[4])return;const was=defTitle();D.alt[T[0]]=b.dataset.v;if(!D.title||D.title===was){D.title=defTitle();$('iTitle').value=D.title;}applyKind();mk.setContent(content());persist();});
-$('sType').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||!SB_())return;const was=defTitle();D.sub[D.kind]=b.dataset.v;if(!D.title||D.title===was){D.title=defTitle();$('iTitle').value=D.title;}applyKind();mk.setContent(content());persist();});
+$('tAlt').addEventListener('click',e=>{const b=e.target.closest('[data-v]'),T=SB_()&&subT();if(!b||!T||!T[4])return;const was=defTitle();D.alt[T[0]]=b.dataset.v;if(!D.title||D.title===was){D.title=defTitle();$('iTitle').value=D.title;}const A=altOf(T);if(A&&A[2]&&colK())setColor(A[2]);applyKind();mk.setContent(content());persist();});
+$('sType').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||!SB_())return;const was=defTitle();D.sub[D.kind]=b.dataset.v;if(!D.title||D.title===was){D.title=defTitle();$('iTitle').value=D.title;}const A=altOf(subT());if(A&&A[2]&&colK())setColor(A[2]);applyKind();mk.setContent(content());persist();});
 for(const [id,k] of [['rA','a'],['rB','b']])$(id).addEventListener('input',()=>{if(!recK())return;D.rec[D.kind][k]=$(id).value;mk.setContent(content());persist();});
 D.last=D.last||{};
 $('kinds').addEventListener('click',e=>{const b=e.target.closest('[data-kind]');if(b){D.last[grpOf(b.dataset.kind)]=b.dataset.kind;setKind(b.dataset.kind);}});
@@ -388,7 +404,7 @@ $('bWrite').onclick=async()=>{
   if(!D.name.trim()){s.textContent='1단계에서 받는 분 이름을 먼저 적어 주세요.';s.classList.add('err');return;}
   b.disabled=true;b.innerHTML='<span class="spin"></span> 문구를 쓰는 중';s.textContent='';
   const G=D.golf,gOcc=golf()?({single:`골프 싱글 달성 기념 (${G.score||''}타)`,holeinone:`홀인원 기념 (${G.hole||''}번 홀${G.dist?' '+G.dist:''}${G.iron?' '+G.iron:''})`,eagle:`이글 기념 (${G.hole||''}번 홀)`,best:`골프 라이프 베스트 기념 (${G.score||''}타)`}[G.type]+(G.club?` · ${G.club}`:''))+(G.mates?` · 동반자 ${G.mates}`:''):'';
-  const S=SB_(),T=subT(),sOcc=!S?'':look()==='leave'?`${defTitle().replace(/\s/g,'')} (${T[3]}) — 떠나는 분께 그동안의 감사와 앞날의 응원을 전하는 문체로`:look()==='thanks'?[defTitle().replace(/\s/g,''),D.occasion].filter(Boolean).join(' · '):look()==='family'?`${defTitle().replace(/\s/g,'')} (${T[1]}) — 가족이 부모님·가족에게 드리는 축하와 감사의 문체로`:recK()?`${T[1]} 기념 (${recLine()}) — 축하 기념패 문체로`:`${T[1]} 축하 (새 자리: ${D.role||'-'}) — 감사가 아니라 축하하는 문체로`;
+  const S=SB_(),T=subT(),sOcc=!S?'':S.ai?`${(D.title||defTitle()).replace(/\s/g,'')} ${S.ai}${D.role?` (${D.role})`:''}`:look()==='leave'?`${defTitle().replace(/\s/g,'')} (${T[3]}) — 떠나는 분께 그동안의 감사와 앞날의 응원을 전하는 문체로`:look()==='thanks'?[defTitle().replace(/\s/g,''),D.occasion].filter(Boolean).join(' · '):look()==='family'?`${defTitle().replace(/\s/g,'')} (${T[1]}) — 가족이 부모님·가족에게 드리는 축하와 감사의 문체로`:recK()?`${T[1]} 기념 (${recLine()}) — 축하 기념패 문체로`:`${T[1]} 축하 (새 자리: ${D.role||'-'}) — 감사가 아니라 축하하는 문체로`;
   try{const r=await M.ai({mode:'write',name:D.name,role:golf()||recK()?'':D.role,relation:golf()?'골프 동반자':recK()?S.rel:look()==='family'?(D.relation||'가족'):D.relation,occasion:golf()?gOcc:S?sOcc:D.occasion,points:D.points,tone:D.tone,from:D.from});
     $('opts').innerHTML='';(r.options||[]).forEach((t,i)=>{const o=document.createElement('button');o.type='button';o.className='opt';o.textContent=t;o.setAttribute('aria-pressed',i===0);o.onclick=()=>{for(const x of $('opts').children)x.setAttribute('aria-pressed',x===o);D.body=t;$('iBody').value=t;mk.setContent(content());persist();};$('opts').append(o);});
     if(r.options&&r.options[0]){D.body=r.options[0];$('iBody').value=D.body;}
@@ -400,10 +416,13 @@ $('bWrite').onclick=async()=>{
 };
 
 // design
-function renderPresets(){$('presets').innerHTML=presets().map((p,i)=>`<button type="button" class="pre" data-i="${i}" aria-pressed="${JSON.stringify(p.d)===JSON.stringify(D.design)}"><span style="background:${p.sw};--pl:${p.pl}"></span>${p.n}</button>`).join('');}
+function updCol(){for(const b of $('pCol').children)b.setAttribute('aria-pressed',b.dataset.v===D.design.plate);}
+function setColor(pl){if(!PL[pl])return;setDesign(D.design.body==='crystal'?{body:'black',plate:pl}:{plate:pl});}
+function renderPresets(){$('presets').innerHTML=presets().map((p,i)=>{const d=adj(p.d);return `<button type="button" class="pre" data-i="${i}" aria-pressed="${JSON.stringify(d)===JSON.stringify(D.design)}"><span style="background:${p.sw};--pl:${d.plate===p.d.plate?p.pl:PL[d.plate]}"></span>${p.n}</button>`;}).join('');}
 function renderFine(){$('fine').innerHTML=Object.keys(FINE).map(k=>`<div class="field"><span class="lbl">${FL[k]}</span><div class="chips" data-f="${k}">${FINE[k].map(([v,l])=>`<button type="button" class="chip" data-v="${v}" aria-pressed="${D.design[k]===v}">${l}</button>`).join('')}</div></div>`).join('');}
-function setDesign(d){D.design={...D.design,...d};if(D.design.body==='crystal')D.design.plate='etch';else if(D.design.plate==='etch')D.design.plate='gold';mk.setDesign(D.design);renderPresets();renderFine();persist();}
-$('presets').addEventListener('click',e=>{const b=e.target.closest('.pre');if(b)setDesign(presets()[+b.dataset.i].d);});
+function setDesign(d){D.design={...D.design,...d};if(D.design.body==='crystal')D.design.plate='etch';else if(D.design.plate==='etch')D.design.plate='gold';mk.setDesign(D.design);renderPresets();renderFine();updCol();persist();}
+$('pCol').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)setColor(b.dataset.v);});
+$('presets').addEventListener('click',e=>{const b=e.target.closest('.pre');if(b)setDesign(adj(presets()[+b.dataset.i].d));});
 $('fine').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.closest('[data-f]').dataset.f;setDesign({[k]:b.dataset.v});});
 renderPresets();renderFine();
 $('bDesign').onclick=async()=>{const s=$('s3'),b=$('bDesign'),p=$('iDesign').value.trim();s.classList.remove('err');
@@ -426,7 +445,7 @@ let REF=null;
 try{const q=new URLSearchParams(location.search),ref=(q.get('ref')||'').toLowerCase();
   if(/^[a-z0-9]{8}$/.test(ref)){REF={ref,src:(q.get('src')||'').slice(0,16)};sessionStorage.setItem('maeum.ref',JSON.stringify(REF));history.replaceState(null,'',location.pathname+location.hash);}
   else REF=JSON.parse(sessionStorage.getItem('maeum.ref')||'null');}catch(e){}
-if(REF&&!/^#(golf|leave|promo)$/.test(location.hash)){$('refNote').hidden=false;}
+if(REF&&!/^#(golf|leave|promo|award)$/.test(location.hash)){$('refNote').hidden=false;}
 // 첫 화면 방문 기록 (패에서 '나도 만들기'로 왔으면 그 패 번호와 버튼 위치)
 M.track('home',{id:REF&&REF.ref,src:REF?REF.src:''});
 
@@ -450,7 +469,7 @@ $('bCreate').onclick=async()=>{
 // golf entry
 function startKind(k,e){if(e)e.preventDefault();if(k==='golf'){D.last.hobby='golf';D.golf.type='single';}setKind(k);if(k==='golf'){const was=D.title;if(!was||ALLT().includes(was)){D.title=GTITLE.single;$('iTitle').value=D.title;}}applyKind();mk.setContent(content());persist();go(1);setTimeout(()=>$('iName').focus({preventScroll:true}),450);}
 for(const a of document.querySelectorAll('[data-go]'))a.addEventListener('click',e=>startKind(a.dataset.go,e));
-{const h=location.hash.slice(1);if(/^(golf|leave|promo)$/.test(h))setTimeout(()=>startKind(h),300);}
+{const h=location.hash.slice(1);if(/^(golf|leave|promo|award)$/.test(h))setTimeout(()=>startKind(h),300);}
 // quick start from hero
 $('qName').value=D.name||'';
 $('quick').addEventListener('submit',e=>{e.preventDefault();const v=$('qName').value.trim();
