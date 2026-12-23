@@ -58,11 +58,18 @@
     try { if (localStorage.getItem('maeum.me') === '1') return 'me'; } catch (e) {}
     return id && store.mine().some(x => x.id === id) ? 'maker' : '';
   }
+  // 어느 SNS 글에서 왔는지: 주소 끝 ?f=insta 같은 표시만 읽어 첫 화면·만들기 기록에 붙여요. 정해 둔 이름 밖의 값은 버려요.
+  const FROM = ['insta', 'threads', 'blog', 'kakao', 'cafe', 'fb', 'event'];
+  function from() {
+    let f = null; try { f = (new URLSearchParams(location.search).get('f') || '').toLowerCase(); } catch (e) {}
+    try { if (FROM.includes(f)) sessionStorage.setItem('maeum.f', f); else f = sessionStorage.getItem('maeum.f'); } catch (e) {}
+    return FROM.includes(f) ? f : null;
+  }
   // 실패해도 화면에는 아무 영향 없음. 페이지를 떠나는 순간에도 가도록 keepalive.
   function track(ev, o = {}) {
     try {
       fetch(`${SB}/rest/v1/rpc/maeum_track`, { method: 'POST', headers: H, keepalive: true,
-        body: JSON.stringify({ p_ev: ev, p_id: o.id || null, p_dev: dev(), p_src: o.src || null, p_role: o.role || null, p_tag: tag(o.id) }) }).catch(() => {});
+        body: JSON.stringify({ p_ev: ev, p_id: o.id || null, p_dev: dev(), p_src: o.src || (ev === 'home' || ev === 'create' ? from() : null), p_role: o.role || null, p_tag: tag(o.id) }) }).catch(() => {});
     } catch (e) {}
   }
   const like = id => rpc('maeum_like', { p_id: id, p_dev: dev(), p_tag: tag(id) });
