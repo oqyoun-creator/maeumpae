@@ -84,6 +84,16 @@
     }
     return out;
   }
+  // 낱말이 중간에서 끊기지 않게 띄어쓰기에서 줄을 바꿈 (한 낱말이 너무 길면 글자 단위로)
+  function wrapWords(c, text, maxW) {
+    const out = [];
+    for (const para of String(text || '').split('\n')) {
+      let line = '';
+      for (const w of para.split(' ')) { const t = line ? line + ' ' + w : w; if (c.measureText(t).width <= maxW) { line = t; continue; } if (line) out.push(line); const p = wrap(c, w, maxW); out.push(...p.slice(0, -1)); line = p[p.length - 1]; }
+      out.push(line);
+    }
+    return out;
+  }
   function star(c, x, y, R) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? R * .45 : R; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.closePath(); c.fill(); }
   function golfMark(c, col, x, y, k = 1) {
     c.save(); c.translate(x, y); c.scale(k, k); c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 3;
@@ -288,8 +298,9 @@
       ground(c, s);
       c.save(); c.globalAlpha = st.design.plate === 'etch' ? .06 : .045; golferIcon(c, s.acc, TW / 2 + 10, 760 + off, 3.4); c.restore();
       const T0 = C.title || '싱 글 패', cd = !!I.f, Y = cd ? { t: 205, u: 252, n: 334, b: 508, l: 566, p: 618 } : { t: 220, u: 268, n: 352, b: 555, l: 625, p: 700 }, bp = cd ? 168 : 190;
-      t(T0, Y.t + off, fitF(T0, 'b', 110, 780)); underTitle(c, s, Y.u + off);
-      t(C.name || '', Y.n + off, F('b', 60));
+      const lau = cd && st.design.orn === 'laurel'; // 월계수 잎이 긴 제목·이름을 덮지 않게
+      t(T0, Y.t + off, fitF(T0, 'b', 110, lau ? 480 : 780)); underTitle(c, s, Y.u + off);
+      t(C.name || '', Y.n + (lau ? 22 : 0) + off, F('b', lau ? 54 : 60));
       const big = (txt, small) => { c.font = F('b', bp); const w = c.measureText(txt).width; c.font = F('r', 54); const w2 = small ? c.measureText(small).width + 10 : 0; const x0 = TW / 2 - (w + w2) / 2; t(txt, Y.b + off, F('b', bp), x0, 'left'); if (small) t(small, Y.b + off, F('r', 54), x0 + w + 10, 'left'); };
       if (I.hole) { if (String(G.hole || '').trim()) big(String(G.hole).trim(), '번 홀'); }
       else if (String(G.score || '').trim()) big(String(G.score).trim(), '타');
@@ -309,7 +320,7 @@
         top0 = 845 + off; box = (G.mates ? 1068 : 1105) - top0;
       } else { t(place, 700 + off, F('r', 40)); t(C.date || '', 752 + off, F('r', 32)); top0 = 790 + off; box = 230 - off; }
       let fs = 36, lines;
-      for (; fs >= 24; fs -= 2) { c.font = F('r', fs); lines = wrap(c, C.body, 720); if (lines.length * fs * 1.6 <= box && !(cd && fs > 28 && lines.length > 1 && lines[lines.length - 1].length < 5)) break; }
+      for (; fs >= 24; fs -= 2) { c.font = F('r', fs); lines = (cd ? wrapWords : wrap)(c, C.body, 720); if (lines.length * fs * 1.6 <= box && !(cd && fs > 28 && lines.length > 1 && lines[lines.length - 1].length < 5)) break; }
       const lh = fs * 1.6, top = top0 + (box - lines.length * lh) / 2 + fs; lines.forEach((l, i) => t(l, top + i * lh, F('r', fs)));
       if (G.mates) t('동반자  ' + G.mates, TH - 250, F('r', 32));
       t(C.from || '', TH - 185, F('b', 44));
