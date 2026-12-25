@@ -211,17 +211,33 @@
       c.textBaseline = 'alphabetic';
     }
     // 한글 웹폰트는 글자 묶음별로 나눠 받는다. 캔버스에 쓰는 글자의 묶음을 미리 받아야 다른 글꼴로 섞여 그려지지 않는다
-    const GL = new Map(); let glT;
+    // (글꼴 파일은 글자 묶음마다 따로 오므로, 하나가 늦거나 실패해도 도착한 것부터 다시 그린다)
+    const GL = new Map(); let glT, glR, glTry = 0, glRe;
     function needGlyphs(font, txt) {
       if (!document.fonts || !txt) return;
       const k = font.replace(/\d+px/, '40px'), prev = GL.get(k) || ''; let add = '';
       for (const ch of String(txt)) if (ch.trim() && !prev.includes(ch) && !add.includes(ch)) add += ch;
       if (!add) return; GL.set(k, prev + add); clearTimeout(glT); glT = setTimeout(loadGlyphs, 0);
     }
+    const glyphsIn = () => { clearTimeout(glR); glR = setTimeout(() => repaintAll(), 40); };
     function loadGlyphs() {
-      const ps = []; for (const [k, t] of GL) { try { if (!document.fonts.check(k, t)) ps.push(document.fonts.load(k, t)); } catch (e) { } }
-      if (ps.length) Promise.all(ps).then(() => repaintAll(), () => { });
+      clearTimeout(glT);
+      // check()는 브라우저에 따라 아직 안 온 묶음도 왔다고 답할 때가 있어 믿지 않고 늘 load()로 기다린다 (이미 있으면 바로 끝남)
+      const ps = []; for (const [k, t] of GL) { try { ps.push(document.fonts.load(k, t).then(glyphsIn, refetchGlyphs)); } catch (e) { } }
+      return Promise.all(ps);
     }
+    // 받다가 실패한 묶음은 브라우저가 다시 받지 않으므로, 글꼴 스타일시트를 한 번 더 붙여 다시 받는다 (최대 2번. 그래도 안 오면 기본 글꼴로 보임)
+    function refetchGlyphs() {
+      if (glRe || glTry >= 2) return; glTry++;
+      glRe = setTimeout(() => {
+        glRe = 0; const L = document.querySelector('link[rel=stylesheet][href*="Nanum"]'); if (!L) return;
+        const n = L.cloneNode(); n.onload = loadGlyphs; document.head.append(n);
+      }, 1500 * glTry);
+    }
+    // 화면이 그려진 뒤에 도착한 글꼴 묶음이 있으면 언제든 다시 그린다
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', glyphsIn);
+    // 사진·미리보기 그림을 뜨기 전에 글꼴을 기다림 (최대 3초)
+    const glyphsReady = () => Promise.race([loadGlyphs(), new Promise(r => setTimeout(r, 3000))]).then(() => { clearTimeout(glR); repaintAll(); });
     function writer(c, s) {
       // 가독성: 작은 글자는 획을 살짝 두껍게, 각인 하이라이트는 은은하게, 크리스탈은 빛나는 각인
       return (txt, y, font, x = TW / 2, al = 'center') => {
@@ -547,6 +563,7 @@
       showNow() { phase = 'idle'; cloth.visible = false; spot.intensity = SPOT; spotB.intensity = SPOTB; ctl.enabled = true; },
       repaint() { paintFront(); paintBack(); },
       async snapshot(lines = [], o = {}) {
+        if (document.fonts) await glyphsReady();
         // 장식 이미지가 아직 안 왔으면 잠깐 기다렸다가 다시 그림
         if (crestKind() === 'img') { const key = ORN_IMG[titleKey()]; if (!ornImg(key)) { await new Promise(r => { ornImg(key, r); setTimeout(r, 2500); }); repaintAll(); } }
         // 제목은 사진 위쪽 별도 띠에 넣고, 상패 장면은 그 아래에 둔다 (겹침 방지)
