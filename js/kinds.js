@@ -22,6 +22,8 @@ const subs={
  fish:{look:'rec',types:[['wol','월척','월 척 패','붕어 30.3cm 이상'],['big','대물','대 물 패','큰 고기를 낚은 날'],['best','기록 경신','기 록 패','나의 최고 기록']],tl:'어떤 기록인가요',h1:'누구의 기록인가요',h1s:'주인공과 낚은 고기의 기록을 알려 주세요. 앞면에 크게 새겨져요.',nameL:'주인공 이름',nameP:'예: 박영철 회장님',a:['어종·크기','예: 붕어 42cm'],b:['장소 (선택)','예: 충주호'],ptsL:'그날의 장면·함께한 사람',ptsP:'예: 새벽 4시 입질, 30분 씨름 끝에 뜰채로 건짐',rel:'낚시 동반자',ph:'기록을 적고 AI로 문구 쓰기를 누르면 축하 문구가 새겨집니다.'},
  hike:{look:'rec',types:[['done','완등','완 등 패','목표한 산을 모두 오름'],['peak','정상 등정','등 정 패','한 봉우리 정상에 섬'],['trail','종주','종 주 패','능선·코스를 끝까지 걸음']],tl:'어떤 기록인가요',h1:'누구의 기록인가요',h1s:'주인공과 산행 기록을 알려 주세요. 앞면에 크게 새겨져요.',nameL:'주인공 이름',nameP:'예: 최민호 대장님',a:['산·기록','예: 100대 명산 완등'],b:['마지막 산·코스 (선택)','예: 한라산 백록담'],ptsL:'그날의 장면·함께한 사람',ptsP:'예: 3년 동안 매달 한 번, 마지막은 눈 덮인 백록담',rel:'산행 동반자',ph:'기록을 적고 AI로 문구 쓰기를 누르면 축하 문구가 새겨집니다.'},
  family:{look:'family',types:[['age','환갑·칠순·팔순 기념패','환 갑 기 념 패','뜻깊은 생신 잔치',[['환 갑 기 념 패','만 60세'],['칠 순 기 념 패','70세'],['팔 순 기 념 패','80세']]],['wed','결혼기념패','결 혼 기 념 패','함께한 세월을 기념'],['bday','생신축하패','생 신 축 하 패','해마다 돌아오는 생신']],tl:'어떤 패인가요',h1:'누구에게 드리나요',h1s:'부모님이나 가족의 이름과 날을 알려 주세요.',nameL:'받는 분 이름 · 호칭',nameP:'예: 이순자 여사님',roleL:'관계·한 줄 (선택)',roleP:'예: 사랑하는 어머니',ptsL:'전하고 싶은 마음·기억나는 순간',ptsP:'예: 평생 자식 뒷바라지, 늘 웃으며 맞아 주시던 모습',ph:'전하고 싶은 마음을 적고 AI로 문구 쓰기를 누르면 이곳에 본문이 새겨집니다.'}};
+// 골프: 저장된 종류가 싱글이어도 만든 분이 제목에 '이븐파'라고 새겼으면 이븐파로 표시 (타수로는 짐작하지 않음, 저장값은 그대로)
+const golfKey=c=>{const t=((c||{}).golf||{}).type;return (!t||t==='single')&&/이븐파/.test(String((c||{}).title||'').replace(/\s/g,''))?'even':t;};
 const golfTitles=['싱 글 패','홀 인 원','이 글 패','베 스 트 패'];
 const T=v=>String(v||'').replace(/\s/g,'');
 const map={};
@@ -29,5 +31,5 @@ for(const k in subs)for(const t of subs[k].types){map[T(t[2])]=subs[k].look;for(
 // 직접 적은 제목도 끝말로 짐작 (예: 개업 축하패 → 축하)
 const lookOf=title=>{const t=T(title);return map[t]||(/(축하패|상)$/.test(t)?'promo':/^(환갑|칠순|팔순|결혼|생신).*패$/.test(t)?'family':/^(퇴임|송공|재직|이임).*패$/.test(t)?'leave':'thanks');};
 const groupOf=kind=>(groups.find(x=>x.kinds.some(k=>k[0]===kind))||groups[0]);
-g.MaeumKinds={groups,subs,golfTitles,lookOf,groupOf};
+g.MaeumKinds={groups,subs,golfTitles,golfKey,lookOf,groupOf};
 })(globalThis);

@@ -266,7 +266,7 @@
         if (String(G.hole || '').trim()) big(String(G.hole).trim(), '번 홀');
         const d = [G.dist && (G.dist + (/[a-z가-힣]/i.test(G.dist) ? '' : 'm')), G.iron].filter(Boolean).join(' · ');
         t(G.type === 'eagle' ? ('이글' + (d ? ' · ' + d : '')) : (d || '홀인원'), 625 + off, F('r', 38));
-      } else { if (String(G.score || '').trim()) big(String(G.score).trim(), '타'); t(G.type === 'best' ? '라이프 베스트' : '싱글', 625 + off, '600 32px "Noto Sans KR", sans-serif'); }
+      } else { if (String(G.score || '').trim()) big(String(G.score).trim(), '타'); t(G.type === 'best' ? '라이프 베스트' : globalThis.MaeumKinds && MaeumKinds.golfKey(C) === 'even' ? '이븐파' : '싱글', 625 + off, '600 32px "Noto Sans KR", sans-serif'); }
       t([G.club, G.course].filter(Boolean).join(' · '), 700 + off, F('r', 40));
       t(C.date || '', 752 + off, F('r', 32));
       let fs = 36, lines; const top0 = 790 + off, box = 230 - off;

@@ -261,13 +261,14 @@ let P=null,role='viewer',back=false,eng=null;
 const open=id=>{if(id)hideNudge();for(const s of document.querySelectorAll('.sheet'))s.classList.toggle('open',s.id===id);};
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))open('');});
 const isGolf=()=>P&&P.kind==='golf';
-const GNAME={single:'싱글 기념패',holeinone:'홀인원 기념패',eagle:'이글 기념패',best:'라이프 베스트 기념패'};
+const GNAME={single:'싱글 기념패',even:'이븐파 기념패',holeinone:'홀인원 기념패',eagle:'이글 기념패',best:'라이프 베스트 기념패'};
+const gKey=()=>window.MaeumKinds?MaeumKinds.golfKey(P.content):(P.content.golf||{}).type;
 const TT=()=>((P&&P.content.title)||'').replace(/\s/g,''),FISH=/^(월척패|대물패|기록패)$/,HIKE=/^(완등패|등정패|종주패)$/;
 const FAM=/^(환갑|칠순|팔순|결혼|생신).*패$/;
 // 종류 구분은 js/kinds.js 목록을 따름 (없으면 예전 규칙)
 const kt=()=>{if(isGolf())return 'golf';const K=window.MaeumKinds;if(K)return K.lookOf(TT());return FISH.test(TT())||HIKE.test(TT())?'rec':FAM.test(TT())?'family':/축하패$/.test(TT())?'promo':'thanks';};
 const recG=()=>kt()==='golf'||kt()==='rec';
-const headline=()=>{const c=P.content,t=(c.title||'감사패').replace(/\s/g,'');return isGolf()?`${c.name}의 ${GNAME[(c.golf||{}).type]||t}`:kt()==='rec'?`${c.name}의 ${t}`:`${hon(c.name)}께 드리는 ${t}`;};
+const headline=()=>{const c=P.content,t=(c.title||'감사패').replace(/\s/g,'');return isGolf()?`${c.name}의 ${GNAME[gKey()]||t}`:kt()==='rec'?`${c.name}의 ${t}`:`${hon(c.name)}께 드리는 ${t}`;};
 const arrive=()=>isGolf()?'잊지 못할 라운드가 새겨졌습니다':kt()==='rec'?'잊지 못할 기록이 새겨졌습니다':kt()==='promo'?'축하의 마음이 도착했습니다':kt()==='family'?'사랑의 마음이 도착했습니다':kt()==='leave'?'그동안의 마음이 도착했습니다':'감사의 마음이 도착했습니다';
 const caps=()=>{const c=P.content;$('capT').textContent=headline();$('capS').textContent=c.from?`${c.from} 드림`:'';};
 
@@ -501,7 +502,9 @@ function startGate(as){
   else startGate(role);
   physInit();likeInit();rateInit();
   M.track('open',{id:ID,role,src:VSRC});
-  if((role==='admin'&&(NEW||!P.og_at||Date.parse(P.og_at)<Date.parse('2026-12-12T13:00:00Z')))||!P.og_at)setTimeout(makeOg,role==='admin'?1500:4500);
+  // '싱글'로 그려 둔 이븐파패의 카톡 그림은 만든 분이 관리 링크를 한 번 열 때 새로 그림
+  const oldEven=isGolf()&&gKey()==='even'&&Date.parse(P.og_at)<Date.parse('2026-12-26T00:00:00Z');
+  if((role==='admin'&&(NEW||oldEven||!P.og_at||Date.parse(P.og_at)<Date.parse('2026-12-12T13:00:00Z')))||!P.og_at)setTimeout(makeOg,role==='admin'?1500:4500);
 })();
 }
 </script>

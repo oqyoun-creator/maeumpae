@@ -2,7 +2,7 @@
 import '../js/kinds.js';
 const SB = 'https://rngsszebwkjanpibjsvf.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJuZ3NzemVid2tqYW5waWJqc3ZmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NDY2NTgsImV4cCI6MjExMjQyMjY1OH0.fUQBVoCwoqsrT3kmuAoaFofwI_m27AfEui44hw5YSKg';
-const GN = { single: '싱글 기념패', holeinone: '홀인원 기념패', eagle: '이글 기념패', best: '라이프 베스트 기념패' };
+const GN = { single: '싱글 기념패', even: '이븐파 기념패', holeinone: '홀인원 기념패', eagle: '이글 기념패', best: '라이프 베스트 기념패' };
 
 const hon=n=>{n=String(n||'').trim();return /님$/.test(n)?n:n+' 님';};
 
@@ -20,7 +20,7 @@ export async function onRequest(ctx) {
   let title, desc, img;
   if (P.kind === 'golf') {
     const g = c.golf || {};
-    title = `${c.name}의 ${GN[g.type] || '골프 기념패'}`;
+    title = `${c.name}의 ${GN[globalThis.MaeumKinds ? globalThis.MaeumKinds.golfKey(c) : g.type] || '골프 기념패'}`;
     const rec = (g.type === 'holeinone' || g.type === 'eagle') ? `${g.hole || ''}번 홀${g.dist ? ' · ' + g.dist : ''}` : `${g.score || ''}타`;
     desc = [rec, g.club, c.date].filter(Boolean).join(' · ') + ' — 열어서 돌려보고 축하 한마디를 남겨 주세요.';
     img = P.og_at ? `${SB}/storage/v1/object/public/maeum-og/${id}.jpg?v=${Date.parse(P.og_at)}` : `${url.origin}/og-golf.jpg`;
