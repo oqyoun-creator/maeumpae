@@ -116,9 +116,9 @@ details.ask .hint{font-size:13px;color:#7d7564;margin-top:6px;line-height:1.45}
 .gc-h b{font-size:18px}
 .gc-par{display:flex;gap:6px}
 .gc-par .chip{min-height:44px;padding:0 13px}
-.gc-pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;min-height:174px;align-content:start}
+.gc-pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;min-height:114px;align-content:start}
 .gc-pad button{height:54px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--dk);font:inherit;line-height:1.15;padding:0}
-.gc-pad b{display:block;font-size:19px}.gc-pad small{font-size:12px;color:#6c6555}
+.gc-pad b{display:block;font-size:19px}.gc-pad small{font-size:12px;color:#6c6555;white-space:nowrap}.gc-pad small.s{font-size:10px;letter-spacing:-.04em}
 .gc-pad .p0{border-color:var(--gold2);background:#fff8e6}
 .gc-pad [aria-pressed=true]{background:var(--dk);border-color:var(--dk);color:#fff}.gc-pad [aria-pressed=true] small{color:#d9d2c2}
 .gc-f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:14px;color:#4a4436}
@@ -438,7 +438,7 @@ function golfUI(){const G=D.golf,f=gRead(),r=gFind();
     const nums=Array.from({length:p*2-(p>=5?1:0)},(_,i)=>i+(p>=5?2:1)),more=v>p*2;
     $('gCard').innerHTML=row(0,'전반',f.out)+row(9,'후반',f.inn)
       +`<div class="gc-h"><b>${MG.where(gAt).replace(/\(.*\)/,'')}</b><div class="gc-par">${[3,4,5].map(n=>`<button type="button" class="chip" data-par="${n}" aria-pressed="${n===p}">파${n}</button>`).join('')}</div></div>`
-      +`<div class="gc-pad">${nums.map(n=>`<button type="button" class="${n===p?'p0':''}" data-n="${n}" aria-pressed="${n===v}"><b>${n}</b><small>${nm(n)}</small></button>`).join('')}<button type="button" data-n="more" aria-pressed="${more}"><b>${more?v:p*2+1+'~'}</b><small>${more?'한 타 더':'더 많이'}</small></button></div>`
+      +`<div class="gc-pad">${nums.map(n=>`<button type="button" class="${n===p?'p0':''}" data-n="${n}" aria-pressed="${n===v}"><b>${n}</b><small${nm(n).length>4?' class="s"':''}>${nm(n)}</small></button>`).join('')}<button type="button" data-n="more" aria-pressed="${more}"><b>${more?v:p*2+1+'~'}</b><small>${more?'한 타 더':'더 많이'}</small></button></div>`
       +`<div class="gc-f"><span>${f.n?`${f.done?'18홀':`${f.n}홀 입력`} · 합계 <b>${f.total}타</b> (파 ${f.done?f.parTotal:f.total-f.diff})`:'파를 확인하고 타수를 누르면 다음 홀로 넘어가요.'}</span>${f.n?`<span>${v==null?'':'<button type="button" data-clr="1">이 홀 비우기</button>'}</span>`:''}</div>`;}
   $('gRecL').textContent=G.mode!=='card'?'어떤 기록인가요':r.length>1?'이 라운드에 어울리는 패예요. 하나를 골라 주세요':'어울리는 패';
   const sh=r.slice(0,3),cur=r.find(x=>x.type===G.type);if(cur&&!sh.includes(cur))sh[2]=cur;

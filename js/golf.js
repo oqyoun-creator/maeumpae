@@ -65,7 +65,8 @@ function info(c){
   c=c||{};const m=/^~([a-z0-9]+)\.([a-z]*)\.([3-7]{18})?$/.exec(c.role||''),G=c.golf||{};
   if(m&&TYPES[m[1]])return {type:m[1],mark:MARKS[m[2]]?m[2]:'',par:m[3]?[...m[3]].map(Number):null};
   const t=byTitle[T(c.title)],own=TYPES[G.type]?G.type:'single',fit=t&&(TYPES[t].hole?G.hole:G.score); // 제목에 맞는 기록이 있을 때만 제목을 따름
-  return {type:fit?t:own,mark:'',par:null};
+  // 직접 적은 제목에 '이븐파'가 있으면 이븐파 (예: 첫 이븐파 기념). 타수로는 짐작하지 않음
+  return {type:fit?t:own==='single'&&/이븐파/.test(T(c.title))?'even':own,mark:'',par:null};
 }
 const nameOf=(type,mark)=>(mark&&mark!=='year'&&!(mark==='best'&&type==='best')?MARKS[mark]+' ':'')+TYPES[type].name;
 const plaqueName=c=>{const x=info(c);return `${nameOf(x.type,x.mark)} 기념패`;};
