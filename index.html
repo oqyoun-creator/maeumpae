@@ -434,7 +434,7 @@ function golfUI(){const G=D.golf,f=gRead(),r=gFind();
   const cd=G.by==='card',ask=!cd&&r.length&&!r[0].sure;
   $('gRecL').textContent=ask?'코스 파에 맞는 패를 골라 주세요':cd&&r.length>1?'이 라운드에 어울리는 패예요. 하나를 골라 주세요':'어울리는 패';
   const sh=r.slice(0,3),cur=r.find(x=>x.type===G.type);if(cur&&!sh.includes(cur))sh[2]=cur;
-  $('gRec').innerHTML=sh.length?sh.map((x,i)=>`<button type="button" class="reco" data-v="${x.type}" aria-pressed="${x.type===G.type}"><span><b>${GTITLE[x.type].replace(/\s/g,'')}</b><small>${x.why}</small></span>${i||x.sure===false?'':'<i>추천</i>'}</button>`).join('')
+  $('gRec').innerHTML=sh.length?sh.map((x,i)=>`<button type="button" class="reco" data-v="${x.type}" aria-pressed="${x.type===G.type}"><span><b>${GT[x.type].chip}${/패$/.test(GTITLE[x.type])?'패':''}</b><small>${x.why}</small></span>${i||x.sure===false?'':'<i>추천</i>'}</button>`).join('')
     :`<div class="hint">${!cd?(G.score?'라운드 기념패로 만들어 드려요. 아래에서 다른 패로 바꿀 수 있어요.':'타수를 넣으면 어울리는 패를 찾아 드려요.'):f.done?'라운드 기념패로 만들어 드려요. 아래에서 다른 패로 바꿀 수 있어요.':f.n?'18홀을 다 넣으면 이븐파·싱글 같은 기록을 찾아 드려요.':'스코어를 넣으면 이븐파·이글 같은 기록을 찾아 드려요.'}</div>`;
   $('gAllT').textContent=cd?'다른 패로 고르기':'이글·홀인원 등 직접 고르기';
   $('gType').innerHTML=Object.keys(GT).map(k=>`<button type="button" class="chip" data-v="${k}" aria-pressed="${k===G.type}">${GT[k].chip}</button>`).join('');
