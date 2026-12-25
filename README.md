@@ -13,3 +13,7 @@
 
 ## 찾는 패 의견
 만들기 1단계 묶음 아래 '찾는 패가 없나요?' 칸에 적은 내용은 Supabase `maeum_feedback` 표에 쌓여요(RPC `maeum_feedback`, 쓰기만 되고 밖에서는 읽을 수 없음). 모아 볼 때는 Supabase SQL 편집기에서 `select * from maeum_feedback order by created_at desc;`
+
+## 골프패 종류와 추천 규칙
+골프패 종류, 홀별 스코어 판정, 기본 문구는 `js/golf.js` 한 곳에 있어요(규칙 계산만, AI·서버 안 씀). 만들기 화면·3D 앞뒷면·받는 분 화면·카톡 미리보기가 같이 써요.
+DB는 그대로예요. 새 종류·뜻·홀별 파는 골프패에서 쓰지 않던 `role` 칸에 `~even.year.454344345443544354` 꼴로 담고, 옛 패는 제목과 `golf.type`으로 읽어요.

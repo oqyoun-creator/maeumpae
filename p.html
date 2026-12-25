@@ -247,6 +247,7 @@ body{transition:background .6s}
 <script src="js/plaque3d.js"></script>
 <script src="js/api.js"></script>
 <script src="js/kinds.js"></script>
+<script src="js/golf.js"></script>
 <script>
 const hon=n=>{n=String(n||'').trim();return /님$/.test(n)?n:n+' 님';};
 {
@@ -259,13 +260,13 @@ let P=null,role='viewer',back=false,eng=null;
 const open=id=>{if(id)hideNudge();for(const s of document.querySelectorAll('.sheet'))s.classList.toggle('open',s.id===id);};
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))open('');});
 const isGolf=()=>P&&P.kind==='golf';
-const GNAME={single:'싱글 기념패',holeinone:'홀인원 기념패',eagle:'이글 기념패',best:'라이프 베스트 기념패'};
+const MG=window.MaeumGolf; // 골프패 종류·기록 읽기 (js/golf.js)
 const TT=()=>((P&&P.content.title)||'').replace(/\s/g,''),FISH=/^(월척패|대물패|기록패)$/,HIKE=/^(완등패|등정패|종주패)$/;
 const FAM=/^(환갑|칠순|팔순|결혼|생신).*패$/;
 // 종류 구분은 js/kinds.js 목록을 따름 (없으면 예전 규칙)
 const kt=()=>{if(isGolf())return 'golf';const K=window.MaeumKinds;if(K)return K.lookOf(TT());return FISH.test(TT())||HIKE.test(TT())?'rec':FAM.test(TT())?'family':/축하패$/.test(TT())?'promo':'thanks';};
 const recG=()=>kt()==='golf'||kt()==='rec';
-const headline=()=>{const c=P.content,t=(c.title||'감사패').replace(/\s/g,'');return isGolf()?`${c.name}의 ${GNAME[(c.golf||{}).type]||t}`:kt()==='rec'?`${c.name}의 ${t}`:`${hon(c.name)}께 드리는 ${t}`;};
+const headline=()=>{const c=P.content,t=(c.title||'감사패').replace(/\s/g,'');return isGolf()?`${c.name}의 ${MG.plaqueName(c)}`:kt()==='rec'?`${c.name}의 ${t}`:`${hon(c.name)}께 드리는 ${t}`;};
 const arrive=()=>isGolf()?'잊지 못할 라운드가 새겨졌습니다':kt()==='rec'?'잊지 못할 기록이 새겨졌습니다':kt()==='promo'?'축하의 마음이 도착했습니다':kt()==='family'?'사랑의 마음이 도착했습니다':kt()==='leave'?'그동안의 마음이 도착했습니다':'감사의 마음이 도착했습니다';
 const caps=()=>{const c=P.content;$('capT').textContent=headline();$('capS').textContent=c.from?`${c.from} 드림`:'';};
 
@@ -341,7 +342,8 @@ $('preview').onclick=()=>{open('');startGate('viewer');};
 for(const t of document.querySelectorAll('[data-t]'))t.onclick=()=>{for(const x of document.querySelectorAll('[data-t]'))x.setAttribute('aria-selected',x===t);for(const p of document.querySelectorAll('[data-p]'))p.hidden=p.dataset.p!==t.dataset.t;};
 const EF={eName:'name',eRole:'role',eTitle:'title',eBody:'body',eDate:'date',eFrom:'from'};
 let eDesign=null;
-function fillEdit(){for(const id in EF){$(id).value=P.content[EF[id]]||'';$(id).oninput=()=>{P.content[EF[id]]=$(id).value;eng.setContent(P.content);caps();};}
+function fillEdit(){$('eRole').closest('.field').hidden=isGolf(); // 골프패는 이 칸에 기록 정보를 담아 두므로 고치지 않음
+  for(const id in EF){if(id==='eRole'&&isGolf())continue;$(id).value=P.content[EF[id]]||'';$(id).oninput=()=>{P.content[EF[id]]=$(id).value;eng.setContent(P.content);caps();};}
   eDesign={...P.design};$('ePre').innerHTML=PRE.map(([n],i)=>`<button type="button" class="chip" data-i="${i}">${n}</button>`).join('');}
 $('ePre').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;eDesign={...PRE[+b.dataset.i][1]};P.design=eDesign;eng.setDesign(eDesign);applyBg();});
 $('eAiB').onclick=async()=>{const b=$('eAiB');b.disabled=true;try{const r=await M.ai({mode:'design',prompt:$('eAiD').value});eDesign=r.design;P.design=eDesign;eng.setDesign(eDesign);applyBg();$('eMsg').textContent=r.why||'';}catch(e){$('eMsg').textContent='바꾸지 못했어요.';}b.disabled=false;};
@@ -387,7 +389,7 @@ async function makeOg(){
     const W=1200,H=630,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
     const cs=Plaque3D.bgColors(P.design.bg),g=x.createRadialGradient(W*.72,H*.3,0,W*.72,H*.3,W);g.addColorStop(0,cs[0]);g.addColorStop(.5,cs[1]);g.addColorStop(1,cs[2]);x.fillStyle=g;x.fillRect(0,0,W,H);
     const sw=shotC.width,sh=shotC.height,k=H/sh;x.drawImage(shotC,0,0,sw,sh,W-sw*k-10,0,sw*k,H);
-    const G=(P.content.golf||{}),golfRec=(G.type==='holeinone'||G.type==='eagle')?`${G.hole||''}번 홀${G.dist?' · '+G.dist:''}`:`${G.score||''}타`;
+    const G=(P.content.golf||{}),golfRec=isGolf()?MG.recLine(P.content):'';
     x.textBaseline='alphabetic';x.fillStyle='#d8b665';x.font='500 26px "Noto Sans KR", sans-serif';x.fillText(isGolf()?'마음패 · 골프 기념패':kt()==='rec'?'마음패 · 기념패':kt()==='promo'?'마음패 · 축하패':kt()==='family'?'마음패 · 가족 기념패':'마음패 · 감사패',72,170);
     x.fillStyle='#f3ede0';let fs=60;const head=headline();
     const lines=t=>{const out=[];let line='';for(const w of t.split(' ')){const tt=line?line+' '+w:w;if(x.measureText(tt).width>520&&line){out.push(line);line=w;}else line=tt;}out.push(line);return out;};
