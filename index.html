@@ -123,7 +123,7 @@ details.ask .hint{font-size:13px;color:#7d7564;margin-top:6px;line-height:1.45}
 .gc-pad [aria-pressed=true]{background:var(--dk);border-color:var(--dk);color:#fff}.gc-pad [aria-pressed=true] small{color:#d9d2c2}
 .gc-f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:14px;color:#4a4436}
 .gc-f button{min-height:44px;border:0;background:none;color:#6c6555;font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:0 4px}
-.recs{display:grid;gap:8px;margin-top:6px}
+.recs{display:grid;gap:8px;margin-top:6px}.recs:empty{display:none}.make:not(.gcard) #gAll summary{display:none}
 .reco{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;min-height:60px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--dk);font:inherit}
 .reco b{display:block;font-size:16px}.reco small{font-size:13px;color:#6c6555;line-height:1.35}
 .reco i{flex:none;font-style:normal;font-size:12px;font-weight:700;color:#7a5b16;background:#fbecc4;border-radius:99px;padding:3px 9px}
@@ -407,7 +407,7 @@ $('grps').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!
 // ---- 골프: 홀별 스코어 → 어울리는 패 (규칙은 js/golf.js)
 const gRead=()=>MG.read(D.golf.par,D.golf.card);
 let gAt=Math.max(0,Array.from({length:18},(_,i)=>+(D.golf.card||[])[i]||0).indexOf(0));
-const gSay=()=>{const f=D.golf.mode==='card'?gRead():null;if(!f&&!GT[D.golf.type].hole&&!D.golf.score)return '';if(f&&!f.n)return '';return MG.body(D.golf.type,D.golf.mark,f,D.golf.hole);};
+const gSay=()=>{const f=D.golf.mode==='card'?gRead():null;if(!f&&!GT[D.golf.type].hole&&!D.golf.score)return '';if(f&&!f.n)return '';return MG.body(D.golf.type,D.golf.mark,f||{...MG.read([],[]),total:+D.golf.score||0},D.golf.hole);};
 // 기본 문구는 직접 고치기 전까지만 스코어를 따라감
 function gSync(){const t=gSay();if(!D.body.trim()||D.body===D.golf.auto){D.body=t;$('iBody').value=t;}D.golf.auto=t;mk.setContent(content());persist();}
 function gSet(type,hole){const G=D.golf,was=GTITLE[G.type];G.type=type;if(hole){G.hole=String(hole);$('gHole').value=G.hole;}

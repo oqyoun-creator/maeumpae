@@ -91,7 +91,7 @@ function body(type,mark,f,hole){
     albatross:`${wh?wh+'에서 ':''}평생 한 번 보기 어렵다는 ${pre}알바트로스를 이루셨습니다.`,
     eagle:`${wh?`${wh}${f&&f.card[i]?` 파${f.par[i]}`:''}에서 `:''}${pre}이글을 이루셨습니다.`,
     under:`${P}${S?S+'로 마치며 ':''}${pre}언더파를 이루셨습니다.`,
-    even:`${P.replace("를 ","에 ")}꼭 맞춘 ${S?S+', ':''}${pre}이븐파를 이루셨습니다.`,
+    even:`${P?P.replace("를 ","에 ")+"꼭 맞춘 ":""}${S?S+', ':''}${pre}이븐파를 이루셨습니다.`,
     cycle:`파3, 파4, 파5에서 모두 버디를 잡아 ${pre}사이클 버디를 이루셨습니다.`,
     single:`${P}${S?S+'로 마치며 ':''}${pre}싱글을 이루셨습니다.`,
     birdie:`한 라운드에 ${f&&f.birdie.length?`버디 ${f.birdie.length}개를`:'버디를'} 잡으셨습니다.`,
