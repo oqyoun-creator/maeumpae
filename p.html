@@ -213,9 +213,7 @@ body{transition:background .6s}
 .heart small{font-size:11px;line-height:1.2;color:var(--mute)}
 .heart:active{transform:scale(.94)}
 .heart[aria-pressed=true]{border-color:rgba(216,182,101,.6);background:rgba(40,32,16,.6)}
-.flyh{position:fixed;z-index:4;pointer-events:none;font-size:22px;color:var(--gold);animation:flyh 1.3s ease-out forwards}
-@keyframes flyh{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-140px) scale(1.15)}}
-@media(prefers-reduced-motion:reduce){.flyh{display:none}}
+.pf{position:fixed;left:0;top:0;z-index:4;pointer-events:none;opacity:0;will-change:transform,opacity}
 #sRate .field{margin-top:16px}
 #sRate .lbl{display:block;font-size:14px;font-weight:500;margin-bottom:8px}
 #sRate .fine{font-size:13px;color:#7d7564;margin:14px 0 0}
@@ -441,11 +439,21 @@ function showMk(){if(role==='admin')return;const a=$('brand');a.href=mkHref('top
 // ---- 공감 (기기마다 한 번)
 const LKK='maeum.like.'+ID;
 function likeSet(on,n){const b=$('bLike');b.setAttribute('aria-pressed',on?'true':'false');b.querySelector('.hh').textContent=on?'♥':'♡';$('lkN').textContent=typeof n==='number'&&n>0?String(n):'';b.setAttribute('aria-label',on?'공감했어요':'공감하기');}
-function flyHearts(){const b=$('bLike').getBoundingClientRect();for(let i=0;i<5;i++){const h=document.createElement('span');h.className='flyh';h.textContent='♥';h.style.left=(b.left+b.width/2-10)+'px';h.style.top=(b.top+4)+'px';h.style.setProperty('--dx',(Math.random()*60-30)+'px');h.style.animationDelay=(i*90)+'ms';document.body.append(h);setTimeout(()=>h.remove(),1600+i*90);}}
+// 공감을 누르면 금빛 가루와 작은 꽃잎이 아이콘 둘레로 살짝 흩날림 (0.9초 안에 끝, 위로 40px 안쪽이라 패를 가리지 않음. 움직임 줄이기 설정이면 숫자만 바뀜)
+function likePetals(){const b=$('bLike'),ic=b.querySelector('.hh');
+  if(!b.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  ic.animate([{transform:'scale(1)'},{transform:'scale(1.3)',offset:.35},{transform:'scale(1)'}],{duration:380,easing:'ease-out'});
+  const r=ic.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,R=(a,z)=>a+Math.random()*(z-a),N=20;
+  for(let i=0;i<N;i++){const petal=i%3===0,e=document.createElement('i'),w=petal?R(7,10):R(2,4);e.className='pf';
+    e.style.cssText=petal?`width:${w}px;height:${w*.72}px;border-radius:100% 10% 100% 10%;background:linear-gradient(135deg,#fff3d9,${['#f0cfa0','#e8c08e','#f3dcb4'][i%9/3]})`:`width:${w}px;height:${w}px;border-radius:50%;background:${i%2?'#f0d48a':'#d8b665'};box-shadow:0 0 4px rgba(240,212,138,.7)`;
+    // 위쪽 반원으로 퍼졌다가 조금 내려앉음
+    const a=Math.PI*(1.05-1.1*(i+R(0,1))/N),d=petal?R(24,40):R(16,44),dx=Math.cos(a)*d*1.15,dy=-Math.max(0,Math.sin(a))*Math.min(d,38),t=(p,q,k,g)=>`translate(${x-w/2+dx*p}px,${y-w/2+dy*p+q}px) rotate(${k}deg) scale(${g})`,k=R(-90,90);
+    document.body.append(e);
+    e.animate([{opacity:0,transform:t(0,0,0,.4)},{opacity:1,transform:t(.75,0,k,1),offset:.35},{opacity:.9,transform:t(1,4,k*1.6,1),offset:.6},{opacity:0,transform:t(1.12,petal?18:12,k*2.4,.8)}],{duration:R(620,840),delay:R(0,50),easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>e.remove();}}
 function likeInit(){if(role==='admin')return;const b=$('bLike');b.hidden=false;
   let on=false;try{on=localStorage.getItem(LKK)==='1';}catch(e){}likeSet(on,P.likes);
   b.onclick=async()=>{if(b.getAttribute('aria-pressed')==='true'){toast('이미 마음을 보탰어요.');return;}
-    const n0=typeof P.likes==='number'?P.likes:0;likeSet(true,n0+1);flyHearts();b.disabled=true;
+    const n0=typeof P.likes==='number'?P.likes:0;likeSet(true,n0+1);likePetals();b.disabled=true;
     try{const n=await M.like(ID);if(typeof n==='number'){P.likes=n;likeSet(true,n);}try{localStorage.setItem(LKK,'1');}catch(e){}toast('마음을 보탰어요.');}
     catch(e){likeSet(false,n0);toast('지금은 공감을 보내지 못했어요. 잠시 뒤 다시 눌러 주세요.');}
     b.disabled=false;};}
