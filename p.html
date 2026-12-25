@@ -44,7 +44,8 @@ body{transition:background .6s}
 .bar{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;width:min(420px,calc(100vw - 24px));opacity:0;pointer-events:none;transition:opacity .8s;z-index:3}
 .bar.on{opacity:1;pointer-events:auto}
 .bar .btn{min-height:36px;padding:0 10px;font-size:13px}
-.bar .btn.main{width:100%;min-height:48px;font-size:16px}
+.bar .r1{display:flex;gap:8px}
+.bar .btn.main{flex:1;min-width:0;min-height:48px;font-size:16px}
 .bar .r2{display:flex;gap:8px}
 .bar .r2 .btn{flex:1}
 .bar .rp{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 4px;min-height:22px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
@@ -74,8 +75,7 @@ body{transition:background .6s}
 <div class="nudge" id="nudge" role="dialog" aria-live="polite"><button class="nx" id="nX" type="button" aria-label="닫기">×</button><b id="nT"></b><p id="nP"></p><div class="row2"><a class="btn gold" id="nGo" href="./"></a><button class="btn ghost" id="nLater" type="button">다음에</button></div></div>
 <div class="cap" id="cap"><span class="rpb" id="rpB">롤링페이퍼</span><h1 id="capT"></h1><p id="capS"></p></div>
 <div class="hint" id="hint">드래그해서 돌려보고, 두 손가락으로 확대해 보세요</div>
-<div class="bar" id="bar"><div class="rp"><span class="av" id="rpAv"></span><span><b id="rpT"></b><small id="rpS"></small></span></div><button class="btn gold main" id="bWrite" type="button">롤링페이퍼에 한마디 남기기</button><div class="r2"><button class="btn ghost" id="bList" type="button">롤링페이퍼 보기</button><button class="btn ghost" id="bShare" type="button">단톡방에 다시 올리기</button></div></div>
-<button class="heart" id="bLike" type="button" aria-label="공감하기" aria-pressed="false" hidden><span class="hh" aria-hidden="true">♡</span><b id="lkN"></b><small>공감</small></button>
+<div class="bar" id="bar"><div class="rp"><span class="av" id="rpAv"></span><span><b id="rpT"></b><small id="rpS"></small></span></div><div class="r1"><button class="btn gold main" id="bWrite" type="button">롤링페이퍼에 한마디 남기기</button><button class="heart" id="bLike" type="button" aria-label="공감하기" aria-pressed="false" hidden><span class="hl"><span class="hh" aria-hidden="true">♡</span><b id="lkN"></b></span><small>공감</small></button></div><div class="r2"><button class="btn ghost" id="bList" type="button">롤링페이퍼 보기</button><button class="btn ghost" id="bShare" type="button">단톡방에 다시 올리기</button></div></div>
 <div class="load" id="load"><span><span class="spin"></span>&nbsp; 감사패를 준비하고 있습니다</span></div>
 
 <style>
@@ -189,6 +189,8 @@ body{transition:background .6s}
 .physlink{display:block;margin:10px 0 0;padding:0;min-height:36px;border:0;background:none;color:#6c6555;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .physlink[hidden],.link.phys [hidden],#sPhys [hidden]{display:none}
 .link.phys .ok{margin:10px 0 0}
+#sPhys h2{font-size:21px}
+#sPhys .row .btn{padding:0 12px}
 #sPhys .sub{font-size:15px;line-height:1.65;margin-top:8px}
 #sPhys .fine{font-size:13px;color:#7d7564;margin:14px 0 0}
 #sPhys .thanks{background:var(--paper2);border-radius:14px;padding:14px 16px;margin-top:16px;font-size:15px}
@@ -202,13 +204,13 @@ body{transition:background .6s}
   <p class="fine">관심만 여쭤보는 거예요. 이름이나 연락처는 묻지 않아요.</p>
 </aside>
 <style>
-.heart{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 136px);z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:56px;min-height:60px;padding:6px 0;border-radius:18px;border:1px solid var(--line2);background:rgba(10,14,12,.5);color:var(--ink);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .8s,transform .15s}
-.heart.on{opacity:1;pointer-events:auto}
+.heart{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:64px;min-height:48px;padding:0 10px;border-radius:24px;border:1px solid var(--line2);background:rgba(10,14,12,.5);color:var(--ink);backdrop-filter:blur(6px);transition:transform .15s}
 .heart[hidden]{display:none}
-.heart .hh{font-size:24px;line-height:1;color:var(--gold)}
-.heart b{font:700 13px "Noto Sans KR",sans-serif;min-height:16px}
+.heart .hl{display:flex;align-items:center;gap:4px}
+.heart .hh{font-size:20px;line-height:1;color:var(--gold)}
+.heart b{font:700 14px/1 "Noto Sans KR",sans-serif}
 .heart b:empty{display:none}
-.heart small{font-size:11px;color:var(--mute)}
+.heart small{font-size:11px;line-height:1.2;color:var(--mute)}
 .heart:active{transform:scale(.94)}
 .heart[aria-pressed=true]{border-color:rgba(216,182,101,.6);background:rgba(40,32,16,.6)}
 .flyh{position:fixed;z-index:4;pointer-events:none;font-size:22px;color:var(--gold);animation:flyh 1.3s ease-out forwards}
@@ -464,9 +466,9 @@ function rateInit(){$('bRateA').onclick=rateOpen;$('bRateV').onclick=rateOpen;
 // ---- gate & reveal
 function chime(){try{const ac=new(window.AudioContext||window.webkitAudioContext)(),t0=ac.currentTime+.05;
   [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=t0+i*.24;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.14,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+2.4);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+2.5);});}catch(e){}}
-function showUI(){$('cap').classList.add('on');$('bar').classList.add('on');$('tr').classList.add('on');$('bLike').classList.add('on');$('hint').style.opacity=1;setTimeout(()=>$('hint').style.opacity=0,6000);}
+function showUI(){$('cap').classList.add('on');$('bar').classList.add('on');$('tr').classList.add('on');$('hint').style.opacity=1;setTimeout(()=>$('hint').style.opacity=0,6000);}
 function startGate(as){
-  const c=P.content;$('bar').classList.remove('on');$('cap').classList.remove('on');$('tr').classList.remove('on');$('bLike').classList.remove('on');
+  const c=P.content;$('bar').classList.remove('on');$('cap').classList.remove('on');$('tr').classList.remove('on');
   $('gName').textContent=`${hon(c.name)}께`;
   $('gTop').textContent=arrive();$('gFrom').textContent=c.from?`${c.from} 드림`:'';$('bOpen').textContent='열어보기';if(recG())$('gName').textContent=headline();
   eng.close();$('gate').classList.remove('off');
