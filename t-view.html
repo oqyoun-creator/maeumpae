@@ -255,7 +255,7 @@ window.THREE=Object.assign({},O,{WebGLRenderer:R,PMREMGenerator:class{fromScene(
 <script>
 (()=>{const f=window.fetch;window.fetch=(u,o)=>{if(/supabase/.test(u)){const b=o&&o.body?JSON.parse(o.body):{};let r=null;if(/maeum_get$/.test(u)){const m=JSON.parse(sessionStorage.getItem('mock')||'null');r=m;}window._calls=(window._calls||[]);window._calls.push([String(u).split('/').pop(),b]);return Promise.resolve(new Response(JSON.stringify(r),{status:200}));}return f(u,o);};})();
 </script>
-<script src="js/plaque3d.js"></script>
+<script>{const g=globalThis;const par='443545434443545345';sessionStorage.setItem('mock',JSON.stringify({id:'test0000',kind:'golf',role:'admin',write:'w',views:0,likes:0,created_at:'2026-12-25T00:00:00Z',og_at:null,content:{title:'이 글 패',role:'~eagle.year.454344345443544354',name:'홍길동 회장님',body:'2번 홀 파5에서 이글을 이루셨습니다. 올해 가장 빛난 이 순간을 진심으로 축하드립니다.',date:'2026년 12월 25일',from:'목요 라운딩 일동',golf:{type:'eagle',club:'푸른언덕CC',course:'동코스',score:'74',hole:'2',dist:'210m',iron:'5번 우드',mates:'박민수',card:[4,3,5,3,5,4,3,4,5,4,4,4,5,3,5,4,5,4]}},design:{body:'walnut',plate:'gold',font:'myeongjo',orn:'golf',shape:'rect',bg:'green'},messages:[{id:1,sig:'박민수',body:'제 눈으로 봤습니다!',witness:true}]}));}</script><script src="js/plaque3d.js"></script>
 <script src="js/api.js"></script>
 <script src="js/kinds.js"></script>
 <script src="js/golf.js"></script>

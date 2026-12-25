@@ -446,7 +446,7 @@ $('gCard').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(d.clr)G.card[gAt]=null;
   else if(d.n==='more'){const top=G.par[gAt]*2;G.card[gAt]=Math.min(20,G.card[gAt]>top?G.card[gAt]+1:top+1);}
   else if(d.n){const fresh=G.card[gAt]==null;G.card[gAt]=+d.n;if(fresh){const nx=G.card.findIndex((v,i)=>i>gAt&&!v),n2=nx<0?G.card.findIndex(v=>!v):nx;if(n2>=0)gAt=n2;}}
-  gPaint();});
+  gPaint();const q=d.i!=null?`[data-i="${d.i}"]`:d.par?`[data-par="${d.par}"]`:`[data-n="${d.n||G.par[gAt]}"]`,nb=$('gCard').querySelector(q);if(nb)nb.focus({preventScroll:true});});
 $('gRec').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;D.golf.pick=b.dataset.v;D.golf.hand=false;gPaint();});
 $('gType').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;D.golf.pick=b.dataset.v;D.golf.hand=true;gSet(b.dataset.v);gPaint();});
 $('gMark').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;D.golf.mark=b.dataset.v;D.golf.markSet=true;gPaint();});

@@ -455,7 +455,7 @@ $('gCard').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(d.clr)G.card[gAt]=null;
   else if(d.n==='more'){const top=G.par[gAt]*2;G.card[gAt]=Math.min(20,G.card[gAt]>top?G.card[gAt]+1:top+1);}
   else if(d.n){const fresh=G.card[gAt]==null;G.card[gAt]=+d.n;if(fresh){const nx=G.card.findIndex((v,i)=>i>gAt&&!v),n2=nx<0?G.card.findIndex(v=>!v):nx;if(n2>=0)gAt=n2;}}
-  gPaint();});
+  gPaint();const q=d.i!=null?`[data-i="${d.i}"]`:d.par?`[data-par="${d.par}"]`:`[data-n="${d.n||G.par[gAt]}"]`,nb=$('gCard').querySelector(q);if(nb)nb.focus({preventScroll:true});});
 $('gRec').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;D.golf.pick=b.dataset.v;D.golf.hand=false;gPaint();});
 $('gType').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;D.golf.pick=b.dataset.v;D.golf.hand=true;gSet(b.dataset.v);gPaint();});
 $('gMark').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;D.golf.mark=b.dataset.v;D.golf.markSet=true;gPaint();});
@@ -542,7 +542,7 @@ $('bCreate').onclick=async()=>{
     M.track('create',{id:r.id,src:REF?REF.src:''});
     M.store.addMine({id:r.id,admin:r.admin,write:r.write,name:c.name,at:Date.now()});
     M.store.setDraft(null);
-    location.href=`t-view.html?id=${r.id}&a=${encodeURIComponent(r.admin)}&new=1`;
+    sessionStorage.setItem('made',JSON.stringify(args));document.title=JSON.stringify(args);0&&`p.html?id=${r.id}&a=${encodeURIComponent(r.admin)}&new=1`;
   }catch(e){s.textContent='감사패를 만들지 못했어요. 네트워크를 확인하고 다시 눌러 주세요.';b.disabled=false;b.textContent=`${(D.title||defTitle()).replace(/\s/g,'')} 완성하기`;}
 };
 
@@ -567,5 +567,16 @@ if(mine.length){$('myLink').hidden=false;$('mine').hidden=false;
     a.href=`p.html?id=${encodeURIComponent(p.id)}&a=${encodeURIComponent(p.admin)}`;n.textContent=p.name+' 감사패';d.textContent=new Date(p.at).toLocaleDateString('ko-KR');a.append(n,d);li.append(a);$('mineList').append(li);}}
 }
 </script>
-</body>
+<script>
+setTimeout(()=>{const q=new URLSearchParams(location.search),$=i=>document.getElementById(i),set=(i,v)=>{$(i).value=v;$(i).dispatchEvent(new Event('input'));};
+if(!q.get('fill'))return;if(q.get('name'))set('iName',q.get('name'));
+(q.get('par')||'').split('').forEach((p,i)=>{$('gCard').querySelector('[data-i="'+i+'"]').click();$('gCard').querySelector('[data-par="'+p+'"]').click();});
+if(q.get('par'))$('gCard').querySelector('[data-i="0"]').click();
+for(const n of q.get('fill').split(','))$('gCard').querySelector('[data-n="'+n+'"]').click();
+if(q.get('pick'))$('gRec').querySelector('[data-v="'+q.get('pick')+'"]').click();
+if(q.get('mark')!=null)$('gMark').querySelector('[data-v="'+q.get('mark')+'"]').click();
+set('gClub','푸른언덕CC');set('gCourse','동코스');set('iFrom','목요 라운딩 일동');set('gMates','박민수 · 이준호');
+if(q.get('to'))for(let i=0;i<+q.get('to')-1;i++)[...document.querySelectorAll('[data-next]')].find(b=>+b.dataset.next===i+2).click();
+setTimeout(()=>{const e=q.get('see')&&$(q.get('see'));if(e)e.scrollIntoView({block:'center',behavior:'instant'});if(q.get('back'))$('mkFlip').click();if(q.get('make'))$('bCreate').click();},900);
+},1200);</script></body>
 </html>
