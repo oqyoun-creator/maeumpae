@@ -1,0 +1,14 @@
+<!DOCTYPE html><meta charset=utf-8><body style="margin:0;background:#22352c;color:#fff;font:14px sans-serif"><div id=i></div><script>
+const q=new URLSearchParams(location.search);document.write('<link rel=stylesheet href="/tfont?Nanum&m='+(q.get('m')||'ok')+'&p='+Date.now()+'">');</script><script src="js/vendor/three-maeum.min.js"></script>
+<script>
+(()=>{const c=document.createElement('canvas');if(c.getContext('webgl2')||c.getContext('webgl'))return;const O=THREE;
+class R{constructor(){this.domElement=document.createElement('canvas');this.shadowMap={};this.capabilities={getMaxAnisotropy:()=>1};}setPixelRatio(){}setSize(w,h){this.domElement.width=w*2;this.domElement.height=h*2;}
+render(s){const f=[];let root=null;s.traverse(o=>{if(o.isMesh&&o.material.map&&o.material.map.image&&o.material.map.image.width===1000&&o.material.map.image.height===1360)f.push(o);});if(!f.length)return;let r=f[0];while(r.parent&&r.parent!==s)r=r.parent;const m=f[Math.cos(r.rotation.y)<0?1:0],i=m.material.map.image,d=this.domElement,x=d.getContext('2d');x.fillStyle='#22352c';x.fillRect(0,0,d.width,d.height);const k=Math.min(d.width/1000,d.height/1360)*.98;x.drawImage(i,(d.width-1000*k)/2,(d.height-1360*k)/2,1000*k,1360*k);}}
+window.THREE=Object.assign({},O,{WebGLRenderer:R,PMREMGenerator:class{fromScene(){return{texture:null};}}});})();
+</script>
+<script>document.write('<script src="'+(q.get('old')?'t-old3d.js':'js/plaque3d.js')+'"><\/script>');</script>
+<div id=d style="width:480px;height:640px"></div><script>
+const e=Plaque3D.create(document.getElementById('d'),{still:true});
+e.set({kind:'plaque',content:{title:'첫 이븐파 기념',role:'',name:'윤원규 님',body:'올해 최고의 스코어를 기념하며 첫 이븐파를 축하드립니다.',date:'2026년 12월 25일',from:'윤원규'},design:{body:'walnut',plate:'gold',font:'myeongjo',orn:'classic',shape:'rect',bg:'forest'},messages:[],serial:'No. T'});
+const t0=Date.now();setInterval(()=>{document.getElementById('i').textContent=(q.get('old')?'고치기 전':'고친 뒤')+' · '+(q.get('m')||'ok')+' · '+Math.round((Date.now()-t0)/1000)+'초'},500);
+</script>
