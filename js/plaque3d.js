@@ -211,17 +211,25 @@
       c.textBaseline = 'alphabetic';
     }
     // 한글 웹폰트는 글자 묶음별로 나눠 받는다. 캔버스에 쓰는 글자의 묶음을 미리 받아야 다른 글꼴로 섞여 그려지지 않는다
-    const GL = new Map(); let glT;
+    // (글꼴 파일은 글자 묶음마다 따로 오므로, 하나가 늦거나 실패해도 도착한 것부터 다시 그린다)
+    const GL = new Map(); let glT, glP = Promise.resolve(), glR;
     function needGlyphs(font, txt) {
       if (!document.fonts || !txt) return;
       const k = font.replace(/\d+px/, '40px'), prev = GL.get(k) || ''; let add = '';
       for (const ch of String(txt)) if (ch.trim() && !prev.includes(ch) && !add.includes(ch)) add += ch;
       if (!add) return; GL.set(k, prev + add); clearTimeout(glT); glT = setTimeout(loadGlyphs, 0);
     }
+    const glyphsIn = () => { clearTimeout(glR); glR = setTimeout(() => repaintAll(), 40); };
     function loadGlyphs() {
-      const ps = []; for (const [k, t] of GL) { try { if (!document.fonts.check(k, t)) ps.push(document.fonts.load(k, t)); } catch (e) { } }
-      if (ps.length) Promise.all(ps).then(() => repaintAll(), () => { });
+      clearTimeout(glT);
+      // check()는 브라우저에 따라 아직 안 온 묶음도 왔다고 답할 때가 있어 믿지 않고 늘 load()로 기다린다 (이미 있으면 바로 끝남)
+      const ps = []; for (const [k, t] of GL) { try { ps.push(document.fonts.load(k, t).then(glyphsIn, () => { })); } catch (e) { } }
+      return glP = Promise.all(ps);
     }
+    // 화면이 그려진 뒤에 도착한 글꼴 묶음이 있으면 언제든 다시 그린다
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', glyphsIn);
+    // 사진·미리보기 그림을 뜨기 전에 글꼴을 기다림 (최대 3초)
+    const glyphsReady = () => Promise.race([loadGlyphs(), new Promise(r => setTimeout(r, 3000))]).then(() => { clearTimeout(glR); repaintAll(); });
     function writer(c, s) {
       // 가독성: 작은 글자는 획을 살짝 두껍게, 각인 하이라이트는 은은하게, 크리스탈은 빛나는 각인
       return (txt, y, font, x = TW / 2, al = 'center') => {
@@ -255,21 +263,52 @@
       return true;
     }
     function wreath(c, col, cx, cy, k) { c.save(); c.translate(cx, cy); c.scale(k, k); c.translate(-TW / 2, -cy); laurel(c, col, cy); c.restore(); c.fillStyle = col; star(c, cx, cy - 6, 20); }
+    // 골프 기록 읽기는 js/golf.js (없으면 예전처럼 golf.type만 봄)
+    function golfInfo() {
+      const C = st.content, G = C.golf || {}, K = globalThis.MaeumGolf, has = (G.card || []).some(v => typeof v === 'number');
+      if (!K) { const h = G.type === 'holeinone' || G.type === 'eagle'; return { hole: h, label: G.type === 'best' ? '라이프 베스트' : G.type === 'eagle' ? '이글' : h ? '홀인원' : '싱글', f: null, has }; }
+      const x = K.info(C); return { hole: !!K.TYPES[x.type].hole, label: K.label(C), f: has && x.par ? K.read(x.par, G.card) : null, has };
+    }
+    // 타수 한 칸: 이글보다 좋으면 채운 동그라미, 버디는 빈 동그라미
+    function scoreCell(c, s, t, f, i, x, y, px) {
+      const v = f.card[i]; if (v == null) return; const d = v === 1 ? -9 : v - f.par[i], r = px * .72, cy = y - px * .35;
+      if (d <= -1) {
+        c.beginPath(); c.arc(x, cy, r, 0, Math.PI * 2);
+        if (d <= -2) {
+          c.fillStyle = s.ink; c.fill(); const font = F('b', px), dark = st.design.plate === 'blackgold' || st.design.plate === 'etch';
+          needGlyphs(font, String(v)); c.font = font; c.textAlign = 'center'; c.fillStyle = dark ? '#14181a' : '#fff6dc'; c.fillText(String(v), x, y); return;
+        }
+        c.strokeStyle = s.ink; c.lineWidth = 2.5; c.stroke();
+      }
+      t(String(v), y, F('b', px), x);
+    }
     function paintGolfFront() {
       const s = PS[st.design.plate] || PS.gold, c = fCv.getContext('2d'), t = writer(c, s), C = st.content, G = C.golf || {}, off = st.design.shape === 'arch' ? 50 : 0;
+      const I = golfInfo(), sans = '"Noto Sans KR", sans-serif', fitF = (txt, w, px, max) => { c.font = F(w, px); const m = c.measureText(txt).width; return F(w, m > max ? Math.floor(px * max / m) : px); };
       ground(c, s);
       c.save(); c.globalAlpha = st.design.plate === 'etch' ? .06 : .045; golferIcon(c, s.acc, TW / 2 + 10, 760 + off, 3.4); c.restore();
-      t(C.title || '싱 글 패', 220 + off, F('b', 110)); underTitle(c, s, 268 + off);
-      t(C.name || '', 352 + off, F('b', 60));
-      const big = (txt, small) => { c.font = F('b', 190); const w = c.measureText(txt).width; c.font = F('r', 54); const w2 = small ? c.measureText(small).width + 10 : 0; const x0 = TW / 2 - (w + w2) / 2; t(txt, 555 + off, F('b', 190), x0, 'left'); if (small) t(small, 555 + off, F('r', 54), x0 + w + 10, 'left'); };
-      if (G.type === 'holeinone' || G.type === 'eagle') {
-        if (String(G.hole || '').trim()) big(String(G.hole).trim(), '번 홀');
-        const d = [G.dist && (G.dist + (/[a-z가-힣]/i.test(G.dist) ? '' : 'm')), G.iron].filter(Boolean).join(' · ');
-        t(G.type === 'eagle' ? ('이글' + (d ? ' · ' + d : '')) : (d || '홀인원'), 625 + off, F('r', 38));
-      } else { if (String(G.score || '').trim()) big(String(G.score).trim(), '타'); t(G.type === 'best' ? '라이프 베스트' : '싱글', 625 + off, '600 32px "Noto Sans KR", sans-serif'); }
-      t([G.club, G.course].filter(Boolean).join(' · '), 700 + off, F('r', 40));
-      t(C.date || '', 752 + off, F('r', 32));
-      let fs = 36, lines; const top0 = 790 + off, box = 230 - off;
+      const T0 = C.title || '싱 글 패', cd = !!I.f, Y = cd ? { t: 205, u: 252, n: 334, b: 508, l: 566, p: 618 } : { t: 220, u: 268, n: 352, b: 555, l: 625, p: 700 }, bp = cd ? 168 : 190;
+      t(T0, Y.t + off, fitF(T0, 'b', 110, 780)); underTitle(c, s, Y.u + off);
+      t(C.name || '', Y.n + off, F('b', 60));
+      const big = (txt, small) => { c.font = F('b', bp); const w = c.measureText(txt).width; c.font = F('r', 54); const w2 = small ? c.measureText(small).width + 10 : 0; const x0 = TW / 2 - (w + w2) / 2; t(txt, Y.b + off, F('b', bp), x0, 'left'); if (small) t(small, Y.b + off, F('r', 54), x0 + w + 10, 'left'); };
+      if (I.hole) { if (String(G.hole || '').trim()) big(String(G.hole).trim(), '번 홀'); }
+      else if (String(G.score || '').trim()) big(String(G.score).trim(), '타');
+      const lab = [I.label, I.hole && G.dist && (G.dist + (/[a-z가-힣]/i.test(G.dist) ? '' : 'm')), I.hole && G.iron].filter(Boolean).join(' · ');
+      c.font = `600 32px ${sans}`; const lw = c.measureText(lab).width; t(lab, Y.l + off, `600 ${lw > 800 ? Math.floor(32 * 800 / lw) : 32}px ${sans}`);
+      const place = [G.club, G.course].filter(Boolean).join(' · ');
+      let top0, box;
+      if (cd) {
+        const pd = [place, C.date].filter(Boolean).join(' · '); t(pd, Y.p + off, fitF(pd, 'r', 34, 800));
+        // 앞면 홀별 스코어: 전반·후반 두 줄
+        const f = I.f, x0 = 110, cw = (TW - 220) / 10;
+        for (let b = 0; b < 2; b++) {
+          const y = 645 + off + b * 92, s0 = b * 9; c.save(); c.globalAlpha = .55; c.strokeStyle = s.acc; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x0, y); c.lineTo(TW - x0, y); if (b) { c.moveTo(x0, y + 92); c.lineTo(TW - x0, y + 92); } c.stroke(); c.restore();
+          for (let i = 0; i < 9; i++) { const x = x0 + (i + .5) * cw; t(String(s0 + i + 1), y + 26, `500 20px ${sans}`, x); scoreCell(c, s, t, f, s0 + i, x, y + 73, 38); }
+          const sm = b ? f.inn : f.out; t(b ? '후반' : '전반', y + 26, `700 20px ${sans}`, x0 + 9.5 * cw); t(sm ? String(sm) : '', y + 73, F('b', 38), x0 + 9.5 * cw);
+        }
+        top0 = 845 + off; box = (G.mates ? 1068 : 1105) - top0;
+      } else { t(place, 700 + off, F('r', 40)); t(C.date || '', 752 + off, F('r', 32)); top0 = 790 + off; box = 230 - off; }
+      let fs = 36, lines;
       for (; fs >= 24; fs -= 2) { c.font = F('r', fs); lines = wrap(c, C.body, 720); if (lines.length * fs * 1.6 <= box) break; }
       const lh = fs * 1.6, top = top0 + (box - lines.length * lh) / 2 + fs; lines.forEach((l, i) => t(l, top + i * lh, F('r', fs)));
       if (G.mates) t('동반자  ' + G.mates, TH - 250, F('r', 32));
@@ -319,16 +358,26 @@
       if (card) {
         const sc = st.content.golf.card, x0 = 95, cw = (TW - 190) / 10, sum = a => a.reduce((p, v) => p + (typeof v === 'number' ? v : 0), 0);
         t('스코어카드', 160 + off, F('b', 64)); underTitle(c, s, 200 + off);
-        c.strokeStyle = s.acc; c.lineWidth = 1.5;
+        const f = golfInfo().f, rows = f ? [36, 68, 122] : [44, 110], hT = rows[rows.length - 1], pitch = f ? 134 : 125; let base = 540;
         [[0, 'OUT'], [9, 'IN']].forEach(([st0, lab], b) => {
-          const y = 240 + off + b * 125, row = sc.slice(st0, st0 + 9);
-          for (let i = 0; i <= 10; i++) { c.beginPath(); c.moveTo(x0 + i * cw, y); c.lineTo(x0 + i * cw, y + 110); c.stroke(); }
-          for (const yy of [y, y + 44, y + 110]) { c.beginPath(); c.moveTo(x0, yy); c.lineTo(x0 + 10 * cw, yy); c.stroke(); }
-          for (let i = 0; i < 9; i++) { t(String(st0 + i + 1), y + 32, '500 24px "Noto Sans KR", sans-serif', x0 + i * cw + cw / 2); const v = row[i]; t(typeof v === 'number' ? String(v) : '', y + 92, F('b', 40), x0 + i * cw + cw / 2); }
-          t(lab, y + 32, '700 22px "Noto Sans KR", sans-serif', x0 + 9.5 * cw); t(String(sum(row) || ''), y + 92, F('b', 40), x0 + 9.5 * cw);
+          const y = 240 + off + b * pitch, row = sc.slice(st0, st0 + 9), sans = '"Noto Sans KR", sans-serif';
+          c.strokeStyle = s.acc; c.lineWidth = 1.5;
+          for (let i = 0; i <= 10; i++) { c.beginPath(); c.moveTo(x0 + i * cw, y); c.lineTo(x0 + i * cw, y + hT); c.stroke(); }
+          for (const yy of [0, ...rows]) { c.beginPath(); c.moveTo(x0, y + yy); c.lineTo(x0 + 10 * cw, y + yy); c.stroke(); }
+          const hy = f ? 27 : 32, sy = f ? 109 : 92;
+          for (let i = 0; i < 9; i++) {
+            const x = x0 + i * cw + cw / 2; t(String(st0 + i + 1), y + hy, `500 24px ${sans}`, x);
+            if (f) { t(String(f.par[st0 + i]), y + 60, `400 22px ${sans}`, x); scoreCell(c, s, t, f, st0 + i, x, y + sy, 36); }
+            else { const v = row[i]; t(typeof v === 'number' ? String(v) : '', y + sy, F('b', 40), x); }
+          }
+          t(lab, y + hy, `700 22px ${sans}`, x0 + 9.5 * cw); if (f) t(`파 ${b ? f.parIn : f.parOut}`, y + 60, `400 20px ${sans}`, x0 + 9.5 * cw); t(String(sum(row) || ''), y + sy, F('b', f ? 36 : 40), x0 + 9.5 * cw);
         });
-        t(`합계 ${sum(sc)}`, 540 + off, F('b', 44));
-        t('함께한 마음', 615 + off, F('b', 40)); top = 650 + off;
+        if (f) {
+          t(f.done ? `합계 ${f.total}타 · 파 ${f.parTotal}` : `${f.n}홀 합계 ${f.total}타`, 556 + off, F('b', 42));
+          const cnt = [['홀인원', f.ace], ['알바트로스', f.albatross], ['● 이글', f.eagle], ['○ 버디', f.birdie], ['파', f.pars], ['보기', f.bogey]].filter(a => a[1].length).map(a => `${a[0]} ${a[1].length}`).join('   ');
+          t(cnt, 598 + off, '500 26px "Noto Sans KR", sans-serif'); base = 582;
+        } else t(`합계 ${sum(sc)}`, 540 + off, F('b', 44));
+        t('함께한 마음', base + 75 + off, F('b', 40)); top = base + 110 + off;
       } else {
         // 뒷면 상단 장식: 분류 장식 → 골프 표시 → 월계관
         const bc = drawCrest(c, s, TW / 2, 190 + off, 340, 240);
@@ -537,7 +586,7 @@
     const api = {
       set(o) { const kc = o.kind && o.kind !== st.kind; if (o.kind) st.kind = o.kind; if (o.content) st.content = { ...o.content }; if (o.design) st.design = { ...st.design, ...o.design }; if (o.messages) st.messages = o.messages; if ('serial' in o) st.serial = o.serial; if ('emptyBack' in o) st.emptyBack = o.emptyBack; st.witness = st.messages.filter(x => x.witness).length; build(); if (kc) front(); },
       setKind(k) { st.kind = k; build(); front(); },
-      setContent(cn) { st.content = { ...cn }; clearTimeout(repaintT); repaintT = setTimeout(paintFront, 100); },
+      setContent(cn) { st.content = { ...cn }; clearTimeout(repaintT); repaintT = setTimeout(() => { paintFront(); if (st.kind === 'golf') paintBack(); }, 100); },
       setDesign(dz) { st.design = { ...st.design, ...dz }; build(); },
       setMessages(m, serial) { st.messages = m || []; st.witness = st.messages.filter(x => x.witness).length; if (serial !== undefined) st.serial = serial; paintBack(); paintFront(); },
       flip(toBack) { baseY = toBack ? Math.PI : 0; sway = true; front(); },
@@ -547,6 +596,7 @@
       showNow() { phase = 'idle'; cloth.visible = false; spot.intensity = SPOT; spotB.intensity = SPOTB; ctl.enabled = true; },
       repaint() { paintFront(); paintBack(); },
       async snapshot(lines = [], o = {}) {
+        if (document.fonts) await glyphsReady();
         // 장식 이미지가 아직 안 왔으면 잠깐 기다렸다가 다시 그림
         if (crestKind() === 'img') { const key = ORN_IMG[titleKey()]; if (!ornImg(key)) { await new Promise(r => { ornImg(key, r); setTimeout(r, 2500); }); repaintAll(); } }
         // 제목은 사진 위쪽 별도 띠에 넣고, 상패 장면은 그 아래에 둔다 (겹침 방지)
