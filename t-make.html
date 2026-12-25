@@ -269,6 +269,7 @@ window.THREE=Object.assign({},O,{WebGLRenderer:R,PMREMGenerator:class{fromScene(
 (()=>{const f=window.fetch;window.fetch=(u,o)=>{if(/supabase/.test(u)){const b=o&&o.body?JSON.parse(o.body):{};let r=null;if(/maeum_get$/.test(u)){const m=JSON.parse(sessionStorage.getItem('mock')||'null');r=m;}window._calls=(window._calls||[]);window._calls.push([String(u).split('/').pop(),b]);return Promise.resolve(new Response(JSON.stringify(r),{status:200}));}return f(u,o);};})();
 </script>
 <script src="js/plaque3d.js"></script>
+<script>if(/fresh/.test(location.search))localStorage.removeItem("maeum.v1");</script>
 <script src="js/api.js"></script>
 <script src="js/kinds.js"></script>
 <script src="js/golf.js"></script>
@@ -569,6 +570,7 @@ if(mine.length){$('myLink').hidden=false;$('mine').hidden=false;
 </script>
 <script>
 setTimeout(()=>{const q=new URLSearchParams(location.search),$=i=>document.getElementById(i),set=(i,v)=>{$(i).value=v;$(i).dispatchEvent(new Event('input'));};
+if(q.get('total')){set('iName','홍길동 회장님');$('gMode').querySelector('[data-v=total]').click();$('gType').querySelector('[data-v="'+q.get('total')+'"]').click();set('gScore','72');set('gHole','11');setTimeout(()=>$('gMode').scrollIntoView({block:'center',behavior:'instant'}),900);return;}
 if(!q.get('fill'))return;if(q.get('name'))set('iName',q.get('name'));
 (q.get('par')||'').split('').forEach((p,i)=>{$('gCard').querySelector('[data-i="'+i+'"]').click();$('gCard').querySelector('[data-par="'+p+'"]').click();});
 if(q.get('par'))$('gCard').querySelector('[data-i="0"]').click();
