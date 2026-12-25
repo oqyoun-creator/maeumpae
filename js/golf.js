@@ -54,6 +54,15 @@ function find(f){
   }
   return ORDER.filter(k=>r[k]).map(k=>r[k]);
 }
+// 총 타수만 알 때: 코스 파를 모르므로 파 70~73 어디서나 맞는 것만 sure(추천), 나머지는 조건을 적어 고르게 함
+function findTotal(v){
+  const t=num(v),r=[],add=(type,ok,sure,why)=>{if(ok)r.push({type,sure,why});};if(!t||t<60||t>=100)return r;
+  add('even',t>=70&&t<=73,false,`코스 파가 ${t}라면`);
+  add('under',t<=72,false,t<70?'파 70 이상 코스라면':`코스 파가 ${t+1} 이상이라면`);
+  add('single',t>=71&&t<=82,t>=74&&t<=79,t<74?`코스 파가 ${t-1} 이하라면`:t<=79?`${t}타, 70대 타수`:`코스 파가 ${t-9} 이상이라면`);
+  add('break90',t>=80&&t<=89,true,`${t}타, 80타대`);add('break100',t>=90,true,`${t}타, 90타대`);
+  return r.sort((a,b)=>b.sure-a.sure);
+}
 const defMark=t=>t==='even'||t==='eagle'?'year':'';
 
 // ---- 저장: 새 DB 칸 없이, 골프패에서 쓰지 않던 직함(role) 칸에 '~종류.뜻.파18자리'로 담음 ----
@@ -105,5 +114,5 @@ function body(type,mark,f,hole){
     :mark==='best'&&type!=='best'?'골프 인생 최고의 기록을 진심으로 축하드립니다.':mark==='first'?'처음이라 더 특별한 이날을 진심으로 축하드립니다.':'그날의 푸른 잔디와 환호를 오래 기억하겠습니다.';
   return `${lead} ${tail}`;
 }
-g.MaeumGolf={TYPES,ORDER,MARKS,DEFPAR,read,find,defMark,pack,legacy,info,nameOf,plaqueName,recLine,label,body,where};
+g.MaeumGolf={TYPES,ORDER,MARKS,DEFPAR,read,find,findTotal,defMark,pack,legacy,info,nameOf,plaqueName,recLine,label,body,where};
 })(globalThis);
