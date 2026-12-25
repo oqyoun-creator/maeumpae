@@ -44,7 +44,8 @@ body{transition:background .6s}
 .bar{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;width:min(420px,calc(100vw - 24px));opacity:0;pointer-events:none;transition:opacity .8s;z-index:3}
 .bar.on{opacity:1;pointer-events:auto}
 .bar .btn{min-height:36px;padding:0 10px;font-size:13px}
-.bar .btn.main{width:100%;min-height:48px;font-size:16px}
+.bar .r1{display:flex;gap:8px}
+.bar .btn.main{flex:1;min-width:0;min-height:48px;font-size:16px}
 .bar .r2{display:flex;gap:8px}
 .bar .r2 .btn{flex:1}
 .bar .rp{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 4px;min-height:22px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
@@ -74,8 +75,7 @@ body{transition:background .6s}
 <div class="nudge" id="nudge" role="dialog" aria-live="polite"><button class="nx" id="nX" type="button" aria-label="닫기">×</button><b id="nT"></b><p id="nP"></p><div class="row2"><a class="btn gold" id="nGo" href="./"></a><button class="btn ghost" id="nLater" type="button">다음에</button></div></div>
 <div class="cap" id="cap"><span class="rpb" id="rpB">롤링페이퍼</span><h1 id="capT"></h1><p id="capS"></p></div>
 <div class="hint" id="hint">드래그해서 돌려보고, 두 손가락으로 확대해 보세요</div>
-<div class="bar" id="bar"><div class="rp"><span class="av" id="rpAv"></span><span><b id="rpT"></b><small id="rpS"></small></span></div><button class="btn gold main" id="bWrite" type="button">롤링페이퍼에 한마디 남기기</button><div class="r2"><button class="btn ghost" id="bList" type="button">롤링페이퍼 보기</button><button class="btn ghost" id="bShare" type="button">단톡방에 다시 올리기</button></div></div>
-<button class="heart" id="bLike" type="button" aria-label="공감하기" aria-pressed="false" hidden><span class="hh" aria-hidden="true">♡</span><b id="lkN"></b><small>공감</small></button>
+<div class="bar" id="bar"><div class="rp"><span class="av" id="rpAv"></span><span><b id="rpT"></b><small id="rpS"></small></span></div><div class="r1"><button class="btn gold main" id="bWrite" type="button">롤링페이퍼에 한마디 남기기</button><button class="heart" id="bLike" type="button" aria-label="공감하기" aria-pressed="false" hidden><span class="hl"><span class="hh" aria-hidden="true">♡</span><b id="lkN"></b></span><small>공감</small></button></div><div class="r2"><button class="btn ghost" id="bList" type="button">롤링페이퍼 보기</button><button class="btn ghost" id="bShare" type="button">단톡방에 다시 올리기</button></div></div>
 <div class="load" id="load"><span><span class="spin"></span>&nbsp; 감사패를 준비하고 있습니다</span></div>
 
 <style>
@@ -152,7 +152,7 @@ body{transition:background .6s}
   <h2>롤링페이퍼</h2><p class="sub" id="lSub"></p>
   <ul class="list" id="lList"></ul>
   <p class="sub" style="margin-top:18px">이 감사패는 지금 받은 링크로 언제든 다시 열어 볼 수 있어요.</p>
-  <button class="physlink" id="bPhysV" type="button" hidden>이 패를 실물 상패로 간직하기 ›</button>
+  <button class="physlink" id="bPhysV" type="button" hidden>실물 상패도 있다면 어떨까요? ›</button>
   <button class="physlink" id="bRateV" type="button">마음패에 바라는 점 남기기 ›</button>
 </aside>
 
@@ -165,7 +165,7 @@ body{transition:background .6s}
     <div class="stats"><div><b id="stM">0</b><span>모인 한마디</span></div><div><b id="stV">0</b><span>열어 본 횟수</span></div><div><b id="stL">0</b><span>공감</span></div></div>
     <div class="link"><h3>감사패 링크 — 이거 하나면 돼요</h3><p>받는 분과 함께할 사람 모두에게 같은 링크를 보내세요. 누구나 열어 보고 롤링페이퍼에 언제든 한마디를 남길 수 있어요.</p><code id="lkV"></code><div class="row"><button class="btn light sm" data-copy="lkV" type="button">복사</button><button class="btn dark sm" id="shV" type="button">카톡으로 보내기</button></div><button class="btn light sm" id="preview" type="button" style="width:100%;margin-top:8px">받는 분 화면 미리보기</button></div>
     <div class="link warn"><h3>관리 링크 보관</h3><p>수정·삭제는 이 링크로만 할 수 있어요. 나에게 카톡으로 보내 두세요.</p><code id="lkA"></code><div class="row"><button class="btn light sm" data-copy="lkA" type="button">복사</button></div></div>
-    <div class="link phys"><h3>실물 상패로도 드리기 <small class="soon">준비 중</small></h3><p>지금 만든 디자인 그대로 실물 상패로 만들어 보내 드리는 걸 준비하고 있어요. 뒷면 QR로 이 패와 한마디를 계속 볼 수 있어요.</p><div class="row"><button class="btn light sm" id="bPhysA" type="button">관심 있어요 · 5만 9천 원부터</button></div></div>
+    <div class="link phys"><h3>실물 상패도 있다면 어떨까요? <small class="soon">구상 중</small></h3><p>아직 정해진 건 아니고, 앞으로 만들어 볼까 생각하고 있어요. 이 패를 실물 상패로도 드릴 수 있다면 관심 있으세요?</p><div class="row"><button class="btn light sm" id="bPhysA" type="button">관심 있어요</button></div><p class="ok" id="phDoneA" role="status" hidden><b>고마워요.</b> 만들지 정할 때 참고할게요.</p></div>
     <button class="physlink" id="bRateA" type="button">마음패 써 보니 어떠셨어요? 한 줄 남기기 ›</button>
   </div>
   <div class="panel" data-p="edit" hidden>
@@ -187,32 +187,30 @@ body{transition:background .6s}
 .link.phys{background:#fbf6ea;border-color:#e3d3a8}
 .link h3 .soon{font:500 12px "Noto Sans KR",sans-serif;color:#8a6a1d;background:#f3e4b8;border-radius:99px;padding:2px 8px}
 .physlink{display:block;margin:10px 0 0;padding:0;min-height:36px;border:0;background:none;color:#6c6555;font-size:14px;text-decoration:underline;text-underline-offset:3px}
-.physlink[hidden],#sPhys [hidden]{display:none}
-#sPhys .field{margin-top:16px}
-#sPhys .lbl{display:block;font-size:14px;font-weight:500;margin-bottom:8px}
-#sPhys .chip small{color:inherit;opacity:.75;margin-left:4px}
+.physlink[hidden],.link.phys [hidden],#sPhys [hidden]{display:none}
+.link.phys .ok{margin:10px 0 0}
+#sPhys h2{font-size:21px}
+#sPhys .row .btn{padding:0 12px}
+#sPhys .sub{font-size:15px;line-height:1.65;margin-top:8px}
 #sPhys .fine{font-size:13px;color:#7d7564;margin:14px 0 0}
 #sPhys .thanks{background:var(--paper2);border-radius:14px;padding:14px 16px;margin-top:16px;font-size:15px}
 </style>
-<aside class="sheet" id="sPhys" aria-label="실물 상패">
+<aside class="sheet" id="sPhys" aria-label="실물 상패 관심">
   <div class="grab"></div><button class="x" data-close type="button" aria-label="닫기">×</button>
-  <h2 id="phT">실물 상패로도 드리기</h2><p class="sub" id="phS">지금 디자인 그대로 실물 상패로 만들어 보내 드리는 걸 준비하고 있어요. 관심을 알려 주시면 준비하는 데 큰 도움이 돼요.</p>
-  <div class="field" id="phWhoF" hidden><span class="lbl">어느 쪽이세요?</span><div class="chips" data-ph="who"><button class="chip" type="button" data-v="receiver" aria-pressed="false">이 패를 받은 사람</button><button class="chip" type="button" data-v="guest" aria-pressed="false">함께 마음을 남긴 사람</button></div></div>
-  <div class="field" id="phToF" hidden><span class="lbl">누가 받으면 좋을까요?</span><div class="chips" data-ph="to"><button class="chip" type="button" data-v="self" aria-pressed="false">내가 받아서 직접 전하기</button><button class="chip" type="button" data-v="direct" aria-pressed="false">받는 분께 바로 보내기</button></div></div>
-  <div class="field"><span class="lbl">어떤 재질이 좋을까요?</span><div class="chips" data-ph="mat"><button class="chip" type="button" data-v="아크릴" aria-pressed="false">아크릴<small>5만 9천 원~</small></button><button class="chip" type="button" data-v="크리스탈" aria-pressed="false">크리스탈<small>8만 9천 원~</small></button><button class="chip" type="button" data-v="원목" aria-pressed="false">원목<small>11만 9천 원~</small></button></div></div>
+  <h2>실물 상패도 있다면 어떨까요?</h2><p class="sub">아직 정해진 건 아니고, 앞으로 만들어 볼까 생각하고 있어요. 이 패를 실물 상패로도 간직할 수 있다면 관심 있으세요?</p>
   <div class="status" id="phMsg"></div>
-  <div class="row"><button class="btn dark" id="phGo" type="button">관심 있어요</button></div>
-  <div class="thanks" id="phDone" hidden><b>고마워요.</b> 실물 상패를 열 때 꼭 참고할게요.</div>
-  <p class="fine">아직 주문이나 결제는 받지 않아요. 연락처도 묻지 않아요. 가격은 예상이에요.</p>
+  <div class="row"><button class="btn light" id="phNo" data-close type="button">지금은 괜찮아요</button><button class="btn dark" id="phGo" type="button">관심 있어요</button></div>
+  <div class="thanks" id="phDone" role="status" hidden><b>고마워요.</b> 만들지 정할 때 참고할게요.</div>
+  <p class="fine">관심만 여쭤보는 거예요. 이름이나 연락처는 묻지 않아요.</p>
 </aside>
 <style>
-.heart{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 136px);z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:56px;min-height:60px;padding:6px 0;border-radius:18px;border:1px solid var(--line2);background:rgba(10,14,12,.5);color:var(--ink);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .8s,transform .15s}
-.heart.on{opacity:1;pointer-events:auto}
+.heart{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:64px;min-height:48px;padding:0 10px;border-radius:24px;border:1px solid var(--line2);background:rgba(10,14,12,.5);color:var(--ink);backdrop-filter:blur(6px);transition:transform .15s}
 .heart[hidden]{display:none}
-.heart .hh{font-size:24px;line-height:1;color:var(--gold)}
-.heart b{font:700 13px "Noto Sans KR",sans-serif;min-height:16px}
+.heart .hl{display:flex;align-items:center;gap:4px}
+.heart .hh{font-size:20px;line-height:1;color:var(--gold)}
+.heart b{font:700 14px/1 "Noto Sans KR",sans-serif}
 .heart b:empty{display:none}
-.heart small{font-size:11px;color:var(--mute)}
+.heart small{font-size:11px;line-height:1.2;color:var(--mute)}
 .heart:active{transform:scale(.94)}
 .heart[aria-pressed=true]{border-color:rgba(216,182,101,.6);background:rgba(40,32,16,.6)}
 .flyh{position:fixed;z-index:4;pointer-events:none;font-size:22px;color:var(--gold);animation:flyh 1.3s ease-out forwards}
@@ -412,26 +410,17 @@ async function makeOg(){
 // ---- 나도 만들기 (referral)
 function mkHref(src){return isGolf()?`./?ref=${ID}&src=${src}#golf`:`./?ref=${ID}&src=${src}`;}
 let nudged=false,nudgeT=0;
-// ---- 실물 상패 관심 (결제·연락처 없음, 의견칸 표에 한 줄)
-const PH={who:'',to:'',mat:''},PHK='maeum.phys.'+ID;
-function physOpen(){const adm=role==='admin';
-  $('phT').textContent=adm?'실물 상패로도 드리기':'이 패를 실물 상패로 간직하기';
-  $('phWhoF').hidden=adm;$('phToF').hidden=!adm;$('phMsg').textContent='';
-  let sent=false;try{sent=localStorage.getItem(PHK)==='1';}catch(e){}$('phDone').hidden=!sent;$('phGo').disabled=sent;$('phGo').textContent=sent?'관심을 보냈어요':'관심 있어요';
-  open('sPhys');}
-function physInit(){
-  if($('bPhysA'))$('bPhysA').onclick=physOpen;
-  if(role!=='admin'){$('bPhysV').hidden=false;$('bPhysV').onclick=physOpen;}
-  for(const g of document.querySelectorAll('#sPhys .chips'))g.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;PH[g.dataset.ph]=b.dataset.v;for(const c of g.querySelectorAll('.chip'))c.setAttribute('aria-pressed',c===b?'true':'false');$('phMsg').textContent='';};
-  $('phGo').onclick=async()=>{const adm=role==='admin',side=adm?PH.to:PH.who;
-    if(!side){$('phMsg').textContent=adm?'누가 받으면 좋을지 골라 주세요.':'어느 쪽이신지 골라 주세요.';return;}
-    if(!PH.mat){$('phMsg').textContent='재질을 하나 골라 주세요.';return;}
-    const b=$('phGo');b.disabled=true;
-    const live=location.hostname==='maeumpae.pages.dev';
-    try{await M.rpc('maeum_feedback',{p_body:`실물관심|${PH.mat}|${side}|${ID}`,p_group:live?'physical':'physical-test',p_kind:adm?'maker':PH.who});
-      try{localStorage.setItem(PHK,'1');}catch(e){}$('phDone').hidden=false;b.textContent='관심을 보냈어요';toast('관심을 보냈어요. 고마워요.');}
-    catch(e){b.disabled=false;$('phMsg').textContent='보내지 못했어요. 잠시 뒤 다시 눌러 주세요.';}};
-}
+// ---- 실물 상패 관심 (아직 구상 중인 서비스, 관심만 한 번 묻기. 의견칸 표에 한 줄)
+// 기록: '실물관심|재질|쪽|패ID'. 지금은 재질을 묻지 않아 '-'. 링크 하나를 받는 분·함께한 분이 같이 써서 보는 쪽은 'viewer'로 묶음. 예전 줄은 재질·receiver·guest가 있음. 셀 때는 grp='physical'
+const PHK='maeum.phys.'+ID;
+function physSent(on){const a=role==='admin',b=$(a?'bPhysA':'phGo');b.disabled=on;b.textContent=on?'관심을 전했어요':'관심 있어요';$(a?'phDoneA':'phDone').hidden=!on;if(!a)$('phNo').hidden=on;}
+async function physSend(){const a=role==='admin',side=a?'maker':'viewer',b=$(a?'bPhysA':'phGo');b.disabled=true;$('phMsg').textContent='';
+  try{await M.rpc('maeum_feedback',{p_body:`실물관심|-|${side}|${ID}`,p_group:location.hostname==='maeumpae.pages.dev'?'physical':'physical-test',p_kind:side});
+    try{localStorage.setItem(PHK,'1');}catch(e){}physSent(true);}
+  catch(e){b.disabled=false;const t='보내지 못했어요. 잠시 뒤 다시 눌러 주세요.';if(a)toast(t);else $('phMsg').textContent=t;}}
+function physInit(){let sent=false;try{sent=localStorage.getItem(PHK)==='1';}catch(e){}physSent(sent);
+  $('bPhysA').onclick=physSend;$('phGo').onclick=physSend;
+  if(role!=='admin'){$('bPhysV').hidden=false;$('bPhysV').onclick=()=>open('sPhys');}}
 function hideNudge(){$('nudge').classList.remove('on');}
 function nudge(kind){
   if(role==='admin'||nudged)return;
@@ -479,9 +468,9 @@ function rateInit(){$('bRateA').onclick=rateOpen;$('bRateV').onclick=rateOpen;
 // ---- gate & reveal
 function chime(){try{const ac=new(window.AudioContext||window.webkitAudioContext)(),t0=ac.currentTime+.05;
   [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=t0+i*.24;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.14,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+2.4);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+2.5);});}catch(e){}}
-function showUI(){$('cap').classList.add('on');$('bar').classList.add('on');$('tr').classList.add('on');$('bLike').classList.add('on');$('hint').style.opacity=1;setTimeout(()=>$('hint').style.opacity=0,6000);}
+function showUI(){$('cap').classList.add('on');$('bar').classList.add('on');$('tr').classList.add('on');$('hint').style.opacity=1;setTimeout(()=>$('hint').style.opacity=0,6000);}
 function startGate(as){
-  const c=P.content;$('bar').classList.remove('on');$('cap').classList.remove('on');$('tr').classList.remove('on');$('bLike').classList.remove('on');
+  const c=P.content;$('bar').classList.remove('on');$('cap').classList.remove('on');$('tr').classList.remove('on');
   $('gName').textContent=`${hon(c.name)}께`;
   $('gTop').textContent=arrive();$('gFrom').textContent=c.from?`${c.from} 드림`:'';$('bOpen').textContent='열어보기';if(recG())$('gName').textContent=headline();
   eng.close();$('gate').classList.remove('off');
