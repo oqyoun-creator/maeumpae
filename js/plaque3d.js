@@ -320,7 +320,7 @@
         top0 = 845 + off; box = (G.mates ? 1068 : 1105) - top0;
       } else { t(place, 700 + off, F('r', 40)); t(C.date || '', 752 + off, F('r', 32)); top0 = 790 + off; box = 230 - off; }
       let fs = 36, lines;
-      for (; fs >= 24; fs -= 2) { c.font = F('r', fs); lines = (cd ? wrapWords : wrap)(c, C.body, 720); if (lines.length * fs * 1.6 <= box && !(cd && fs > 28 && lines.length > 1 && lines[lines.length - 1].length < 5)) break; }
+      for (; fs >= 24; fs -= 2) { c.font = F('r', fs); lines = wrapWords(c, C.body, 720); if (lines.length * fs * 1.6 <= box && !(cd && fs > 28 && lines.length > 1 && lines[lines.length - 1].length < 5)) break; }
       const lh = fs * 1.6, top = top0 + (box - lines.length * lh) / 2 + fs; lines.forEach((l, i) => t(l, top + i * lh, F('r', fs)));
       if (G.mates) t('동반자  ' + G.mates, TH - 250, F('r', 32));
       t(C.from || '', TH - 185, F('b', 44));
