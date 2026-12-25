@@ -27,16 +27,18 @@ header nav{display:flex;gap:8px}
 .hero p{color:#cfc8b6;font-size:17px;max-width:30em;margin:20px 0 28px}
 .hero .cta{display:flex;gap:10px;flex-wrap:wrap}
 .hero .note{font-size:13px;color:var(--mute);margin-top:14px}
-.quick{display:flex;gap:8px;max-width:480px;padding:6px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid var(--line2)}
-.quick input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font-size:16px;padding:0 14px}
+.quick{display:grid;gap:10px;max-width:480px}
+.quick input{width:100%;min-width:0;min-height:48px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid var(--line2);color:var(--ink);font-size:16px;padding:0 20px}
+.quick .btn{width:100%;min-height:54px;font-size:17px}
 .quick input::placeholder{color:#9d9785}
 .quick input:focus{outline:none}
-.quick:focus-within{border-color:var(--gold)}
+.quick input:focus{border-color:var(--gold)}
 .more{display:inline-block;margin-top:14px;font-size:14px;color:var(--mute);text-underline-offset:3px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #heroStage{position:relative;height:min(78svh,720px);border-radius:24px;overflow:hidden;background:transparent!important}
 .tag{position:absolute;left:16px;bottom:14px;font-size:12px;color:var(--mute);background:rgba(0,0,0,.35);padding:4px 10px;border-radius:99px}
-@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);min-height:auto;padding-top:64px;gap:0;text-align:center}.hero h1{font-size:clamp(30px,8vw,40px)}.hero p{margin:12px auto 18px;font-size:15px}.quick{margin-inline:auto}#heroStage{height:40svh;order:-1}}
+.heroflip{position:absolute;right:14px;bottom:10px;z-index:1}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);min-height:auto;padding-top:56px;gap:0;text-align:center}.hero h1{font-size:clamp(30px,8vw,40px)}.hero p{margin:12px auto 18px;font-size:15px}.quick{margin-inline:auto}#heroStage{height:clamp(40svh,100svh - 320px,50svh);order:-1}}
 </style>
 </head>
 <body>
@@ -47,11 +49,11 @@ header nav{display:flex;gap:8px}
     <div class="refnote" id="refNote" hidden>받으신 마음패처럼, 이제 고마운 분께 직접 전해 보세요</div>
     <h1>실물보다 오래 남는<br><em>3D 감사패</em></h1>
     <p>이름과 고마운 마음만 적으세요. 문구와 디자인은 AI가 다듬고, 함께한 사람들의 한마디는 상패 뒷면에 새겨 링크 하나로 전합니다.</p>
-    <form class="quick" id="quick" autocomplete="off"><label class="sr" for="qName">받는 분 이름</label><input id="qName" maxlength="30" placeholder="받는 분 이름 · 예: 김영수 팀장님" enterkeyhint="go"><button class="btn gold" type="submit">만들기</button></form>
+    <form class="quick" id="quick" autocomplete="off"><button class="btn gold" type="submit">무료로 만들기</button><label class="sr" for="qName">받는 분 이름 (선택)</label><input id="qName" maxlength="30" placeholder="받는 분 이름부터 적어도 돼요 (선택)" enterkeyhint="go"></form>
     <div><a class="more" href="#how">어떻게 전해지나요</a><span class="more" style="margin:0 10px">·</span><span class="more" style="margin:0 6px 0 0">바로 만들기</span><a class="more" href="#leave" data-go="leave">퇴임패</a><span class="more" style="margin:0 6px">·</span><a class="more" href="#promo" data-go="promo">승진 축하패</a><span class="more" style="margin:0 6px">·</span><a class="more" href="#golf" data-go="golf">골프 싱글패</a></div>
     <div class="note">만드는 데 3분 · 받는 분은 앱 설치 없이 카톡 링크로 바로 열어요</div>
   </div>
-  <div id="heroStage"><span class="tag">손가락으로 돌려보세요</span></div>
+  <div id="heroStage"><span class="tag">손가락으로 돌려보세요</span><button class="btn sm heroflip" id="heroFlip" type="button">뒷면 한마디 보기</button></div>
 </section>
 
 
@@ -328,7 +330,10 @@ const HERO={
  family:{c:{role:'사랑하는 어머니',name:'이순자 여사님',body:'평생 저희를 위해 애써 주신 어머니, 뜻깊은 날을 진심으로 축하드립니다. 늘 건강하시고 오래오래 곁에 계셔 주세요.',from:'아들 딸 손주 일동'},d:()=>PRESETS[0].d,m:[['큰아들','어머니, 사랑합니다.'],['막내딸','늘 건강하세요!'],['손녀 서윤','할머니 최고!']]}};
 let heroK='';
 function heroFor(){const h=HERO[D.kind]||HERO.plaque,g=D.kind==='golf';const title=g?'싱 글 패':D.kind==='plaque'&&!SB_()?'감 사 패':defTitle(),k=D.kind+title;if(k===heroK)return;const first=!heroK;heroK=k;
-  hero.set({kind:g?'golf':'plaque',content:{title,role:'',date:'2026년 12월 10일',...h.c},design:h.d(),messages:h.m.map(([sig,body])=>({sig,body,witness:g&&sig==='박민수'})),serial:'No. 20261210-SAMPLE'});if(!first)hero.front();}
+  hero.set({kind:g?'golf':'plaque',content:{title,role:'',date:'2026년 12월 10일',...h.c},design:h.d(),messages:h.m.map(([sig,body])=>({sig,body,witness:g&&sig==='박민수'})),serial:'No. 20261210-SAMPLE'});if(!first)heroSide(false);}
+let heroBack=false;
+function heroSide(b){heroBack=b;hero.flip(b);$('heroFlip').textContent=b?'앞면 보기':'뒷면 한마디 보기';}
+$('heroFlip').addEventListener('click',()=>heroSide(!heroBack));
 $('heroStage').style.background='transparent';
 
 // maker preview
