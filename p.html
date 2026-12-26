@@ -159,11 +159,12 @@ body{transition:background .6s}
 <aside class="sheet" id="sAdmin" aria-label="감사패 관리">
   <div class="grab"></div><button class="x" data-close type="button" aria-label="닫기">×</button>
   <h2>감사패 관리</h2><p class="sub">이 화면은 관리 링크로만 열려요.</p>
-  <div class="done" id="aDone" hidden><b>감사패가 완성됐어요.</b> 아래 링크 하나를 받는 분과 함께할 사람들에게 보내세요. 한마디는 언제든 계속 쌓여요.</div>
+  <div class="done" id="aDone" hidden><b>감사패가 완성됐어요.</b> 먼저 한마디를 부탁하고, 모이면 받는 분께 보내세요. 링크는 하나예요.</div>
   <div class="tabs" role="tablist"><button role="tab" data-t="send" aria-selected="true" type="button">전하기</button><button role="tab" data-t="edit" aria-selected="false" type="button">문구·디자인</button><button role="tab" data-t="msgs" aria-selected="false" type="button">메시지</button></div>
   <div class="panel" data-p="send">
     <div class="stats"><div><b id="stM">0</b><span>모인 한마디</span></div><div><b id="stV">0</b><span>열어 본 횟수</span></div><div><b id="stL">0</b><span>공감</span></div></div>
-    <div class="link"><h3>감사패 링크 — 이거 하나면 돼요</h3><p>받는 분과 함께할 사람 모두에게 같은 링크를 보내세요. 누구나 열어 보고 롤링페이퍼에 언제든 한마디를 남길 수 있어요.</p><code id="lkV"></code><div class="row"><button class="btn light sm" data-copy="lkV" type="button">복사</button><button class="btn dark sm" id="shV" type="button">카톡으로 보내기</button></div><button class="btn light sm" id="preview" type="button" style="width:100%;margin-top:8px">받는 분 화면 미리보기</button></div>
+    <div class="link"><h3><b>1</b><span id="askT">동료에게 한마디 부탁하기</span></h3><p>남긴 말은 뒷면에 새겨져요. 받는 분께 보내기 전에 먼저 부탁해 보세요.</p><button class="btn gold" id="askM" type="button" style="width:100%">동료에게 한마디 부탁하기</button></div>
+    <div class="link"><h3><b>2</b>받는 분께 보내기</h3><p>한마디가 모이면 받는 분께 보내세요. 보낸 뒤에도 같은 링크에서 누구나 한마디를 남길 수 있어요.</p><code id="lkV"></code><div class="row"><button class="btn light sm" data-copy="lkV" type="button">복사</button><button class="btn dark sm" id="shV" type="button">받는 분께 보내기</button></div><button class="btn light sm" id="preview" type="button" style="width:100%;margin-top:8px">받는 분 화면 미리보기</button></div>
     <div class="link warn"><h3>관리 링크 보관</h3><p>수정·삭제는 이 링크로만 할 수 있어요. 나에게 카톡으로 보내 두세요.</p><code id="lkA"></code><div class="row"><button class="btn light sm" data-copy="lkA" type="button">복사</button></div></div>
     <div class="link phys"><h3>실물 상패도 있다면 어떨까요? <small class="soon">구상 중</small></h3><p>아직 정해진 건 아니고, 앞으로 만들어 볼까 생각하고 있어요. 이 패를 실물 상패로도 드릴 수 있다면 관심 있으세요?</p><div class="row"><button class="btn light sm" id="bPhysA" type="button">관심 있어요</button></div><p class="ok" id="phDoneA" role="status" hidden><b>고마워요.</b> 만들지 정할 때 참고할게요.</p></div>
     <button class="physlink" id="bRateA" type="button">마음패 써 보니 어떠셨어요? 한 줄 남기기 ›</button>
@@ -330,11 +331,13 @@ $('wDel').onclick=async()=>{const mine=M.store.msg(ID);if(!mine)return;
 // ---- admin
 function renderAdmin(){
   if(role!=='admin')return;const L=M.links({id:P.id,write:P.write,admin:AT});
+  {const w=(kt()==='family'?'가족에게':recG()?'함께한 분들께':'동료에게')+' 한마디 부탁하기';$('askT').textContent=w;$('askM').textContent=w;}
   $('lkV').textContent=L.view;$('lkA').textContent=L.admin;
   $('stM').textContent=(P.messages||[]).length;$('stV').textContent=P.views||0;$('stL').textContent=P.likes||0;
   renderList('aList',true);
 }
 for(const b of document.querySelectorAll('[data-copy]'))b.onclick=async()=>{if(b.dataset.copy==='lkV')M.track('share',{id:ID,src:'m_copy',role});try{await navigator.clipboard.writeText($(b.dataset.copy).textContent);toast('복사했어요.');}catch(e){toast('길게 눌러 복사해 주세요.');}};
+$('askM').onclick=async()=>{const r=await M.share('한마디 부탁드려요',`${headline()}를 함께 준비하고 있어요. 아래 링크에서 한마디를 남겨 주시면 뒷면에 새겨져요. 받는 분께는 아직 비밀이에요.`,$('lkV').textContent+'&v=m');if(r!=='cancel')M.track('share',{id:ID,src:'m_ask_'+r,role});if(r==='copied')toast('부탁하는 글과 링크를 복사했어요. 단톡방에 붙여 넣어 주세요.');if(r==='fail')toast('아래 링크를 길게 눌러 복사해 주세요.');};
 $('shV').onclick=async()=>{const r=await M.share(arrive(),recG()?`${headline()}가 완성됐습니다. 열어 보고 롤링페이퍼에 축하 한마디 남겨 주세요. 동반자는 '함께했어요'로 기록을 확인해 주세요.`:`${headline()}가 도착했습니다. 열어 보고 롤링페이퍼에 ${kt()==='promo'?'축하 ':''}한마디 남겨 주세요.`,$('lkV').textContent+'&v=m');M.track('share',{id:ID,src:'m_'+r,role});if(r==='copied')toast('보낼 문구와 링크를 복사했어요.');};
 $('preview').onclick=()=>{open('');startGate('viewer');};
 for(const t of document.querySelectorAll('[data-t]'))t.onclick=()=>{for(const x of document.querySelectorAll('[data-t]'))x.setAttribute('aria-selected',x===t);for(const p of document.querySelectorAll('[data-p]'))p.hidden=p.dataset.p!==t.dataset.t;};

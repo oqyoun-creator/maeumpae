@@ -157,7 +157,7 @@ details.ask .hint{font-size:13px;color:#7d7564;margin-top:6px;line-height:1.45}
         <details class="ask" id="gAll"><summary id="gAllT">다른 패로 고르기</summary><div class="chips" id="gType"></div></details></div>
       <div class="field golf-only"><span class="lbl">어떤 의미인가요</span><div class="chips" id="gMark"></div><div class="hint">스코어만으로는 알 수 없어요. 맞는 뜻을 골라 주세요.</div></div>
       <div class="golf-only">
-        <div class="field"><label for="gClub">골프장</label><input class="in" id="gClub" maxlength="40" placeholder="예: 레이크사이드CC"></div>
+        <div class="field"><label for="gClub">골프장</label><input class="in" id="gClub" maxlength="40" placeholder="예: 예시CC"></div>
         <div class="field"><label for="gCourse">코스 (선택)</label><input class="in" id="gCourse" maxlength="30" placeholder="예: 서코스"></div>
         <div class="g-hole"><div class="field g-holeno"><label for="gHole">홀 번호</label><input class="in" id="gHole" maxlength="3" inputmode="numeric" placeholder="예: 7"></div>
           <div class="field"><label for="gDist">거리 (선택)</label><input class="in" id="gDist" maxlength="10" placeholder="예: 165m"></div>
@@ -251,7 +251,7 @@ details.ask .hint{font-size:13px;color:#7d7564;margin-top:6px;line-height:1.45}
 footer{padding:28px max(5vw,18px) calc(28px + env(safe-area-inset-bottom));color:var(--mute);font-size:13px;border-top:1px solid rgba(255,255,255,.06)}
 </style>
 <section class="mine" id="mine" hidden><h2>이 기기에서 만든 감사패</h2><ul id="mineList"></ul></section>
-<footer>마음패 · 3D 감사패 서비스 (베타) · <a href="retire">퇴직·이직 감사 문구 예시</a></footer>
+<footer>마음패 · 3D 감사패 서비스 (베타) · <a href="retire">퇴직·이직 감사 문구</a> · <a href="congrats">승진 축하 문구</a> · <a href="goodbye">퇴사 인사 문구</a></footer>
 <style>
 .fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));transform:translateY(calc(100% + 48px));transition:transform .35s;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .fab.on{transform:translateY(0)}
@@ -350,7 +350,7 @@ const HERO={
  plaque:{c:{role:'마케팅본부 팀장',name:'김영수 팀장님',body:'15년 동안 한결같은 열정으로 팀을 이끌어 주셨습니다. 함께한 시간에 깊이 감사드리며 새로운 출발을 진심으로 응원합니다.',from:'마케팅본부 임직원 일동'},d:()=>PRESETS[0].d,m:[['박지현','팀장님 덕분에 많이 배웠습니다!'],['이준호','함께한 프로젝트들, 오래 기억할게요.'],['최수아','새 출발을 응원합니다.']]},
  leave:{c:{role:'마케팅본부 팀장',name:'김영수 팀장님',body:'32년 동안 한결같은 걸음으로 회사의 오늘을 일궈 주셨습니다. 함께한 모든 날에 깊이 감사드리며 새로운 길을 진심으로 응원합니다.',from:'마케팅본부 임직원 일동'},d:()=>PRESETS_L[0].d,m:[['박지현','팀장님 덕분에 많이 배웠습니다!'],['이준호','늘 건강하시고 자주 뵈어요.'],['최수아','새 출발을 응원합니다.']]},
  promo:{c:{role:'마케팅본부 상무',name:'김영수 상무님',body:'입사 동기 중 가장 먼저 임원의 자리에 오르신 것을 진심으로 축하드립니다. 늘 앞에서 길을 열어 주신 그 걸음을 계속 응원하겠습니다.',from:'마케팅본부 임직원 일동'},d:()=>PRESETS_P[0].d,m:[['박지현','상무님, 진심으로 축하드립니다!'],['이준호','늘 배우는 마음으로 따르겠습니다.'],['최수아','새 자리에서도 응원합니다.']]},
- golf:{c:{name:'이정훈 회장님',body:'흔들림 없는 스윙으로 마침내 싱글의 꿈을 이루셨습니다. 그날의 푸른 잔디와 함성을 오래 기억하겠습니다.',from:'목요 라운딩 일동',golf:{type:'single',club:'레이크사이드CC',course:'서코스',score:'78',mates:'박민수 · 이준호'}},d:()=>PRESETS_G[0].d,m:[['박민수','78타, 제 눈으로 봤습니다!'],['이준호','다음 라운드도 기대할게요.'],['최수아','회장님 축하드려요!']]},
+ golf:{c:{name:'이정훈 회장님',body:'흔들림 없는 스윙으로 마침내 싱글의 꿈을 이루셨습니다. 그날의 푸른 잔디와 함성을 오래 기억하겠습니다.',from:'목요 라운딩 일동',golf:{type:'single',club:'예시CC',course:'서코스',score:'78',mates:'박민수 · 이준호'}},d:()=>PRESETS_G[0].d,m:[['박민수','78타, 제 눈으로 봤습니다!'],['이준호','다음 라운드도 기대할게요.'],['최수아','회장님 축하드려요!']]},
  hike:{c:{role:'100대 명산 완등 · 한라산 백록담',name:'최민호 대장님',body:'3년 동안 매달 한 번, 마침내 100번째 정상에 서셨습니다. 함께 걸은 모든 길에 감사하며 이 기록을 오래 기억하겠습니다.',from:'토요 산악회 일동'},d:()=>PRESETS_H[0].d,m:[['정은지','대장님 덕분에 끝까지 올랐어요!'],['한도윤','다음 산도 함께 가요.'],['오세린','완등 축하드립니다.']]},
  fish:{c:{role:'붕어 42cm · 충주호',name:'박영철 회장님',body:'새벽 네 시의 입질, 삼십 분의 씨름 끝에 뜰채에 담긴 42cm. 그날 물가의 환호를 오래 기억하겠습니다.',from:'충주 낚시회 일동'},d:()=>PRESETS_F[0].d,m:[['김태호','제가 뜰채 잡았습니다!'],['윤성민','평생 기록 축하드려요.'],['이재원','다음엔 저도 한 수 배울게요.']]},
  award:{c:{role:'2026 송년회 · 영업 부문',name:'김영수 팀장님',body:'한 해 동안 흔들림 없는 열정으로 팀의 목표를 앞장서 이끌어 주셨습니다. 그 땀과 노력을 기려 이 상을 드립니다.',from:'마케팅본부 임직원 일동'},d:()=>PRESETS_A[0].d,m:[['박지현','팀장님, 수상 축하드립니다!'],['이준호','올해 최고의 주인공이세요.'],['최수아','내년에도 함께 달려요.']]},
@@ -523,7 +523,7 @@ let REF=null;
 try{const q=new URLSearchParams(location.search),ref=(q.get('ref')||'').toLowerCase();
   if(/^[a-z0-9]{8}$/.test(ref)){REF={ref,src:(q.get('src')||'').slice(0,16)};sessionStorage.setItem('maeum.ref',JSON.stringify(REF));history.replaceState(null,'',location.pathname+location.hash);}
   else REF=JSON.parse(sessionStorage.getItem('maeum.ref')||'null');}catch(e){}
-if(REF&&!/^#(golf|leave|promo|award)$/.test(location.hash)){$('refNote').hidden=false;}
+if(REF&&!/^#(golf|leave|promo|award|plaque)$/.test(location.hash)){$('refNote').hidden=false;}
 // 첫 화면 방문 기록 (패에서 '나도 만들기'로 왔으면 그 패 번호와 버튼 위치)
 M.track('home',{id:REF&&REF.ref,src:REF?REF.src:''});
 
@@ -547,10 +547,10 @@ $('bCreate').onclick=async()=>{
 // golf entry
 function startKind(k,e){if(e)e.preventDefault();if(k==='golf'){D.last.hobby='golf';if(!gRead().n)D.golf.type='single';}setKind(k);if(k==='golf'){const was=D.title;if(!was||ALLT().includes(was)){D.title=GTITLE[D.golf.type];$('iTitle').value=D.title;}}applyKind();mk.setContent(content());persist();go(1);setTimeout(()=>$('iName').focus({preventScroll:true}),450);}
 for(const a of document.querySelectorAll('[data-go]'))a.addEventListener('click',e=>startKind(a.dataset.go,e));
-{const h=location.hash.slice(1);if(/^(golf|leave|promo|award)$/.test(h))setTimeout(()=>{startKind(h);
+{const h=location.hash.slice(1);if(/^(golf|leave|promo|award|plaque)$/.test(h))setTimeout(()=>{startKind(h);
   // 감사 문구 페이지에서 고른 문장: 본문 칸에 미리 넣어 둬요
   let w='';try{w=(sessionStorage.getItem('maeum.words')||'').slice(0,400);sessionStorage.removeItem('maeum.words');}catch(e){}
-  if(w&&h==='leave'){D.body=w;$('iBody').value=w;mk.setContent(content());persist();$('s2').textContent='고르신 문구를 아래 본문에 넣어 뒀어요. 그대로 쓰셔도 돼요.';}},300);}
+  if(w&&/^(leave|promo|plaque)$/.test(h)){D.body=w;$('iBody').value=w;mk.setContent(content());persist();$('s2').textContent='고르신 문구를 아래 본문에 넣어 뒀어요. 그대로 쓰셔도 돼요.';}},300);}
 // quick start from hero
 $('qName').value=D.name||'';
 $('quick').addEventListener('submit',e=>{e.preventDefault();const v=$('qName').value.trim();
