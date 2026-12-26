@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>마음패 — 한마디를 모아 링크로 전하는 3D 감사패</title>
+<title>마음패 · 무료로 만들어 링크로 전하는 3D 감사패</title>
 <meta name="description" content="감사·퇴임·승진·시상 패를 3분 만에 무료로. 이름과 마음만 적으면 AI가 문구와 디자인을 다듬고, 함께한 사람들의 한마디를 뒷면에 새겨 카톡 링크 하나로 전해요.">
 <meta property="og:title" content="마음패 · 한마디를 모아 전하는 3D 감사패">
 <meta property="og:description" content="감사·퇴임·승진·시상 패를 3분 만에 무료로 만들고, 모두의 한마디를 새겨 카톡 링크 하나로 전해요.">
@@ -251,7 +251,7 @@ details.ask .hint{font-size:13px;color:#7d7564;margin-top:6px;line-height:1.45}
 footer{padding:28px max(5vw,18px) calc(28px + env(safe-area-inset-bottom));color:var(--mute);font-size:13px;border-top:1px solid rgba(255,255,255,.06)}
 </style>
 <section class="mine" id="mine" hidden><h2>이 기기에서 만든 감사패</h2><ul id="mineList"></ul></section>
-<footer>마음패 · 3D 감사패 서비스 (베타)</footer>
+<footer>마음패 · 3D 감사패 서비스 (베타) · <a href="retire">퇴직 감사 문구 예시</a></footer>
 <style>
 .fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));transform:translateY(calc(100% + 48px));transition:transform .35s;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .fab.on{transform:translateY(0)}
@@ -547,7 +547,10 @@ $('bCreate').onclick=async()=>{
 // golf entry
 function startKind(k,e){if(e)e.preventDefault();if(k==='golf'){D.last.hobby='golf';if(!gRead().n)D.golf.type='single';}setKind(k);if(k==='golf'){const was=D.title;if(!was||ALLT().includes(was)){D.title=GTITLE[D.golf.type];$('iTitle').value=D.title;}}applyKind();mk.setContent(content());persist();go(1);setTimeout(()=>$('iName').focus({preventScroll:true}),450);}
 for(const a of document.querySelectorAll('[data-go]'))a.addEventListener('click',e=>startKind(a.dataset.go,e));
-{const h=location.hash.slice(1);if(/^(golf|leave|promo|award)$/.test(h))setTimeout(()=>startKind(h),300);}
+{const h=location.hash.slice(1);if(/^(golf|leave|promo|award)$/.test(h))setTimeout(()=>{startKind(h);
+  // 감사 문구 페이지에서 고른 문장: 본문 칸에 미리 넣어 둬요
+  let w='';try{w=(sessionStorage.getItem('maeum.words')||'').slice(0,400);sessionStorage.removeItem('maeum.words');}catch(e){}
+  if(w&&h==='leave'){D.body=w;$('iBody').value=w;mk.setContent(content());persist();$('s2').textContent='고르신 문구를 아래 본문에 넣어 뒀어요. 그대로 쓰셔도 돼요.';}},300);}
 // quick start from hero
 $('qName').value=D.name||'';
 $('quick').addEventListener('submit',e=>{e.preventDefault();const v=$('qName').value.trim();

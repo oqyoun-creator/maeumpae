@@ -59,7 +59,7 @@
     return id && store.mine().some(x => x.id === id) ? 'maker' : '';
   }
   // 어느 SNS 글에서 왔는지: 주소 끝 ?f=insta 같은 표시만 읽어 첫 화면·만들기 기록에 붙여요. 정해 둔 이름 밖의 값은 버려요.
-  const FROM = ['insta', 'threads', 'blog', 'kakao', 'cafe', 'fb', 'event'];
+  const FROM = ['insta', 'threads', 'blog', 'kakao', 'cafe', 'fb', 'event', 'words'];
   function from() {
     let f = null; try { f = (new URLSearchParams(location.search).get('f') || '').toLowerCase(); } catch (e) {}
     try { if (FROM.includes(f)) sessionStorage.setItem('maeum.f', f); else f = sessionStorage.getItem('maeum.f'); } catch (e) {}
